@@ -86,3 +86,6 @@ generated_imgs/
 # jsPDF's `save` is an own property per instance and cannot be stubbed, so the export smoke
 # test writes a real PDF and removes it in afterAll; an interrupted run would leave it.
 Raidy_Export_*.pdf
+
+# Brainstorming visual companion mockups
+.superpowers/
