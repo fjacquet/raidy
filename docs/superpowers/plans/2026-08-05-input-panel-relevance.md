@@ -17,7 +17,7 @@
 - Biome: 2-space indent, 100-char width, single quotes, semicolons as-needed. Run `rtk npm run lint:fix` before each commit.
 - Every locale change touches **all four** of `en`, `fr`, `de`, `it`. The i18n parity test fails otherwise.
 - `fr`/`de`/`it` strings carry full accents/diacritics (this was settled in #86 — unaccented strings were drift, not convention).
-- Docs stay in sync in the *same commit*: any change to config, CI, dependencies, or behaviour updates the matching file in `docs/` plus `CHANGELOG.md`.
+- Docs stay in sync in the _same commit_: any change to config, CI, dependencies, or behaviour updates the matching file in `docs/` plus `CHANGELOG.md`.
 - Deleting a field means deleting its **ALLOWLIST entry** in `tests/utils/optionFieldsConsumed.spec.ts` too. A stale entry blesses a field that no longer exists.
 - Nested platform option schemas in `src/utils/schemas.ts` are plain `z.object()` — they **strip** unknown keys rather than rejecting. Field removal is therefore link-safe for shared URLs. Do not add `.strict()`.
 - Never widen an assertion to make a test pass. If a number moves in Tasks 1–8, stop and report: it means a control was consumed after all.
@@ -32,6 +32,7 @@
 `cacheMode` is the most misleading control in the app: it renders only for S2D, directly above the Working Set slider, which is live.
 
 **Files:**
+
 - Modify: `src/components/inputs/WorkloadPanel.tsx` (remove the dataset-size slider)
 - Modify: `src/components/inputs/TieringPanel.tsx` (remove the cache-mode segmented control and its `showCacheMode` prop)
 - Modify: `src/components/inputs/topology-options/S2dOptionsPanel.tsx`, `CephOptionsPanel.tsx`, `BeeGfsOptionsPanel.tsx`, `VsanOptionsPanel.tsx` (drop the now-dead `showCacheMode` prop at each call site)
@@ -42,6 +43,7 @@
 - Test: `tests/utils/optionFieldsConsumed.spec.ts` (verify no allowlist change is needed — neither field was listed)
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks (this is the first).
 - Produces: `TieringConfig` no longer has `cacheMode`; `TieringPanel`'s props no longer accept `showCacheMode`. Tasks 5 and 6 render `TieringPanel` and must not reintroduce either.
 
@@ -54,7 +56,7 @@ rtk grep -rn "cacheMode" src/engines src/workers src/hooks src/utils/validators.
 
 Expected: **zero hits** for both. If either returns a hit, STOP and report — the spec's premise is wrong for that field and deleting it would change a number.
 
-Note `synologyOptions.cacheMode` is a *different* field (Task 4) and lives in `src/types/topology.ts` under `SynologyOptions`. Do not confuse them; the grep above covers engines only, where neither appears.
+Note `synologyOptions.cacheMode` is a _different_ field (Task 4) and lives in `src/types/topology.ts` under `SynologyOptions`. Do not confuse them; the grep above covers engines only, where neither appears.
 
 - [ ] **Step 2: Write a failing test that pins the store surface**
 
@@ -139,6 +141,7 @@ either field still load."
 PowerVault renders five controls and **all five are inert** — the user tunes model, controller count, tiering, SSD read cache and thin provisioning, and none moves a figure. PowerScale adds two more.
 
 **Files:**
+
 - Modify: `src/components/inputs/topology-options/DellOptionsPanel.tsx`
 - Modify: `src/types/topology.ts` (`PowerVaultOptions`, `PowerScaleOptions`, and both `DEFAULT_*` objects)
 - Modify: `src/utils/schemas.ts`
@@ -146,12 +149,13 @@ PowerVault renders five controls and **all five are inert** — the user tunes m
 - Test: `tests/utils/optionFieldsConsumed.spec.ts` (remove seven ALLOWLIST entries)
 
 **Interfaces:**
+
 - Consumes: nothing from Task 1.
 - Produces: `PowerVaultOptions` retains only fields with engine consumers; `PowerScaleOptions` loses `smartQuotas` and `syncIQ`. No later task reads any of the seven.
 
 Controls to delete: `powervaultOptions.model`, `.controllers`, `.tiering`, `.ssdReadCache`, `.thinProvisioning`; `powerscaleOptions.smartQuotas`, `.syncIQ`.
 
-**Do not touch** `powerstoreOptions.model`. It looks inert (no engine reads it) but the panel's preset handler writes `systemOverheadPercent` from it, and that field *is* engine-read. Deleting `model` would remove the only way to pick a preset. It is Class C, not Class A.
+**Do not touch** `powerstoreOptions.model`. It looks inert (no engine reads it) but the panel's preset handler writes `systemOverheadPercent` from it, and that field _is_ engine-read. Deleting `model` would remove the only way to pick a preset. It is Class C, not Class A.
 
 - [ ] **Step 1: Confirm each of the seven is allowlisted, then remove the entries first**
 
@@ -208,6 +212,7 @@ engine-read."
 ### Task 3: Delete the inert Ceph, vSAN and ZFS controls
 
 **Files:**
+
 - Modify: `src/components/inputs/topology-options/CephOptionsPanel.tsx`, `VsanOptionsPanel.tsx`, `ZfsOptionsPanel.tsx`
 - Modify: `src/types/topology.ts` (`CephOptions`, `VsanOptions`, `ZfsOptions` + defaults)
 - Modify: `src/utils/schemas.ts`
@@ -215,6 +220,7 @@ engine-read."
 - Test: `tests/utils/optionFieldsConsumed.spec.ts` (remove five ALLOWLIST entries)
 
 **Interfaces:**
+
 - Consumes: nothing from Tasks 1–2.
 - Produces: `CephOptions` loses `backend`, `encryption`, `journalOnSsd`; `VsanOptions` loses `encryption`; `ZfsOptions` loses `specialVdev`.
 
@@ -263,6 +269,7 @@ computed number."
 ### Task 4: Delete the inert NetApp, Synology, Longhorn and BeeGFS controls
 
 **Files:**
+
 - Modify: `src/components/inputs/topology-options/NetAppOptionsPanel.tsx`, `SynologyOptionsPanel.tsx`, `LonghornOptionsPanel.tsx`, `BeeGfsOptionsPanel.tsx`
 - Modify: `src/components/outputs/LonghornCapacityDetails.tsx` (remove the over-provisioning row)
 - Modify: `src/types/topology.ts` (four options interfaces + defaults)
@@ -272,6 +279,7 @@ computed number."
 - Test: `tests/utils/optionFieldsConsumed.spec.ts` (remove eight ALLOWLIST entries)
 
 **Interfaces:**
+
 - Consumes: nothing from Tasks 1–3.
 - Produces: `BeeGfsOptions` loses `chunkSizeKb`, `numTargets`, `network`; `NetAppOptions` loses `platform`, `adpVersion`, `zeroDetection`; `SynologyOptions` loses `modelSeries`, `ssdCache`, `cacheMode`; `LonghornOptions` loses `overProvisioningPercent`. `LonghornDetails` loses its `overProvisioningPercent` member.
 
@@ -318,11 +326,13 @@ that row goes too — it displayed a number the user can no longer influence."
 > An earlier draft of the spec said `standard` only. Gating on that would have hidden the control for Longhorn while the engine kept consuming the stored value, silently changing Longhorn's usable capacity. The probe case below is what catches this class of error.
 
 **Files:**
+
 - Modify: `src/engines/capabilities.ts` (add `honoursFsType` to `PlatformCapabilities`, extend `shouldShowControl`'s union)
 - Modify: `src/components/inputs/AdvancedPanel.tsx:319` (gate the selector)
 - Test: `tests/engines/capabilities.spec.ts`
 
 **Interfaces:**
+
 - Consumes: nothing from Tasks 1–4.
 - Produces: `PlatformCapabilities` gains `honoursFsType: boolean`; `shouldShowControl` accepts `'fsType'`. Task 6 extends the same interface and must merge rather than replace.
 
@@ -431,12 +441,14 @@ Two narrower guards the audit found:
 - **`workingSetPercent`** — inert for `vsan_osa` in `all-flash` disk-group mode. The all-flash branch of `vsanFastTierModel` never reads it; the hybrid branch does. This is a **sub-mode** gate keyed on `diskGroupMode === 'hybrid'`, not on the topology type — `PlatformCapabilities` cannot express it, so it is a local condition in `TieringPanel`, not a capability flag.
 
 **Files:**
+
 - Modify: `src/engines/capabilities.ts` (add `honoursController`)
 - Modify: `src/components/inputs/AdvancedPanel.tsx` (gate the controller selector)
 - Modify: `src/components/inputs/TieringPanel.tsx` (gate the working-set slider on the vSAN mode it already receives)
 - Test: `tests/engines/capabilities.spec.ts`, `tests/engines/performance/` (a new spec for the working-set sub-mode)
 
 **Interfaces:**
+
 - Consumes: `PlatformCapabilities` and `shouldShowControl` as extended by Task 5. Add to them; do not replace.
 - Produces: `PlatformCapabilities` gains `honoursController: boolean`; `shouldShowControl` accepts `'controller'`.
 
@@ -550,15 +562,17 @@ Three fields change visible output without changing a computed number: `zfsOptio
 They stay. The problem is that they pass the guard test **by accident**: the test treats any read in `validators.ts`, `exportConfig.ts` or `TakeawayAct.tsx` as a real consumer. That is a loophole wide enough to admit a genuinely dead field that happens to be logged somewhere.
 
 **Files:**
+
 - Modify: `tests/utils/optionFieldsConsumed.spec.ts` (docstring + an explicit category)
 
 **Interfaces:**
+
 - Consumes: the ALLOWLIST as left by Tasks 2–4 (twenty entries lighter).
 - Produces: nothing later tasks depend on.
 
 - [ ] **Step 1: Read the guard test's docstring**
 
-It already carves out a category for "kept informational, hint text says so" fields. Class C is a *different* category: consumed, but by the view layer.
+It already carves out a category for "kept informational, hint text says so" fields. Class C is a _different_ category: consumed, but by the view layer.
 
 - [ ] **Step 2: Add an explicit `UI_ONLY_CONSUMERS` list**
 
@@ -566,7 +580,7 @@ Name the three fields with a one-line reason each, and assert they are consumed 
 
 - [ ] **Step 3: Demonstrate falsifiability**
 
-Add a fourth, fictional entry to `UI_ONLY_CONSUMERS` for a field that *is* engine-read (e.g. `netAppOptions.waflOverhead`). The test must fail. Quote the message, then remove the fictional entry.
+Add a fourth, fictional entry to `UI_ONLY_CONSUMERS` for a field that _is_ engine-read (e.g. `netAppOptions.waflOverhead`). The test must fail. Quote the message, then remove the fictional entry.
 
 - [ ] **Step 4: Run the suite and commit**
 
@@ -588,13 +602,14 @@ Now stated explicitly, with a falsifiability check."
 The label carries the name and the value carries the number; the hint should carry neither.
 
 **Files:**
+
 - Modify: `src/i18n/locales/{en,fr,de,it}/topology.json`
 
 **Interfaces:** none.
 
 - [ ] **Step 1: Rewrite the four strings**
 
-From *"Filesystem overhead: {{percent}}%. Reduces usable capacity — varies with inode ratio and formatting options on ext4/XFS storage targets"* to the varies-with clause alone.
+From _"Filesystem overhead: {{percent}}%. Reduces usable capacity — varies with inode ratio and formatting options on ext4/XFS storage targets"_ to the varies-with clause alone.
 
 The `{{percent}}` placeholder disappears from the string. Check whether the placeholder-preservation test asserts placeholder **parity across locales** or placeholder **presence per key** — if the latter, its expectation for this key must be updated in the same commit. Read the test before editing.
 
@@ -623,11 +638,13 @@ repeated both. Four locales, accents preserved (#86)."
 **This task moves published numbers.** Everything before it was inert-control removal and visibility gating, which cannot change a result. From here the expectations invert: numbers change, and the new values are pinned to fixed figures.
 
 **Files:**
+
 - Modify: `src/store/slices/topologySlice.ts:69`
 - Modify: `CHANGELOG.md`, `docs/CONFIGURATION.md` (if it documents the default)
 - Test: `tests/engines/volumetry/` (new fixed-value vectors)
 
 **Interfaces:**
+
 - Consumes: nothing from Tasks 1–8.
 - Produces: the default the Task 10 vectors build on. Task 10 must be written against `hotSpares: 0`.
 
@@ -647,7 +664,7 @@ Create `tests/engines/volumetry/hotSpareDefault.spec.ts` asserting the **post-ch
 
 - [ ] **Step 5: Run the full suite and triage every failure individually**
 
-Existing specs that relied on the default of 1 will fail. Each one must be inspected: if the spec is *about* hot spares, set `hotSpares: 1` explicitly to preserve its intent. If it merely inherited the default, update the expected value and say so in the commit. **Never widen an assertion to make it pass.**
+Existing specs that relied on the default of 1 will fail. Each one must be inspected: if the spec is _about_ hot spares, set `hotSpares: 1` explicitly to preserve its intent. If it merely inherited the default, update the expected value and say so in the commit. **Never widen an assertion to make it pass.**
 
 - [ ] **Step 6: Write the CHANGELOG entry**
 
@@ -676,31 +693,33 @@ because every assertion used toBeGreaterThan."
 
 Eight platforms join `vsan_osa` and `vsan_esa`: `s2d`, `powerscale`, `powerstore`, `powerflex`, `nutanix`, `ceph`, `longhorn`, `objectscale`.
 
-**Do not flip `supportsHotSpares`.** The engine genuinely subtracts hot spares for all fifteen types — the zeroing lives in the *hooks* (`useVolumetryCalc`, `usePerformanceCalc`, `useResilience`), which the probe bypasses by calling `calculateVolumetry` directly. Setting `supportsHotSpares: false` would make the probe fail, correctly. Extend the list only.
+**Do not flip `supportsHotSpares`.** The engine genuinely subtracts hot spares for all fifteen types — the zeroing lives in the _hooks_ (`useVolumetryCalc`, `usePerformanceCalc`, `useResilience`), which the probe bypasses by calling `calculateVolumetry` directly. Setting `supportsHotSpares: false` would make the probe fail, correctly. Extend the list only.
 
 While here, record the resulting oddity rather than leaving it for the next reader: `shouldShowControl('hotSpares', …)` is **never called** in the UI — `TopologyPanel` gates on `usesDistributedSpares` instead — and `supportsHotSpares` is `true` for all fifteen types, so the flag carries no information. Two mechanisms, one of them vestigial. Unifying them is out of scope here; file an issue and add a comment at both sites pointing at each other.
 
 **Files:**
+
 - Modify: `src/types/topology.ts` (`DISTRIBUTED_SPARE_TOPOLOGIES`)
 - Modify: `src/engines/capabilities.ts` (comment only, cross-referencing)
 - Modify: `CHANGELOG.md`, `docs/ARCHITECTURE.md`
 - Test: `tests/hooks/` (new fixed-value vectors)
 
 **Interfaces:**
+
 - Consumes: the `hotSpares: 0` default from Task 9. Vectors here must set `hotSpares` explicitly, since the default no longer exercises the path.
 - Produces: nothing later depends on.
 
 Sources, for the code comment and the CHANGELOG:
 
-| Platform | Vendor statement |
-|---|---|
-| S2D | Reserve capacity "serves the same function as a hot spare" but is "taken evenly from every drive in the pool" |
-| PowerScale | Virtual Hot Spare — reserved space, not a physical disk |
-| PowerStore | "Dedicated hot spare drives are not required"; spare space distributed across each resiliency set |
-| PowerFlex | Spare capacity spread across all disks |
-| Nutanix | Many-to-many rebuild; no single hot-spare destination |
-| Ceph | No traditional hot spare; recovery backfills into free cluster capacity |
-| Longhorn | Replicas rebuild onto any node with free space |
+| Platform    | Vendor statement                                                                                                            |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| S2D         | Reserve capacity "serves the same function as a hot spare" but is "taken evenly from every drive in the pool"               |
+| PowerScale  | Virtual Hot Spare — reserved space, not a physical disk                                                                     |
+| PowerStore  | "Dedicated hot spare drives are not required"; spare space distributed across each resiliency set                           |
+| PowerFlex   | Spare capacity spread across all disks                                                                                      |
+| Nutanix     | Many-to-many rebuild; no single hot-spare destination                                                                       |
+| Ceph        | No traditional hot spare; recovery backfills into free cluster capacity                                                     |
+| Longhorn    | Replicas rebuild onto any node with free space                                                                              |
 | ObjectScale | Erasure-coded fragments re-created on surviving nodes — **inferred from architecture, no vendor source states it directly** |
 
 Mark ObjectScale's entry as inference in the code comment. Do not present it as a citation.

@@ -1,30 +1,33 @@
 ---
+
 phase: 16-pptx-foundation
 plan: "02"
 subsystem: utils/export
 tags: [pptx, export, brand, pptxgenjs, in-browser]
 dependency_graph:
-  requires: [16-01]
-  provides: [exportToPptx, BRAND]
-  affects: [src/utils/index.ts]
+requires: [16-01]
+provides: [exportToPptx, BRAND]
+affects: [src/utils/index.ts]
 tech_stack:
-  added: []
-  patterns: [pptxgenjs v4 browser API, bytes-to-TB conversion, dark brand palette]
+added: []
+patterns: [pptxgenjs v4 browser API, bytes-to-TB conversion, dark brand palette]
 key_files:
-  created:
-    - src/utils/exportPptx.ts
+created:
+
+- src/utils/exportPptx.ts
   modified:
-    - src/utils/index.ts
-decisions:
-  - "Used bytes-to-TB conversion (÷1e12) matching app's decimal TB convention; plan template incorrectly referenced non-existent .TB fields"
-  - "Drive display uses model field only — Drive interface has no brand field"
-  - "effectiveCapacity field used directly (no null fallback needed — VolumetryResult.effectiveCapacity is always present)"
-metrics:
+- src/utils/index.ts
+  decisions:
+- "Used bytes-to-TB conversion (÷1e12) matching app's decimal TB convention; plan template incorrectly referenced non-existent .TB fields"
+- "Drive display uses model field only — Drive interface has no brand field"
+- "effectiveCapacity field used directly (no null fallback needed — VolumetryResult.effectiveCapacity is always present)"
+  metrics:
   duration: "~10 minutes"
   completed: "2026-04-01"
   tasks_completed: 1
   tasks_total: 1
   files_changed: 2
+
 ---
 
 # Phase 16 Plan 02: PPTX Generation Engine with Brand Styling Summary
@@ -44,6 +47,7 @@ PPTX generation engine using pptxgenjs v4 with dark brand palette, two-slide dec
 ### Slide Structure
 
 **Slide 1 — Title slide:**
+
 - Dark background (`BRAND.bg = '1A1B2E'`)
 - Thin accent bar at top (`BRAND.accent = '3D6FCC'`)
 - Large title: topology type + level (e.g. "RAID 5")
@@ -51,6 +55,7 @@ PPTX generation engine using pptxgenjs v4 with dark brand palette, two-slide dec
 - Footer: localized generation date
 
 **Slide 2 — Capacity Summary:**
+
 - Same dark background + accent bar
 - Left column: 4 key metrics (Raw, Usable, Effective capacity in TB, Drive count × capacity)
 - Right column: Sankey diagram PNG (8.7" × 6.3") captured via `captureSankeyDiagram()`
@@ -65,6 +70,7 @@ PPTX generation engine using pptxgenjs v4 with dark brand palette, two-slide dec
 ### Auto-fixed Issues
 
 **1. [Rule 1 - Bug] Corrected VolumetryResult field names**
+
 - **Found during:** Task 1 — reading src/types/results.ts
 - **Issue:** Plan template referenced `vol.rawCapacityTB`, `vol.usableCapacityTB`, `vol.effectiveCapacityTB` — none of which exist. The actual `VolumetryResult` interface stores all values in bytes: `rawCapacity`, `usableCapacity`, `effectiveCapacity`
 - **Fix:** Added `bytesToTB(bytes)` helper (÷1e12) and used the correct field names with conversion
@@ -72,6 +78,7 @@ PPTX generation engine using pptxgenjs v4 with dark brand palette, two-slide dec
 - **Commit:** 5b5bcaa
 
 **2. [Rule 1 - Bug] Corrected Drive field references**
+
 - **Found during:** Task 1 — reading src/types/drive.ts
 - **Issue:** Plan template referenced `config.drive.brand` (no such field) and `config.drive.capacityTB` (no such field). Drive interface has `model` and `capacity_raw` (bytes)
 - **Fix:** Used `config.drive.model` for the drive label; computed TB display from `bytesToTB(config.drive.capacity_raw)`

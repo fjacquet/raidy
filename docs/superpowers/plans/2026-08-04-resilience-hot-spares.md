@@ -24,21 +24,23 @@
 
 ## File Structure
 
-| File | Responsibility | Task |
-|---|---|---|
-| `src/hooks/useResilience.ts` | Both subtraction sites | 1, 2 |
-| `tests/hooks/useResilienceHotSpares.spec.ts` | All hot-spare population assertions, both paths | 1, 2 |
-| `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/BACKLOG.md` | Documentation of the behaviour change and the residual gap | 2 |
+| File                                                      | Responsibility                                             | Task |
+| --------------------------------------------------------- | ---------------------------------------------------------- | ---- |
+| `src/hooks/useResilience.ts`                              | Both subtraction sites                                     | 1, 2 |
+| `tests/hooks/useResilienceHotSpares.spec.ts`              | All hot-spare population assertions, both paths            | 1, 2 |
+| `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/BACKLOG.md` | Documentation of the behaviour change and the residual gap | 2    |
 
 ---
 
 ### Task 1: Subtract hot spares on the naive path
 
 **Files:**
+
 - Modify: `src/hooks/useResilience.ts` (around `:424-444`, inside `runSimulation`)
 - Test: `tests/hooks/useResilienceHotSpares.spec.ts` (create)
 
 **Interfaces:**
+
 - Consumes: `usesDistributedSpares` from `@/types` (already exported; see `src/types/topology.ts:340`), `effectiveServerCount` from `@/engines/capabilities` (already imported in this file), `installMockWorker` from `tests/fixtures/mock-worker`.
 - Produces: a local `const totalHotSpares: number` inside `runSimulation`, defined before the `scope` resolution so Task 2 can hand it to `tieredPlatformScope`.
 
@@ -146,21 +148,21 @@ Expected: the first two cases and the clamp case FAIL, reporting `expected 24 to
 In `src/hooks/useResilience.ts`, add `usesDistributedSpares` to the existing `@/types` import, then inside `runSimulation`, immediately after the `effServerCount` line and before the `scope` resolution, insert:
 
 ```ts
-    // A hot spare holds no data, so its failure is not a data-loss event. Volumetry
-    // (useVolumetryCalc.ts:80) and performance (usePerformanceCalc.ts:77) already remove spares
-    // from their populations on this exact rule; resilience did not, which inflated the failure
-    // population and understated survival for every configuration with a spare (#80).
-    // vSAN rebuilds from distributed slack space rather than dedicated spare drives, so
-    // usesDistributedSpares zeroes the subtraction there.
-    const totalHotSpares = usesDistributedSpares(topology.type) ? 0 : hotSpares * effServerCount
+// A hot spare holds no data, so its failure is not a data-loss event. Volumetry
+// (useVolumetryCalc.ts:80) and performance (usePerformanceCalc.ts:77) already remove spares
+// from their populations on this exact rule; resilience did not, which inflated the failure
+// population and understated survival for every configuration with a spare (#80).
+// vSAN rebuilds from distributed slack space rather than dedicated spare drives, so
+// usesDistributedSpares zeroes the subtraction there.
+const totalHotSpares = usesDistributedSpares(topology.type) ? 0 : hotSpares * effServerCount
 ```
 
 Then change the population line:
 
 ```ts
-    const totalDriveCount = scope
-      ? scope.driveCount
-      : Math.max(0, driveCount * effServerCount - totalHotSpares)
+const totalDriveCount = scope
+  ? scope.driveCount
+  : Math.max(0, driveCount * effServerCount - totalHotSpares)
 ```
 
 Leave the `groupCount` line unchanged.
@@ -188,11 +190,13 @@ rtk git commit -m "fix(resilience): exclude hot spares from the simulated popula
 ### Task 2: Subtract hot spares in `tieredPlatformScope`, and document the change
 
 **Files:**
+
 - Modify: `src/hooks/useResilience.ts` — `tieredPlatformScope` (`:173-193`) and its doc comment (`:169-171`)
 - Modify: `tests/hooks/useResilienceHotSpares.spec.ts` (append a second `describe`)
 - Modify: `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/BACKLOG.md`
 
 **Interfaces:**
+
 - Consumes: `SimulationScopeContext` already carries `hotSpares` and `topology` — no signature change. `resolveBeeGfsSimulationScope` is exported from the same module and is used by the BeeGFS regression test below.
 - Produces: nothing new for later tasks; this is the last code task.
 

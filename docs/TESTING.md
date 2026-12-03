@@ -23,7 +23,6 @@ npm test -- tests/engines/volumetry.spec.ts   # single file
 > way — a coverage job added alongside the existing test job would have to run in a separate
 > job or a separate `reportsDirectory`.
 
-
 ## Type-checking the tests
 
 The test suite is type-checked, not just executed: `npm run typecheck` runs `tsc --noEmit -p tsconfig.test.json` over `tests/**`. Test files must satisfy the same strict settings as `src/` (including `noUncheckedIndexedAccess`). Use the real domain types and `DEFAULT_*_OPTIONS` (from `@/types/topology`) when constructing fixtures; do not paper over type errors with `as any` / `@ts-ignore` (reserved only for the deliberate invalid-input tests).
@@ -47,15 +46,16 @@ phase-18 vector records its own source URL inline and in
 `tests/engines/volumetry/powerscale/powersizer.spec.ts` walks all 122,828 rows
 of Dell's PowerSizer export (`tests/fixtures/powerscale-powersizer.csv.gz`,
 528 KB gzipped). Each row is treated as a single-tier cluster with VHS disabled
+
 - the configuration the source workbook sizes.
 
 Precision differs per quantity, deliberately:
 
-| Quantity | Gate | Why |
-|---|---|---|
-| Storage efficiency | exact (basis points) | Shipped verbatim from the vendor. |
-| Raw capacity | +/- 0.005 TB, or 6 significant figures for larger clusters | The vendor's own cached "Raw TB" cell holds 2 decimals up to 4 integer digits, then degrades to ~6 significant figures - confirmed by `raw.toPrecision(6)` matching the vendor value exactly on every one of the 1,534 rows (of 122,828) where raw >= 10,000 TB. Not an extraction artifact: openpyxl reads that cell's cached value verbatim, untouched by `build-powerscale-catalog.mjs`. |
-| Usable capacity | +/- 0.06 % relative, p99 < 0.01 % | Reconstructed from a 4-decimal efficiency; the workbook's own 2-decimal usable rounding is worth up to 0.088 %. Measured at authoring time: max 0.053 %, p99 0.008 %. |
+| Quantity           | Gate                                                       | Why                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Storage efficiency | exact (basis points)                                       | Shipped verbatim from the vendor.                                                                                                                                                                                                                                                                                                                                                           |
+| Raw capacity       | +/- 0.005 TB, or 6 significant figures for larger clusters | The vendor's own cached "Raw TB" cell holds 2 decimals up to 4 integer digits, then degrades to ~6 significant figures - confirmed by `raw.toPrecision(6)` matching the vendor value exactly on every one of the 1,534 rows (of 122,828) where raw >= 10,000 TB. Not an extraction artifact: openpyxl reads that cell's cached value verbatim, untouched by `build-powerscale-catalog.mjs`. |
+| Usable capacity    | +/- 0.06 % relative, p99 < 0.01 %                          | Reconstructed from a 4-decimal efficiency; the workbook's own 2-decimal usable rounding is worth up to 0.088 %. Measured at authoring time: max 0.053 %, p99 0.008 %.                                                                                                                                                                                                                       |
 
 Regenerate the fixture with:
 

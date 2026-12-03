@@ -15,21 +15,25 @@ usable_TiB = ((N - 2) × drive_TiB) × 0.80
 ```
 
 **Variables:**
+
 - `N` — total number of drives in the ADAPT disk group (minimum 12, maximum 128)
 - `drive_TiB` — capacity of each drive in TiB (homogeneous assumed; for mixed drive pools, use the smallest common drive size)
 - `2` — two drives worth of spare capacity reserved (automatically set to sum of the two largest drives, which equals 2× drive_size for homogeneous pools)
 - `0.80` — parity overhead factor (the 8+2 stripe uses 2 parity chunks out of 10 = 20% parity loss)
 
 **Stripe Width Selection:**
+
 - Default: 8+2 (8 data + 2 parity chunks, each chunk 512 KiB → 4 MiB stripe)
 - With > 18 drives: system may use 16+2 (16 data + 2 parity), giving parity factor 16/18 ≈ 88.89% instead of 80%
 
 **For the 16+2 case (> 18 drives):**
+
 ```
 usable_TiB = ((N - 2) × drive_TiB) × (16/18)
 ```
 
 **Reference Validation:**
+
 - ME5224, 12 × 3.84 TB SSD, ADAPT(8+2):
   - Raw: 12 × 3.84 = 46.08 TB = 41.9 TiB
   - Formula: ((12 - 2) × 3.84 TB) × 0.80 = 30.72 TB = 27.94 TiB
@@ -37,12 +41,14 @@ usable_TiB = ((N - 2) × drive_TiB) × (16/18)
   - **Error: 0.04% — within 1% tolerance. Formula confirmed.**
 
 **Sources (MEDIUM confidence):**
+
 - Dell Community forum — ME4 ADAPT Usable Space Formula: `((Ndisks - 2)*DiskSize)-20%`
 - Dell Support KB: spare capacity = sum of largest two drives (official)
 - Dell ME5 Admin Guide: stripe = 8 data + 2 parity chunks; 16+2 when > 18 drives (official)
 - Back-calculation against Dell Sizer reference value
 
 **Implementation Notes:**
+
 - The current code `usableDrives >= 24 ? 0.87 : 0.85` is WRONG — must be replaced
 - Minimum 12 drives (documented minimum for ADAPT disk group)
 - Mixed drive sizes: spare = sum of two largest; parity overhead uses actual drive sizes proportionally
@@ -58,20 +64,22 @@ PowerStore does not expose raw RAID groups. The Dynamic Resiliency Engine (DRE) 
 
 ### DRE Geometry Options
 
-| Geometry | Parity Factor | Min Drives | Tolerance |
-|----------|--------------|------------|-----------|
-| 4+1 (DRE SP) | 4/5 = 80.00% | 6 | 1 drive |
-| 8+1 (DRE SP) | 8/9 = 88.89% | 10 | 1 drive |
-| 4+2 (DRE DP) | 4/6 = 66.67% | 7 | 2 drives |
-| 8+2 (DRE DP) | 8/10 = 80.00% | 10 | 2 drives |
-| 16+2 (DRE DP) | 16/18 = 88.89% | 19 | 2 drives |
+| Geometry      | Parity Factor  | Min Drives | Tolerance |
+| ------------- | -------------- | ---------- | --------- |
+| 4+1 (DRE SP)  | 4/5 = 80.00%   | 6          | 1 drive   |
+| 8+1 (DRE SP)  | 8/9 = 88.89%   | 10         | 1 drive   |
+| 4+2 (DRE DP)  | 4/6 = 66.67%   | 7          | 2 drives  |
+| 8+2 (DRE DP)  | 8/10 = 80.00%  | 10         | 2 drives  |
+| 16+2 (DRE DP) | 16/18 = 88.89% | 19         | 2 drives  |
 
 **Geometry Selection (DRE SP — single parity):**
+
 - Small arrays (6-9 drives): 4+1 geometry
 - Medium arrays (10-24 drives): 8+1 geometry
 - Geometry not user-selectable; system determines automatically
 
 **Geometry Selection (DRE DP — double parity, since PowerStoreOS 2.0):**
+
 - Small arrays (7-9 drives): 4+2 geometry
 - Medium arrays (10-18 drives): 8+2 geometry
 - Large arrays (19-50 drives per RRS): 16+2 geometry
@@ -79,6 +87,7 @@ PowerStore does not expose raw RAID groups. The Dynamic Resiliency Engine (DRE) 
 ### Spare Capacity Overhead
 
 Each RRS reserves one drive's worth of capacity as distributed spare:
+
 ```
 spare_fraction = 1 / (stripe_width + parity_count + 1)
 ```
@@ -88,15 +97,18 @@ For 16+2 with 1 spare: `spare_fraction = 1/19 ≈ 5.26%`
 ### System Overhead
 
 Beyond DRE RAID math, PowerStore reserves additional capacity for internal system functions:
+
 - **Internal reserved capacity** — firmware, system metadata; varies by model size
 - **System Data** — deduplication maps, compression metadata, snapshot pointers; pre-allocated at initialization and grows with use
 
 **Empirically derived system overhead from reference case:**
+
 ```
 system_overhead ≈ 7-8% of DRE_capacity
 ```
 
 Back-calculation:
+
 - 35 drives × 30.72 TB NVMe QLC; DRE DP with 16+2 geometry
 - Raw per TiB: 35 × 30.72 = 1,075.2 TB ≈ 977.89 TiB (Dell Sizer raw)
 - Pure RAID: 16/18 = 88.89%
@@ -113,27 +125,31 @@ Back-calculation:
 
 ```typescript
 // Step 1: Determine DRE geometry from drive count
-function getDreGeometry(driveCount: number, isDoubleParity: boolean): { data: number, parity: number } {
+function getDreGeometry(
+  driveCount: number,
+  isDoubleParity: boolean,
+): { data: number; parity: number } {
   if (isDoubleParity) {
-    if (driveCount <= 9)  return { data: 4, parity: 2 }  // 4+2
-    if (driveCount <= 18) return { data: 8, parity: 2 }  // 8+2
-    return { data: 16, parity: 2 }                        // 16+2
+    if (driveCount <= 9) return { data: 4, parity: 2 } // 4+2
+    if (driveCount <= 18) return { data: 8, parity: 2 } // 8+2
+    return { data: 16, parity: 2 } // 16+2
   } else {
-    if (driveCount <= 9)  return { data: 4, parity: 1 }  // 4+1
-    return { data: 8, parity: 1 }                         // 8+1
+    if (driveCount <= 9) return { data: 4, parity: 1 } // 4+1
+    return { data: 8, parity: 1 } // 8+1
   }
 }
 
 // Step 2: Compute usable fraction
 const { data, parity } = getDreGeometry(driveCount, isDP)
 const stripeWidth = data + parity
-const spareFraction = 1 / (stripeWidth + 1)  // one spare per RRS
+const spareFraction = 1 / (stripeWidth + 1) // one spare per RRS
 const raidFraction = data / stripeWidth
-const systemOverhead = 0.075  // ~7.5% mid-point of observed 5-8% range
+const systemOverhead = 0.075 // ~7.5% mid-point of observed 5-8% range
 const usableFraction = raidFraction * (1 - spareFraction) * (1 - systemOverhead)
 ```
 
 **Reference Validation:**
+
 - 35 drives, RAID(16+2), DRE DP:
   - RAID: 16/18 = 88.89%
   - Spare: 34/35 = 97.14%
@@ -144,11 +160,13 @@ const usableFraction = raidFraction * (1 - spareFraction) * (1 - systemOverhead)
   - **Recommended: use ~5% system overhead for large models (5200Q-class), ~7.5% for small models (1000-class)**
 
 **Sources (MEDIUM confidence):**
+
 - Dell KB article 000188491: PowerStore physical capacity calculation structure (official)
 - Dell community and blog: DRE SP/DP configurations, RRS spare = 1 drive per RRS (official)
 - Back-calculation against Dell Sizer reference value provided in milestone context
 
 **Implementation Notes:**
+
 - Current code `powerstore_raid6: 0.75` is WRONG — must be replaced with geometry-aware calculation
 - Current code `powerstore_raid5: 0.8` is also incorrect — must use geometry selection
 - PowerStore user-selectable topology maps to DRE SP (RAID-5 equivalent) or DRE DP (RAID-6 equivalent)
@@ -171,6 +189,7 @@ data_fraction = data_width / (data_width + protection_width)
 ```
 
 Where:
+
 - `data_width = node_count - protection_level` (for N+M protection)
 - `protection_width = protection_level` (number of FEC/parity units)
 
@@ -179,14 +198,14 @@ For N+2:1 (the most common production default), the `:1` means 1 additional mirr
 **Overhead Table (approximate, large files, for isi status reporting):**
 
 | Protection | 3 nodes | 4 nodes | 5 nodes | 6 nodes | 8 nodes | 10 nodes | 15 nodes | 20+ nodes |
-|------------|---------|---------|---------|---------|---------|----------|---------|-----------|
-| N+1        | 50.0%   | 33.3%   | 25.0%   | 20.0%   | 14.3%   | 11.1%    | 7.1%    | ~5%       |
-| N+2        | 66.7%   | 50.0%   | 40.0%   | 33.3%   | 25.0%   | 20.0%    | 13.3%   | ~10%      |
-| N+2:1      | 66.7%   | 50.0%   | 40.0%   | 33.3%   | 25.0%   | 20.0%    | 13.3%   | ~10%      |
-| N+3        | —       | 75.0%   | 60.0%   | 50.0%   | 37.5%   | 30.0%    | 20.0%   | ~15%      |
-| N+4        | —       | —       | 80.0%   | 66.7%   | 50.0%   | 40.0%    | 26.7%   | ~20%      |
-| 2x mirror  | 50.0%   | 50.0%   | 50.0%   | 50.0%   | 50.0%   | 50.0%    | 50.0%   | 50.0%     |
-| 3x mirror  | 66.7%   | 66.7%   | 66.7%   | 66.7%   | 66.7%   | 66.7%    | 66.7%   | 66.7%     |
+| ---------- | ------- | ------- | ------- | ------- | ------- | -------- | -------- | --------- |
+| N+1        | 50.0%   | 33.3%   | 25.0%   | 20.0%   | 14.3%   | 11.1%    | 7.1%     | ~5%       |
+| N+2        | 66.7%   | 50.0%   | 40.0%   | 33.3%   | 25.0%   | 20.0%    | 13.3%    | ~10%      |
+| N+2:1      | 66.7%   | 50.0%   | 40.0%   | 33.3%   | 25.0%   | 20.0%    | 13.3%    | ~10%      |
+| N+3        | —       | 75.0%   | 60.0%   | 50.0%   | 37.5%   | 30.0%    | 20.0%    | ~15%      |
+| N+4        | —       | —       | 80.0%   | 66.7%   | 50.0%   | 40.0%    | 26.7%    | ~20%      |
+| 2x mirror  | 50.0%   | 50.0%   | 50.0%   | 50.0%   | 50.0%   | 50.0%    | 50.0%    | 50.0%     |
+| 3x mirror  | 66.7%   | 66.7%   | 66.7%   | 66.7%   | 66.7%   | 66.7%    | 66.7%    | 66.7%     |
 
 Overhead % = protection_width / (data_width + protection_width) = M / N
 Data efficiency = 1 - overhead = (N - M) / N, where N = node_count, M = protection_level integer
@@ -197,17 +216,18 @@ Data efficiency = 1 - overhead = (N - M) / N, where N = node_count, M = protecti
 // PowerScale: data fraction is node-count dependent
 function powerscaleDataFraction(
   nodeCount: number,
-  protectionLevel: number  // 1 for N+1, 2 for N+2, 3 for N+3, 4 for N+4
+  protectionLevel: number, // 1 for N+1, 2 for N+2, 3 for N+3, 4 for N+4
 ): number {
   const dataWidth = nodeCount - protectionLevel
-  if (dataWidth <= 0) return 0  // invalid config
-  return dataWidth / nodeCount  // (N - M) / N
+  if (dataWidth <= 0) return 0 // invalid config
+  return dataWidth / nodeCount // (N - M) / N
 }
 ```
 
 For mirrors (2x, 3x): constant fractions (1/2, 1/3) regardless of node count.
 
 **Important Caveats:**
+
 - The overhead percentages above are for large files only
 - Small files (< 128 KB) are replicated M+1 times, giving much higher overhead
 - Real-world overhead is higher than pure formula suggests, especially with mixed workloads
@@ -215,6 +235,7 @@ For mirrors (2x, 3x): constant fractions (1/2, 1/3) regardless of node count.
 - Current code `(usableDrives - 2) / usableDrives` treats `driveCount` as `nodeCount`, which is correct IF the drive count parameter represents nodes in the PowerScale context
 
 **Sources (MEDIUM confidence):**
+
 - Dell community: N+2:1 overhead = 33% at 3 nodes, 25% at 4 nodes, 20% at 5 nodes (confirmed multiple sources)
 - GitHub calculator: formula embedded confirms data_width / (data_width + protection_width)
 - OneFS documentation references (doc.isilon.com, Dell manuals) confirm structure but inaccessible directly
@@ -226,6 +247,7 @@ For mirrors (2x, 3x): constant fractions (1/2, 1/3) regardless of node count.
 ### Architecture
 
 PowerFlex (formerly ScaleIO/VxFlex OS) uses two granularity modes:
+
 - **Medium Granularity (MG)**: 1 MB allocation units; 2-way or 3-way mirror only
 - **Fine Granularity (FG)**: 4 KB allocation units; supports EC and compression
 
@@ -233,15 +255,16 @@ PowerFlex 5.0 introduced Scalable Availability Engine (SAE) with native EC suppo
 
 ### EC Scheme Data Fractions
 
-| Scheme | Data | Parity | Fraction | Min Nodes | Notes |
-|--------|------|--------|----------|-----------|-------|
-| 2+2    | 2    | 2      | 50.0%    | 5         | PowerFlex 5.0 only |
-| 4+1    | 4    | 1      | 80.0%    | 5         | Fine Granularity |
-| 4+2    | 4    | 2      | 66.7%    | 5         | Fine Granularity |
+| Scheme | Data | Parity | Fraction | Min Nodes | Notes                          |
+| ------ | ---- | ------ | -------- | --------- | ------------------------------ |
+| 2+2    | 2    | 2      | 50.0%    | 5         | PowerFlex 5.0 only             |
+| 4+1    | 4    | 1      | 80.0%    | 5         | Fine Granularity               |
+| 4+2    | 4    | 2      | 66.7%    | 5         | Fine Granularity               |
 | 8+2    | 8    | 2      | 80.0%    | 11        | PowerFlex 5.0 SAE; most common |
-| 12+4   | 12   | 4      | 75.0%    | —         | Fine Granularity |
+| 12+4   | 12   | 4      | 75.0%    | —         | Fine Granularity               |
 
 **Formula (all EC schemes):**
+
 ```
 data_fraction = data_chunks / (data_chunks + parity_chunks)
 ```
@@ -250,6 +273,7 @@ data_fraction = data_chunks / (data_chunks + parity_chunks)
 FG pools incur metadata overhead due to 4 KB granularity and deduplication maps. The overhead is not a simple percentage but varies with data compressibility. Dell documentation indicates FG pools have ~11% lower raw-to-usable efficiency than 2+2 EC when comparing identical hardware, suggesting an effective additional overhead of ~11% for FG metadata. However, this is partially offset by compression gains.
 
 **For capacity-only calculation (no compression):**
+
 ```
 // FG overhead is primarily from metadata and internal layout
 // Net FG capacity = EC_fraction × (1 - ~0.11 metadata overhead)
@@ -257,15 +281,18 @@ FG pools incur metadata overhead due to 4 KB granularity and deduplication maps.
 ```
 
 **Mirror schemes remain:**
+
 - 2-way: 50% (both MG and FG)
 - 3-way: 33.3% (MG only; FG only supports 2-way mirroring)
 
 **Sources (MEDIUM confidence):**
+
 - WWT blog on PowerFlex 5.0: "2+2 being about as efficient as older MG pools when looking at raw-to-usable, and ~11% improvement over FG pools"
 - Dell PowerFlex 5.0 documentation: 8+2 requires 11 nodes (official)
 - Pure math for EC fractions (HIGH confidence — standard erasure coding arithmetic)
 
 **Implementation Notes:**
+
 - Current code for `powerflex_ec_4_1: 4/5`, `powerflex_ec_4_2: 4/6`, `powerflex_ec_8_2: 8/10`, `powerflex_ec_12_4: 12/16` — all CORRECT
 - `powerflex_medium_2way: 0.5`, `powerflex_medium_3way: 1/3`, `powerflex_fine_2way: 0.5` — CORRECT
 - FG metadata overhead is a secondary concern for capacity simulation; current approach is acceptable
@@ -276,27 +303,29 @@ FG pools incur metadata overhead due to 4 KB granularity and deduplication maps.
 
 ### EC Scheme Data Fractions
 
-| Scheme     | Data | Parity | Fraction | Overhead Multiplier | Min Nodes | Use Case |
-|------------|------|--------|----------|--------------------|-----------|----|
-| 12+4       | 12   | 4      | 75.0%    | 1.33x              | 5         | Default; general purpose |
-| 10+2       | 10   | 2      | 83.3%    | 1.2x               | 7         | Cold/archive |
-| 24+4       | 24   | 4      | 85.7%    | 1.167x             | 8         | Tech preview |
-| Triple mirror | 3 | —     | 33.3%    | 3x                 | 3         | Metadata; small configs |
+| Scheme        | Data | Parity | Fraction | Overhead Multiplier | Min Nodes | Use Case                 |
+| ------------- | ---- | ------ | -------- | ------------------- | --------- | ------------------------ |
+| 12+4          | 12   | 4      | 75.0%    | 1.33x               | 5         | Default; general purpose |
+| 10+2          | 10   | 2      | 83.3%    | 1.2x                | 7         | Cold/archive             |
+| 24+4          | 24   | 4      | 85.7%    | 1.167x              | 8         | Tech preview             |
+| Triple mirror | 3    | —      | 33.3%    | 3x                  | 3         | Metadata; small configs  |
 
 **Formula:**
+
 ```
 data_fraction = data_segments / (data_segments + parity_segments)
 ```
 
 ### Geo-Replication Overhead
 
-| Configuration | Overhead Multiplier | Notes |
-|---------------|--------------------|----|
-| Single site, 12+4 | 1.33x (75.0% eff.) | Local EC only |
-| Two sites, 12+4   | 2.67x (37.5% eff.) | Each site stores full EC replica |
-| Three+ sites, 12+4 | 1.33x–2.67x | Sites share chunks; not full replica per site |
+| Configuration      | Overhead Multiplier | Notes                                         |
+| ------------------ | ------------------- | --------------------------------------------- |
+| Single site, 12+4  | 1.33x (75.0% eff.)  | Local EC only                                 |
+| Two sites, 12+4    | 2.67x (37.5% eff.)  | Each site stores full EC replica              |
+| Three+ sites, 12+4 | 1.33x–2.67x         | Sites share chunks; not full replica per site |
 
 For two-site geo-replication, data is erasure-coded at each site independently:
+
 ```
 two_site_fraction = single_site_fraction / 2
 // e.g., 12+4 → 75% → with 2 sites → 37.5%
@@ -305,11 +334,13 @@ two_site_fraction = single_site_fraction / 2
 For three or more sites, ECS optimizes by combining replicated chunks across sites, reducing total overhead. The exact multiplier depends on site count and is not a simple formula.
 
 **Sources (MEDIUM confidence):**
+
 - Dell ObjectScale 1.0.0 Admin Guide: EC schemes 12+4 and 10+2, minimum node requirements, overhead multipliers (official)
 - Dell ObjectScale ECS documentation: geo-replication doubles overhead for 2 sites (official)
 - Dell ECS sizing document: 24+4 tech preview scheme
 
 **Implementation Notes:**
+
 - Current code for all ObjectScale schemes — CORRECT (pure math, confirmed by official docs)
 - `objectscale_ec_12_4: 12/16`, `objectscale_ec_10_2: 10/12`, `objectscale_ec_24_4: 24/28`, `objectscale_mirror_3: 1/3` — all match official overhead multipliers
 - Geo-replication factor is not currently modeled in Raidy; would require separate topology options
@@ -320,31 +351,31 @@ For three or more sites, ECS optimizes by combining replicated chunks across sit
 
 ### Table Stakes (Users Expect These)
 
-| Feature | Why Expected | Complexity | Notes |
-|---------|--------------|------------|-------|
-| ADAPT formula using `((N-2) × drive) × 0.80` | Dell Sizer matches; hardcoded 85-87% is clearly wrong | LOW | Verified against 27.93 TiB reference |
-| PowerStore RAID geometry aware calculation | Sizer shows 81.97%, not 75% | MEDIUM | Geometry selected by drive count |
-| PowerScale efficiency scales with node count | Isilon fundamentals | LOW | Current code already does this correctly |
-| PowerFlex EC pure math | Standard EC arithmetic | LOW | Current implementation is correct |
-| ObjectScale EC pure math | Standard EC arithmetic | LOW | Current implementation is correct |
-| Test vectors matching Dell Sizer ±1% | Validation requirement for all fixes | MEDIUM | Requires adding test fixture data |
+| Feature                                      | Why Expected                                          | Complexity | Notes                                    |
+| -------------------------------------------- | ----------------------------------------------------- | ---------- | ---------------------------------------- |
+| ADAPT formula using `((N-2) × drive) × 0.80` | Dell Sizer matches; hardcoded 85-87% is clearly wrong | LOW        | Verified against 27.93 TiB reference     |
+| PowerStore RAID geometry aware calculation   | Sizer shows 81.97%, not 75%                           | MEDIUM     | Geometry selected by drive count         |
+| PowerScale efficiency scales with node count | Isilon fundamentals                                   | LOW        | Current code already does this correctly |
+| PowerFlex EC pure math                       | Standard EC arithmetic                                | LOW        | Current implementation is correct        |
+| ObjectScale EC pure math                     | Standard EC arithmetic                                | LOW        | Current implementation is correct        |
+| Test vectors matching Dell Sizer ±1%         | Validation requirement for all fixes                  | MEDIUM     | Requires adding test fixture data        |
 
 ### Differentiators (Competitive Advantage)
 
-| Feature | Value Proposition | Complexity | Notes |
-|---------|-------------------|------------|-------|
-| ADAPT stripe width auto-selection (8+2 vs 16+2) | Reflects actual ME5 behavior; > 18 drives get better efficiency | LOW | Threshold: > 18 drives → 16+2 |
-| PowerStore DRE geometry auto-selection | Reflects actual PowerStore behavior; correct efficiency by drive count | MEDIUM | Need drive count thresholds table |
-| PowerStore system overhead per model class | Small models have higher overhead than large | HIGH | Requires model-level parameterization; LOW confidence data |
-| ObjectScale two-site geo-replication modeling | Doubles overhead; common enterprise deployment | MEDIUM | Needs new topology option |
+| Feature                                         | Value Proposition                                                      | Complexity | Notes                                                      |
+| ----------------------------------------------- | ---------------------------------------------------------------------- | ---------- | ---------------------------------------------------------- |
+| ADAPT stripe width auto-selection (8+2 vs 16+2) | Reflects actual ME5 behavior; > 18 drives get better efficiency        | LOW        | Threshold: > 18 drives → 16+2                              |
+| PowerStore DRE geometry auto-selection          | Reflects actual PowerStore behavior; correct efficiency by drive count | MEDIUM     | Need drive count thresholds table                          |
+| PowerStore system overhead per model class      | Small models have higher overhead than large                           | HIGH       | Requires model-level parameterization; LOW confidence data |
+| ObjectScale two-site geo-replication modeling   | Doubles overhead; common enterprise deployment                         | MEDIUM     | Needs new topology option                                  |
 
 ### Anti-Features (Commonly Requested, Often Problematic)
 
-| Feature | Why Requested | Why Problematic | Alternative |
-|---------|---------------|-----------------|-------------|
-| Exact PowerStore system overhead by model | Precision | Dell does not publish exact percentages; varies with initialization state | Use conservative 5-8% range; document the uncertainty |
-| Per-file small-file overhead for PowerScale | Accuracy | Workload-dependent, not computable from drive count alone | Use large-file formula as approximation; document limitation |
-| FG metadata overhead for PowerFlex | Accuracy | Varies with compression, snapshot count | Model EC math only; document FG adds ~11% overhead in notes |
+| Feature                                     | Why Requested | Why Problematic                                                           | Alternative                                                  |
+| ------------------------------------------- | ------------- | ------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Exact PowerStore system overhead by model   | Precision     | Dell does not publish exact percentages; varies with initialization state | Use conservative 5-8% range; document the uncertainty        |
+| Per-file small-file overhead for PowerScale | Accuracy      | Workload-dependent, not computable from drive count alone                 | Use large-file formula as approximation; document limitation |
+| FG metadata overhead for PowerFlex          | Accuracy      | Varies with compression, snapshot count                                   | Model EC math only; document FG adds ~11% overhead in notes  |
 
 ---
 
@@ -391,25 +422,25 @@ Dell Sizer test vectors (DELL-09)
 
 ## Feature Prioritization Matrix
 
-| Feature | User Value | Implementation Cost | Priority |
-|---------|------------|---------------------|----------|
-| Fix ADAPT formula | HIGH — 28% error today | LOW — single line change | P1 |
-| Fix PowerStore RAID-6 formula | HIGH — 8% error today | MEDIUM — geometry selection needed | P1 |
-| Fix PowerStore RAID-5 formula | HIGH — validation needed | MEDIUM — same geometry logic | P1 |
-| Dell Sizer test vectors | HIGH — prevents regression | LOW — data entry | P1 |
-| ADAPT 8+2 vs 16+2 auto-select | MEDIUM — affects >18 drive configs | LOW — threshold check | P2 |
-| PowerStore model-specific overhead | MEDIUM — refines accuracy | HIGH — needs more reference data | P3 |
-| ObjectScale geo-replication | LOW — niche config | MEDIUM | P3 |
+| Feature                            | User Value                         | Implementation Cost                | Priority |
+| ---------------------------------- | ---------------------------------- | ---------------------------------- | -------- |
+| Fix ADAPT formula                  | HIGH — 28% error today             | LOW — single line change           | P1       |
+| Fix PowerStore RAID-6 formula      | HIGH — 8% error today              | MEDIUM — geometry selection needed | P1       |
+| Fix PowerStore RAID-5 formula      | HIGH — validation needed           | MEDIUM — same geometry logic       | P1       |
+| Dell Sizer test vectors            | HIGH — prevents regression         | LOW — data entry                   | P1       |
+| ADAPT 8+2 vs 16+2 auto-select      | MEDIUM — affects >18 drive configs | LOW — threshold check              | P2       |
+| PowerStore model-specific overhead | MEDIUM — refines accuracy          | HIGH — needs more reference data   | P3       |
+| ObjectScale geo-replication        | LOW — niche config                 | MEDIUM                             | P3       |
 
 ---
 
 ## Reference Validation Summary
 
-| Product | Config | Formula Result | Dell Sizer | Error | Status |
-|---------|--------|---------------|------------|-------|--------|
-| ME5 ADAPT | 12×3.84TB, 8+2 | 27.94 TiB | 27.93 TiB | 0.04% | PASS |
-| PowerStore DRE DP | 35×30.72TB, 16+2, ~5% overhead | 800.4 TiB | 801.57 TiB | 0.1% | PASS |
-| PowerStore DRE DP | 35×30.72TB, 16+2, 7.5% overhead | 791.8 TiB | 801.57 TiB | 1.2% | MARGINAL |
+| Product           | Config                          | Formula Result | Dell Sizer | Error | Status   |
+| ----------------- | ------------------------------- | -------------- | ---------- | ----- | -------- |
+| ME5 ADAPT         | 12×3.84TB, 8+2                  | 27.94 TiB      | 27.93 TiB  | 0.04% | PASS     |
+| PowerStore DRE DP | 35×30.72TB, 16+2, ~5% overhead  | 800.4 TiB      | 801.57 TiB | 0.1%  | PASS     |
+| PowerStore DRE DP | 35×30.72TB, 16+2, 7.5% overhead | 791.8 TiB      | 801.57 TiB | 1.2%  | MARGINAL |
 
 **Recommended constant:** 5% system overhead for PowerStore (not 7.5%) gives best match against the reference case.
 
@@ -417,14 +448,14 @@ Dell Sizer test vectors (DELL-09)
 
 ## Competitor Feature Analysis
 
-| Feature | Dell Sizer (official) | WintelGuy | Raidy (current) | Raidy (proposed) |
-|---------|----------------------|-----------|-----------------|-----------------|
-| ADAPT | Dynamic formula | N/A | Hardcoded 85-87% | `((N-2)/N) × 0.80` |
-| PowerStore RAID-6 | Geometry-aware + overhead | N/A | Hardcoded 75% | Geometry-select + 5% overhead |
-| PowerStore RAID-5 | Geometry-aware + overhead | N/A | Hardcoded 80% | Geometry-select + 5% overhead |
-| PowerScale N+x | Node-count dependent | N/A | `(N-M)/N` (correct) | No change needed |
-| PowerFlex EC | Pure math | N/A | Pure math (correct) | No change needed |
-| ObjectScale EC | Pure math + geo | N/A | Pure math (correct) | Add geo-replication |
+| Feature           | Dell Sizer (official)     | WintelGuy | Raidy (current)     | Raidy (proposed)              |
+| ----------------- | ------------------------- | --------- | ------------------- | ----------------------------- |
+| ADAPT             | Dynamic formula           | N/A       | Hardcoded 85-87%    | `((N-2)/N) × 0.80`            |
+| PowerStore RAID-6 | Geometry-aware + overhead | N/A       | Hardcoded 75%       | Geometry-select + 5% overhead |
+| PowerStore RAID-5 | Geometry-aware + overhead | N/A       | Hardcoded 80%       | Geometry-select + 5% overhead |
+| PowerScale N+x    | Node-count dependent      | N/A       | `(N-M)/N` (correct) | No change needed              |
+| PowerFlex EC      | Pure math                 | N/A       | Pure math (correct) | No change needed              |
+| ObjectScale EC    | Pure math + geo           | N/A       | Pure math (correct) | Add geo-replication           |
 
 ---
 
@@ -442,5 +473,5 @@ Dell Sizer test vectors (DELL-09)
 
 ---
 
-*Feature research for: Dell storage capacity calculation formulas (Raidy v1.2)*
-*Researched: 2026-03-25*
+_Feature research for: Dell storage capacity calculation formulas (Raidy v1.2)_
+_Researched: 2026-03-25_

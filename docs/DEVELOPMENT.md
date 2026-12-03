@@ -57,7 +57,7 @@ It runs at two points:
 
 - **`.githooks/pre-commit`**, armed by `npm install` via the `prepare` script setting
   `core.hooksPath`. No husky — a hook is nine lines of shell and one config line.
-- **`prebuild`**, alongside `check-supply-chain`. This exists so `git commit --no-verify` *defers*
+- **`prebuild`**, alongside `check-supply-chain`. This exists so `git commit --no-verify` _defers_
   the failure to build time rather than avoiding it.
 
 Two things to know before you silence a finding:

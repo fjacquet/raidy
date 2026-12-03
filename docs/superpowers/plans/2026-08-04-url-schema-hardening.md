@@ -23,30 +23,32 @@
 
 ## File Structure
 
-| File | Change | Responsibility |
-|---|---|---|
-| `src/types/config.ts` | Modify | Owns six closed unions; gains their `as const` value arrays |
-| `src/types/topology.ts` | Modify | Owns `ControllerType`; gains `HBA_TYPES`, `RAID_CONTROLLER_TYPES`, `CONTROLLER_TYPES` |
-| `src/utils/schemas.ts` | Modify | URL payload validation; enums replace `z.string()`, root `.passthrough()` removed |
-| `src/store/persistedKeys.ts` | Create | The single list of persisted keys, and the deliberate opt-outs |
-| `src/store/configStore.ts` | Modify | `partialize` derives from `PERSISTED_KEYS`; `getDefaultState()` derives from the slices |
-| `src/store/urlStorage.ts` | Modify | Envelope is the only accepted payload shape |
-| `tests/store/persistedKeys.spec.ts` | Create | The parity test that forces new settings to be classified |
-| `tests/store/resetToDefaults.spec.ts` | Create | Pins the three fields the reset button silently skipped |
-| `tests/utils/schemaEnums.spec.ts` | Create | Forged enum values are rejected, valid ones survive |
-| `tests/utils/urlStorage.spec.ts` | Modify | Fixtures migrate to the enveloped shape zustand actually writes |
+| File                                  | Change | Responsibility                                                                          |
+| ------------------------------------- | ------ | --------------------------------------------------------------------------------------- |
+| `src/types/config.ts`                 | Modify | Owns six closed unions; gains their `as const` value arrays                             |
+| `src/types/topology.ts`               | Modify | Owns `ControllerType`; gains `HBA_TYPES`, `RAID_CONTROLLER_TYPES`, `CONTROLLER_TYPES`   |
+| `src/utils/schemas.ts`                | Modify | URL payload validation; enums replace `z.string()`, root `.passthrough()` removed       |
+| `src/store/persistedKeys.ts`          | Create | The single list of persisted keys, and the deliberate opt-outs                          |
+| `src/store/configStore.ts`            | Modify | `partialize` derives from `PERSISTED_KEYS`; `getDefaultState()` derives from the slices |
+| `src/store/urlStorage.ts`             | Modify | Envelope is the only accepted payload shape                                             |
+| `tests/store/persistedKeys.spec.ts`   | Create | The parity test that forces new settings to be classified                               |
+| `tests/store/resetToDefaults.spec.ts` | Create | Pins the three fields the reset button silently skipped                                 |
+| `tests/utils/schemaEnums.spec.ts`     | Create | Forged enum values are rejected, valid ones survive                                     |
+| `tests/utils/urlStorage.spec.ts`      | Modify | Fixtures migrate to the enveloped shape zustand actually writes                         |
 
 ---
 
 ### Task 1: Closed enums derived from const arrays
 
 **Files:**
+
 - Modify: `src/types/config.ts`
 - Modify: `src/types/topology.ts:233-257`
 - Modify: `src/utils/schemas.ts:257` and `:376-426`
 - Test: `tests/utils/schemaEnums.spec.ts` (create)
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks — this is the first.
 - Produces: `BLOCK_SIZES`, `NETWORK_SPEEDS`, `PCIE_GENS`, `PCIE_LANES`, `CARBON_REGIONS`, `FS_TYPES` exported from `src/types/config.ts`; `HBA_TYPES`, `RAID_CONTROLLER_TYPES`, `CONTROLLER_TYPES` exported from `src/types/topology.ts`. All are `readonly` string tuples. The matching types (`BlockSize`, `NetworkSpeed`, `PCIeGen`, `PCIeLanes`, `CarbonRegion`, `HbaType`, `RaidControllerType`, `ControllerType`) keep their existing names and remain exported.
 
@@ -177,8 +179,8 @@ export type FsType = (typeof FS_TYPES)[number]
 `FsType` is new. In the same file, `FilesystemState.fsType` currently inlines the union — change it to use the named type:
 
 ```ts
-  /** File system type */
-  fsType: FsType
+/** File system type */
+fsType: FsType
 ```
 
 - [ ] **Step 4: Add the const arrays in `src/types/topology.ts`**
@@ -290,12 +292,14 @@ Closes #62"
 ### Task 2: One persisted-key list, with a parity test
 
 **Files:**
+
 - Create: `src/store/persistedKeys.ts`
 - Modify: `src/store/configStore.ts:156-202`
 - Modify: `src/utils/schemas.ts` (add `performanceThreshold`)
 - Test: `tests/store/persistedKeys.spec.ts` (create)
 
 **Interfaces:**
+
 - Consumes: nothing from Task 1.
 - Produces: `PERSISTED_KEYS` and `EPHEMERAL_KEYS`, both `readonly string[]` tuples exported from `src/store/persistedKeys.ts`, plus the type alias `PersistedKey = (typeof PERSISTED_KEYS)[number]`.
 
@@ -332,7 +336,9 @@ describe('persisted-key parity', () => {
   })
 
   it('keeps the two lists disjoint', () => {
-    const overlap = PERSISTED_KEYS.filter((key) => (EPHEMERAL_KEYS as readonly string[]).includes(key))
+    const overlap = PERSISTED_KEYS.filter((key) =>
+      (EPHEMERAL_KEYS as readonly string[]).includes(key),
+    )
     expect(overlap).toEqual([])
   })
 
@@ -372,7 +378,7 @@ describe('performanceThreshold round trip', () => {
 If `urlHashStorage.getItem` returns `null` here because the store's `persist` middleware has not
 written the hash in this test environment, build the hash explicitly instead — compress
 `JSON.stringify({ state: { performanceThreshold: 0.7 }, version: 1 })` into
-`window.location.hash = \`${stateKey}=…\`` and assert `getItem` returns it with the field intact.
+`window.location.hash = \`${stateKey}=…\``and assert`getItem` returns it with the field intact.
 Either shape proves the same thing: the field is no longer dropped. Say in your report which one
 you used and why.
 
@@ -528,10 +534,12 @@ getDefaultState reconciliation in the next commit."
 ### Task 3: `getDefaultState()` derives from the slices
 
 **Files:**
+
 - Modify: `src/store/configStore.ts:77-141`
 - Test: `tests/store/resetToDefaults.spec.ts` (create)
 
 **Interfaces:**
+
 - Consumes: `PERSISTED_KEYS` / `EPHEMERAL_KEYS` from Task 2 (only through the parity test, which this task turns green).
 - Produces: nothing new — `getDefaultState()` keeps its name and its "fresh objects every call" contract.
 
@@ -663,6 +671,7 @@ and add a `### Changed` section under `## [Unreleased]`:
 
 ```markdown
 ### Changed
+
 - **"Reset to defaults" now resets the performance threshold and the two drive-picker filters.**
   They lived only in their slices' initial state, and `resetToDefaults()` merges, so the button
   silently skipped them. Defaults are now taken from the slices themselves rather than restated.
@@ -686,12 +695,14 @@ Closes #63"
 ### Task 4: The envelope is the only payload shape
 
 **Files:**
+
 - Modify: `src/store/urlStorage.ts:11-80`
 - Modify: `src/utils/schemas.ts:426`
 - Modify: `tests/utils/urlStorage.spec.ts`
 - Modify: `docs/ARCHITECTURE.md`
 
 **Interfaces:**
+
 - Consumes: nothing from earlier tasks.
 - Produces: nothing — `urlHashStorage` keeps its `StateStorage` shape.
 
@@ -700,27 +711,27 @@ Closes #63"
 Append to `tests/utils/urlStorage.spec.ts`, inside the outermost `describe`:
 
 ```ts
-  it('rejects a flat payload, which no released version has ever written', () => {
-    // `createJSONStorage` has wrapped state in `{ state, version }` since the initial commit, so
-    // a flat payload can only come from a hand-crafted link.
-    const flat = compressToEncodedURIComponent(JSON.stringify({ driveCount: 24 }))
-    window.location.hash = `${stateKey}=${flat}`
+it('rejects a flat payload, which no released version has ever written', () => {
+  // `createJSONStorage` has wrapped state in `{ state, version }` since the initial commit, so
+  // a flat payload can only come from a hand-crafted link.
+  const flat = compressToEncodedURIComponent(JSON.stringify({ driveCount: 24 }))
+  window.location.hash = `${stateKey}=${flat}`
 
-    expect(urlHashStorage.getItem(stateKey)).toBeNull()
-  })
+  expect(urlHashStorage.getItem(stateKey)).toBeNull()
+})
 
-  it('strips an unknown root key instead of merging it into the store', () => {
-    const payload = compressToEncodedURIComponent(
-      JSON.stringify({ state: { driveCount: 24, somethingUnknown: 'x' }, version: 1 }),
-    )
-    window.location.hash = `${stateKey}=${payload}`
+it('strips an unknown root key instead of merging it into the store', () => {
+  const payload = compressToEncodedURIComponent(
+    JSON.stringify({ state: { driveCount: 24, somethingUnknown: 'x' }, version: 1 }),
+  )
+  window.location.hash = `${stateKey}=${payload}`
 
-    const retrieved = urlHashStorage.getItem(stateKey)
-    expect(retrieved).not.toBeNull()
-    const parsed = JSON.parse(retrieved as string)
-    expect(parsed.state.driveCount).toBe(24)
-    expect(parsed.state).not.toHaveProperty('somethingUnknown')
-  })
+  const retrieved = urlHashStorage.getItem(stateKey)
+  expect(retrieved).not.toBeNull()
+  const parsed = JSON.parse(retrieved as string)
+  expect(parsed.state.driveCount).toBe(24)
+  expect(parsed.state).not.toHaveProperty('somethingUnknown')
+})
 ```
 
 `compressToEncodedURIComponent` is already imported in that file if other tests build hashes directly; if not, add `import { compressToEncodedURIComponent } from 'lz-string'`. `stateKey` is the existing local constant.
@@ -736,12 +747,12 @@ Expected: both new tests FAIL — the flat payload is currently accepted, and th
 In `src/store/urlStorage.ts`, `getItem` currently reads:
 
 ```ts
-      // Validate the REAL config payload, not the persist envelope wrapping it.
-      // A bare/flat object (older links, hand-constructed test fixtures) is
-      // validated as-is for backward compatibility.
-      const envelope = isPersistEnvelope(parsed)
-      const rawState = envelope ? (parsed as PersistEnvelope).state : parsed
-      const validated = validateUrlState(rawState)
+// Validate the REAL config payload, not the persist envelope wrapping it.
+// A bare/flat object (older links, hand-constructed test fixtures) is
+// validated as-is for backward compatibility.
+const envelope = isPersistEnvelope(parsed)
+const rawState = envelope ? (parsed as PersistEnvelope).state : parsed
+const validated = validateUrlState(rawState)
 ```
 
 Replace with:
@@ -765,9 +776,9 @@ Replace with:
 Then simplify the re-wrap below it, which no longer has two cases:
 
 ```ts
-      // Re-wrap in the envelope Zustand expects (preserving `version`) so
-      // hydration reads the validated config, not the raw unvalidated one.
-      const output = { state: validated, version: parsed.version }
+// Re-wrap in the envelope Zustand expects (preserving `version`) so
+// hydration reads the validated config, not the raw unvalidated one.
+const output = { state: validated, version: parsed.version }
 ```
 
 Update the module-level doc comment (lines 11-20) so it no longer implies flat payloads are handled — state plainly that the compressed hash decodes to the persist envelope and that anything else is rejected.
