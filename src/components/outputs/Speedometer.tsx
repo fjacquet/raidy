@@ -16,9 +16,10 @@ interface SpeedometerProps {
   id?: string
 }
 
-// Default color thresholds (percentage of max)
-const SHADOW = 'drop-shadow(0 2px 4px rgb(15 23 42 / .15))'
+/** Soft shadow shared by the gauge and donut charts. */
+export const SHADOW = 'drop-shadow(0 2px 4px rgb(15 23 42 / .15))'
 
+// Default color thresholds (percentage of max)
 const DEFAULT_THRESHOLDS = [
   { value: 0.33, color: '#22c55e' }, // green
   { value: 0.66, color: '#eab308' }, // yellow

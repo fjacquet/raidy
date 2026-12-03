@@ -101,4 +101,35 @@ describe('placeChips', () => {
     for (const c of chips) expect(c.y + c.height).toBeLessThanOrEqual(400)
     expect(chips[1].y).toBeGreaterThanOrEqual(chips[0].y + chips[0].height + 6)
   })
+
+  it('separates chips of different columns whose x ranges intersect (360px)', () => {
+    const chips = placeChips(
+      [
+        { x0: 10, x1: 24, y0: 10, y1: 200 },
+        { x0: 173, x1: 187, y0: 20, y1: 200 },
+        { x0: 336, x1: 350, y0: 20, y1: 200 },
+      ],
+      [90, 90, 100],
+      { width: 360, height: 420 },
+    ) as [ChipBox, ChipBox, ChipBox]
+    const [, usable, effective] = chips
+    const xOverlap =
+      usable.x < effective.x + effective.width && effective.x < usable.x + usable.width
+    expect(xOverlap).toBe(true)
+    const yApart =
+      effective.y >= usable.y + usable.height + 6 || usable.y >= effective.y + effective.height + 6
+    expect(yApart).toBe(true)
+  })
+
+  it('never places a chip above the top edge', () => {
+    const chips = placeChips(
+      [
+        { x0: 100, x1: 114, y0: 0, y1: 2 },
+        { x0: 100, x1: 114, y0: 3, y1: 5 },
+      ],
+      [60, 60],
+      bounds,
+    )
+    for (const c of chips) expect(c.y).toBeGreaterThanOrEqual(4)
+  })
 })

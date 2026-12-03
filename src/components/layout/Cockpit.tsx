@@ -22,7 +22,7 @@ export function Cockpit() {
   }
 
   return (
-    <div className="h-screen flex flex-col bg-slate-50 dark:bg-surface-900">
+    <div className="h-screen flex flex-col bg-page dark:bg-surface-900">
       <Header onToggleGuide={toggleGuide} isGuideOpen={isGuideOpen} />
 
       {/* Main content - responsive layout */}

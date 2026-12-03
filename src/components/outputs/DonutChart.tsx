@@ -3,6 +3,7 @@
  */
 
 import { useMemo } from 'react'
+import { SHADOW } from './Speedometer'
 
 interface DonutSegment {
   label: string
@@ -17,8 +18,6 @@ interface DonutChartProps {
   centerLabel?: string
   centerValue?: string
 }
-
-const SHADOW = 'drop-shadow(0 2px 4px rgb(15 23 42 / .15))'
 
 export function DonutChart({
   segments,

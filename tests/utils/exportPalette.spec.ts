@@ -6,11 +6,18 @@ afterEach(() => document.documentElement.classList.remove('dark'))
 describe('exportPalette', () => {
   it('captureBackground follows the export palette', () => {
     document.documentElement.classList.add('dark')
-    expect(captureBackground()).toBe('#1E2035')
+    expect(captureBackground()).toBe('#1A1B2E')
     expect(exportPalette()).toBe(EXPORT_DARK)
     document.documentElement.classList.remove('dark')
     expect(captureBackground()).toBe('#FFFFFF')
     expect(exportPalette()).toBe(EXPORT_LIGHT)
+  })
+
+  it('captureBackground equals the PPTX slide background colour in both themes', () => {
+    for (const dark of [true, false]) {
+      document.documentElement.classList.toggle('dark', dark)
+      expect(captureBackground()).toBe(`#${(dark ? EXPORT_DARK : EXPORT_LIGHT).bg}`)
+    }
   })
 
   it('both palettes define every role', () => {

@@ -117,33 +117,29 @@ export function placeChips(
       compact,
       leader: null as ChipBox['leader'],
       left,
-      x0: n.x0,
     }
   })
 
-  const columns = new Map<number, typeof chips>()
-  for (const c of chips) {
-    const key = c.x0
-    columns.set(key, [...(columns.get(key) ?? []), c])
-  }
-  for (const col of columns.values()) {
-    col.sort((a, b) => a.y - b.y)
-    let prev: (typeof col)[number] | undefined
-    for (const c of col) {
-      if (prev) c.y = Math.max(c.y, prev.y + prev.height + gap)
-      prev = c
+  // Vertical de-overlap among every pair of chips whose x ranges intersect (any column).
+  const sharesX = (a: (typeof chips)[number], b: (typeof chips)[number]) =>
+    a.x < b.x + b.width && b.x < a.x + a.width
+  const byY = [...chips].sort((a, b) => a.y - b.y || a.index - b.index)
+  byY.forEach((c, i) => {
+    c.y = Math.max(c.y, EDGE)
+    for (const p of byY.slice(0, i)) {
+      if (sharesX(c, p)) c.y = Math.max(c.y, p.y + p.height + gap)
     }
-    // Overflowing the bottom: anchor the last chip to the bottom and push the rest up.
-    if (prev && prev.y + prev.height > bounds.height) {
-      let next: (typeof col)[number] | undefined
-      for (const c of [...col].reverse()) {
-        c.y = next ? Math.min(c.y, next.y - gap - c.height) : bounds.height - c.height
-        next = c
-      }
+  })
+  // Overflowing the bottom: anchor from the bottom and push the rest up.
+  for (const [i, c] of [...byY].reverse().entries()) {
+    c.y = Math.min(c.y, bounds.height - c.height)
+    for (const q of byY.slice(byY.length - i)) {
+      if (sharesX(c, q)) c.y = Math.min(c.y, q.y - gap - c.height)
     }
   }
+  for (const c of chips) c.y = Math.max(c.y, EDGE)
 
-  return chips.map(({ left, x0: _x0, ...c }) => {
+  return chips.map(({ left, ...c }) => {
     const n = nodes[c.index] as (typeof nodes)[number]
     const nodeMid = (n.y0 + n.y1) / 2
     const chipMid = c.y + c.height / 2

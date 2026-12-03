@@ -21,8 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Capacity Sankey redrawn as a showpiece:** gradient ribbons, floating label chips (translated
   names, collision-free placement), hover highlight. Height 280 to 420.
 - **Export colours live in one place**, `src/utils/exportPalette.ts` (dark/light, plus `limit` and
-  `safe` roles); chart capture and the PPTX deck both read it. The dark capture background is now
-  the panel colour.
+  `safe` roles); chart capture and the PPTX deck both read it. The dark capture background equals the
+  slide background, so charts blend into the deck.
 - **PPTX summary slide:** the headline capacity figures (Raw, Usable, Effective, Efficiency) are
   rounded, shadowed, role-tinted metric cards matching the app; chart areas are 0.3" shorter to
   make room. `PptxStat` roles gain `limit` and `safe`; Effective capacity uses `safe`.

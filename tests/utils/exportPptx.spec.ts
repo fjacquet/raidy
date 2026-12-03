@@ -29,7 +29,12 @@ describe('metricCardShapes', () => {
   it('draws a role-coloured stripe across the top edge', () => {
     expect((stripe.fill as { color: string }).color).toBe(EXPORT_LIGHT.capacity)
     expect(stripe.h).toBe(0.05)
-    expect(stripe).toMatchObject({ x: 1, y: 2, w: 3 })
+    // inset by the card rectRadius so corners stay inside the rounded card
+    expect(stripe).toMatchObject({
+      x: 1 + (card.rectRadius ?? 0),
+      y: 2,
+      w: 3 - 2 * (card.rectRadius ?? 0),
+    })
   })
 })
 

@@ -77,7 +77,8 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 
 **Design tokens** (colours, layered `--shadow-elev-*` shadows, surfaces) are declared once in the
 `@theme` block of `src/index.css`; components consume them as Tailwind utilities, and the export
-side mirrors them in `src/utils/exportPalette.ts`.
+side mirrors them in `src/utils/exportPalette.ts`. The `Cockpit` root uses the page surface
+(`bg-page`, `dark:bg-surface-900`), so panels and the sidebar sit on it as raised cards.
 
 ---
 

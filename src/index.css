@@ -112,24 +112,9 @@
     );
   }
 
-  .chip {
-    @apply bg-white rounded-[10px] border shadow-elev-1;
-    border-color: color-mix(in oklab, var(--color-slate-300) 70%, white);
-  }
-
-  .dark .chip {
-    @apply bg-surface-700;
-  }
-
-  .chip-dot {
-    @apply inline-block size-2 rounded-full;
-    background: var(--tint, var(--color-slate-400));
-  }
-
   @media (forced-colors: active) {
     .panel,
-    .metric-card,
-    .chip {
+    .metric-card {
       border: 1px solid CanvasText;
     }
   }
@@ -187,6 +172,10 @@
 
   .dark .accordion-trigger {
     @apply text-slate-200 bg-surface-800;
+  }
+
+  .dark .accordion-trigger:hover {
+    background: color-mix(in oklab, var(--color-surface-800), white 6%);
   }
 
   @media (prefers-reduced-motion: no-preference) {

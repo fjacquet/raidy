@@ -91,10 +91,11 @@ export function metricCardShapes(
   palette: Brand,
 ): { card: pptxgen.ShapeProps; stripe: pptxgen.ShapeProps } {
   const color = roleColor(stat.role, palette)
+  const rectRadius = 0.08
   return {
     card: {
       ...box,
-      rectRadius: 0.08,
+      rectRadius,
       fill: {
         type: 'linearGradient',
         angle: 90,
@@ -106,7 +107,15 @@ export function metricCardShapes(
       line: { color: palette.border, width: 1 },
       shadow: { type: 'outer', blur: 8, offset: 2, angle: 90, color: '000000', opacity: 0.18 },
     },
-    stripe: { x: box.x, y: box.y, w: box.w, h: 0.05, fill: { color }, line: { color } },
+    // Inset by the corner radius so the square stripe stays inside the rounded corners.
+    stripe: {
+      x: box.x + rectRadius,
+      y: box.y,
+      w: box.w - 2 * rectRadius,
+      h: 0.05,
+      fill: { color },
+      line: { color },
+    },
   }
 }
 
@@ -412,6 +421,7 @@ function buildSummarySlide(
       h: 0.3,
       fontSize: 16,
       bold: true,
+      fit: 'shrink',
       color: roleColor(stat.role, palette),
       fontFace: FONT,
     })

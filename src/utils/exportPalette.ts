@@ -42,8 +42,8 @@ export function exportPalette(): ExportPalette {
   return document.documentElement.classList.contains('dark') ? EXPORT_DARK : EXPORT_LIGHT
 }
 
-/** Capture background: panel colour in dark so chip shadows read, white in light. */
+/** Capture background: the slide background of the active palette, so charts blend into the deck. */
 export function captureBackground(): string {
   const p = exportPalette()
-  return p === EXPORT_DARK ? `#${p.panel}` : '#FFFFFF'
+  return `#${p.bg}`
 }

@@ -24,7 +24,7 @@ that habit is what makes an auto-merged major dangerous. GitHub Actions are grou
 silence would be indistinguishable from the workflow failing. That guard matters here specifically:
 the whole test suite runs on jsdom, so a `jsdom` or `@testing-library/jest-dom` major merging
 itself overnight would be a poor way to discover a breaking change. That is not hypothetical: 3.1.1
-carried exactly those two majors, and `jsdom` 30 both narrowed the supported Node range and changed
+carried exactly those two majors, and `jsdom` 30 (31 keeps that range) both narrowed the supported Node range and changed
 how `getComputedStyle` serializes values.
 
 `release.yml` declares `packages: write`, `id-token: write` and `attestations: write` — the first
