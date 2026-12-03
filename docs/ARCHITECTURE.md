@@ -508,7 +508,8 @@ formatBytes(bytes, 'decimal') // "1.6 TB"
 ### Export Functions (`/src/utils/export*.ts`)
 
 - `exportToPptx()` (`exportPptx.ts`) - Generate the PowerPoint one-pager (Sankey + 2×2 gauges +
-  stat lines), theme-aware (light/dark) and locale-aware
+  a row of soft-elevation metric cards (`metricCardShapes`) for the headline capacity figures +
+  stat lines), colours from `exportPalette.ts`, theme-aware (light/dark) and locale-aware
 
 The YAML/Ansible/Terraform export (`exportConfig.ts`) was removed in the 2026-08-05 sweep — it
 only ever knew ZFS, and a Terraform fragment derived from a capacity estimate has no hosts,

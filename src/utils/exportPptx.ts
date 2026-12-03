@@ -50,7 +50,7 @@ const FONT = 'Arial'
 type Brand = ExportPalette
 
 /** Map a PptxStat semantic role to the active brand color. */
-function roleColor(role: PptxStat['role'], palette: Brand): string {
+export function roleColor(role: PptxStat['role'], palette: Brand): string {
   switch (role) {
     case 'accent':
       return palette.accent
@@ -60,10 +60,53 @@ function roleColor(role: PptxStat['role'], palette: Brand): string {
       return palette.overhead
     case 'parity':
       return palette.parity
+    case 'limit':
+      return palette.limit
+    case 'safe':
+      return palette.safe
     case 'muted':
       return palette.textMuted
     default:
       return palette.textWhite
+  }
+}
+
+/** Linear per-channel blend of two 6-char hex colours; `t` is the share of `b`. */
+export function mixHex(a: string, b: string, t: number): string {
+  const ch = (h: string, i: number) => Number.parseInt(h.slice(i, i + 2), 16)
+  return [0, 2, 4]
+    .map((i) =>
+      Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+    .toUpperCase()
+}
+
+/** Shapes of one soft-elevation metric card: rounded, shadowed, role-tinted, with a top stripe. */
+export function metricCardShapes(
+  stat: PptxStat,
+  box: { x: number; y: number; w: number; h: number },
+  palette: Brand,
+): { card: pptxgen.ShapeProps; stripe: pptxgen.ShapeProps } {
+  const color = roleColor(stat.role, palette)
+  return {
+    card: {
+      ...box,
+      rectRadius: 0.08,
+      fill: {
+        type: 'linearGradient',
+        angle: 90,
+        stops: [
+          { position: 0, color: mixHex(palette.panel, color, 0.12) },
+          { position: 100, color: palette.panel },
+        ],
+      },
+      line: { color: palette.border, width: 1 },
+      shadow: { type: 'outer', blur: 8, offset: 2, angle: 90, color: '000000', opacity: 0.18 },
+    },
+    stripe: { x: box.x, y: box.y, w: box.w, h: 0.05, fill: { color }, line: { color } },
   }
 }
 
@@ -307,7 +350,7 @@ function buildSummarySlide(
   // `perf.layers.slice(0, 6)`, so an empty array would otherwise mean two different things and a
   // platform whose engine returned no layers would silently lose its row.
   const showPerfChart = performanceApplies(config.topology)
-  const chartH = resilience ? 2.7 : showPerfChart ? 3.2 : 4.6
+  const chartH = resilience ? 2.4 : showPerfChart ? 2.9 : 4.3
   const chartBottom = chartTop + chartH
 
   // Wider Sankey (reads like the web); smaller gauges packed to the right.
@@ -344,9 +387,35 @@ function buildSummarySlide(
 
   // ── Crystal-clear number lines beneath each chart ─────────────────────
   const nl0 = chartBottom + 0.14
-  const nl1 = nl0 + 0.36
+  const nl1 = nl0 + 0.72
   const statW = showPerf ? 7.6 : 12.6
-  addStatLine(slide, content.volumetryLines[0] ?? [], 0.4, nl0, statW, palette)
+  const cards = content.volumetryLines[0] ?? []
+  const cardW = (statW - 0.12 * (cards.length - 1)) / Math.max(cards.length, 1)
+  cards.forEach((stat, i) => {
+    const box = { x: 0.4 + i * (cardW + 0.12), y: nl0, w: cardW, h: 0.62 }
+    const { card, stripe } = metricCardShapes(stat, box, palette)
+    slide.addShape(prs.ShapeType.roundRect, card)
+    slide.addShape(prs.ShapeType.rect, stripe)
+    slide.addText(stat.label, {
+      x: box.x + 0.12,
+      y: box.y + 0.08,
+      w: cardW - 0.24,
+      h: 0.2,
+      fontSize: 9,
+      color: palette.textMuted,
+      fontFace: FONT,
+    })
+    slide.addText(stat.value, {
+      x: box.x + 0.12,
+      y: box.y + 0.28,
+      w: cardW - 0.24,
+      h: 0.3,
+      fontSize: 16,
+      bold: true,
+      color: roleColor(stat.role, palette),
+      fontFace: FONT,
+    })
+  })
   addStatLine(slide, content.volumetryLines[1] ?? [], 0.4, nl1, statW, palette, 10)
   if (showPerf) {
     addStatLine(slide, content.performanceLines[0] ?? [], 8.0, nl0, 5.0, palette)

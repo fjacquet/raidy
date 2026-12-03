@@ -19,7 +19,7 @@ import { formatBytes } from './units'
 export interface PptxStat {
   label: string
   value: string
-  role: 'plain' | 'accent' | 'capacity' | 'overhead' | 'parity' | 'muted'
+  role: 'plain' | 'accent' | 'capacity' | 'overhead' | 'parity' | 'muted' | 'limit' | 'safe'
 }
 
 export interface PptxContent {
@@ -109,7 +109,7 @@ export function buildPptxContent(
       {
         label: label('effective'),
         value: formatBytes(vol.effectiveCapacity, unitSystem),
-        role: 'accent',
+        role: 'safe',
       },
       {
         label: label('efficiency'),

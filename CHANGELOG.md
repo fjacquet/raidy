@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   New `capacity.compressionGain` string in all four locales. Height 280 to 420.
 - Export colours live in one `src/utils/exportPalette.ts` (dark/light, plus `limit` and `safe` roles);
   chart capture and the PPTX deck both read it. Dark capture background is now the panel colour.
+- PPTX summary slide: the headline capacity figures (Raw, Usable, Effective, Efficiency) are now
+  rounded, shadowed, role-tinted metric cards matching the app; chart areas are 0.3" shorter to
+  make room. `PptxStat` roles gain `limit` and `safe`; Effective capacity uses `safe`.
 
 ### Removed
 
