@@ -48,6 +48,7 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 │   │   ├── MetricCard.tsx  # Shared presentational helper
 │   │   ├── ProgressBar.tsx # Shared presentational helper
 │   │   ├── SankeyDiagram.tsx
+│   │   ├── sankeyModel.ts   # Flow graph + chip placement (pure)
 │   │   ├── Speedometer.tsx
 │   │   ├── DonutChart.tsx
 │   │   └── AnimatedCounter.tsx
@@ -361,7 +362,7 @@ computed from a control the user cannot see.
 | `acts/ResilienceAct.tsx` | Monte Carlo survival probability, run/progress controls |
 | `acts/CostAct.tsx` | Power, annual energy, CO2, flash endurance |
 | `acts/TakeawayAct.tsx` | Export button (PPTX) as closing CTA, plus provisioning commands in a collapsible `<details>` |
-| `SankeyDiagram.tsx` | volumetry.breakdown (used inside `CapacityAct`) |
+| `SankeyDiagram.tsx` | VolumetryResult → `sankeyModel.ts` flow graph; gradient ribbons + floating label chips, 420px tall (used inside `CapacityAct`) |
 | `Speedometer.tsx` | performance.layers (used inside `PerformanceAct`) |
 | `DonutChart.tsx` | volumetry.efficiency (used inside `CapacityAct`) |
 | `MetricCard.tsx` / `ProgressBar.tsx` | Shared presentational helpers used across acts |

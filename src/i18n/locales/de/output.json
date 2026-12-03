@@ -22,6 +22,7 @@
     "raw": "Bruttokapazität",
     "usable": "Nutzbare Kapazität",
     "effective": "Effektive Kapazität",
+    "compressionGain": "× {{ratio}} Komprimierung",
     "operationalLimit": "Betriebsgrenze",
     "afterCompression": "Nach Komprimierung",
     "efficiency": "Effizienz",

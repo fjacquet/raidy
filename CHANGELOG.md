@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.0.0] - Unreleased
 
+### Changed
+
+- Capacity Sankey redrawn as a showpiece: gradient ribbons, floating label chips (translated names,
+  collision-free placement), a compression-gain pill, hover highlight, and an `sr-only` flow list.
+  New `capacity.compressionGain` string in all four locales. Height 280 to 420.
+
 ### Removed
 
 - **BREAKING:** PDF export. PowerPoint is the only export. `jspdf`, `jspdf-autotable` and

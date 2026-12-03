@@ -22,6 +22,7 @@
     "raw": "Raw Capacity",
     "usable": "Usable Capacity",
     "effective": "Effective Capacity",
+    "compressionGain": "× {{ratio}} compression",
     "operationalLimit": "Operational Limit",
     "afterCompression": "After compression",
     "efficiency": "Efficiency",
