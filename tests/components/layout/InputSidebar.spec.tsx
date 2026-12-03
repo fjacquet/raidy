@@ -53,4 +53,9 @@ describe('InputSidebar', () => {
     expect(topoIdx).toBeLessThan(hwIdx)
     expect(hwIdx).toBeLessThan(wlIdx)
   })
+
+  it('renders the sidebar on a sunken surface', () => {
+    const { container } = render(<InputSidebar />)
+    expect(container.firstElementChild).toHaveClass('panel-sunken')
+  })
 })

@@ -182,11 +182,27 @@
 
   /* Accordion styles */
   .accordion-trigger {
-    @apply flex w-full items-center justify-between py-3 px-4 text-left font-medium text-slate-700 hover:bg-slate-100 rounded-lg transition-colors;
+    @apply flex w-full items-center justify-between py-3 px-4 text-left font-medium text-slate-700 bg-white rounded-[10px] shadow-elev-1;
   }
 
   .dark .accordion-trigger {
-    @apply text-slate-200 hover:bg-surface-700;
+    @apply text-slate-200 bg-surface-800;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .accordion-trigger {
+      transition: box-shadow 0.2s;
+    }
+
+    .accordion-trigger:hover {
+      @apply shadow-elev-2;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .accordion-trigger {
+      border: 1px solid CanvasText;
+    }
   }
 
   .accordion-content {

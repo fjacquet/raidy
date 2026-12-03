@@ -62,4 +62,19 @@ describe('HeadlineBand', () => {
     )
     expect(screen.getByRole('button', { name: /run survival/i })).toBeInTheDocument()
   })
+
+  it('renders each headline metric as a tinted metric card', () => {
+    const props = {
+      volumetry,
+      performance,
+      sustainability,
+      topology: { type: 'standard', level: 'RAID5' } as const,
+      onRunSurvival: vi.fn(),
+    }
+    const { container, rerender } = render(<HeadlineBand {...props} resilience={null} />)
+    // RAID5 hides "effective": usable, efficiency, peak IOPS, survival (run button), energy
+    expect(container.querySelectorAll('.metric-card').length).toBe(5)
+    rerender(<HeadlineBand {...props} resilience={{ survivalPercent: '99.9%' } as never} />)
+    expect(container.querySelectorAll('.metric-card').length).toBe(5)
+  })
 })

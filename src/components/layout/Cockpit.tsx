@@ -58,7 +58,7 @@ export function Cockpit() {
       </div>
 
       {/* Mobile bottom navigation - only visible on mobile */}
-      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-800 border-t border-slate-200 dark:border-surface-700 z-50">
+      <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-surface-800 border-t border-slate-200 dark:border-surface-700 shadow-elev-1 z-50">
         <div className="flex">
           <button
             type="button"

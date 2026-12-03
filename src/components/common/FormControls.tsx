@@ -52,7 +52,7 @@ export function Slider({ id, value, min, max, step = 1, onChange, formatValue }:
         max={max}
         step={step}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 h-2 bg-slate-100 dark:bg-surface-700 rounded-lg appearance-none cursor-pointer accent-primary-500"
+        className="flex-1 h-2 bg-slate-100 dark:bg-surface-700 border border-slate-500 dark:border-slate-400 rounded-lg appearance-none cursor-pointer accent-primary-500"
       />
       <span className="w-16 text-right text-sm font-mono text-slate-600 dark:text-slate-300">
         {displayValue}
@@ -82,7 +82,7 @@ interface SelectProps {
 }
 
 const SELECT_CLASS =
-  'w-full px-3 py-2 bg-slate-100 dark:bg-surface-700 border border-slate-200 dark:border-surface-600 rounded-lg text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent'
+  'w-full px-3 py-2 bg-white dark:bg-surface-700 border border-slate-500 dark:border-slate-400 rounded-[10px] shadow-[inset_0_1px_2px_rgb(15_23_42/0.08)] text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent'
 
 function Option({ option }: { option: SelectOption }) {
   return <option value={option.value}>{option.label}</option>
@@ -159,7 +159,7 @@ export function Toggle({ id, checked, onChange, label, tooltip }: ToggleProps) {
           onChange={(e) => onChange(e.target.checked)}
           className="sr-only peer"
         />
-        <div className="w-10 h-5 bg-slate-200 dark:bg-surface-600 rounded-full peer peer-checked:bg-primary-600 transition-colors" />
+        <div className="w-10 h-5 bg-slate-200 dark:bg-surface-600 border border-slate-500 dark:border-slate-400 rounded-full peer peer-checked:bg-primary-600 transition-colors" />
         <div className="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-full transition-transform peer-checked:translate-x-5" />
       </label>
     </div>
@@ -187,7 +187,7 @@ export function NumberInput({ id, value, min, max, step = 1, onChange, suffix }:
         max={max}
         step={step}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="flex-1 px-3 py-2 bg-slate-100 dark:bg-surface-700 border border-slate-200 dark:border-surface-600 rounded-lg text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
+        className="flex-1 px-3 py-2 bg-white dark:bg-surface-700 border border-slate-500 dark:border-slate-400 rounded-[10px] shadow-[inset_0_1px_2px_rgb(15_23_42/0.08)] text-slate-800 dark:text-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"
       />
       {suffix && <span className="text-sm text-slate-500 dark:text-slate-400">{suffix}</span>}
     </div>
@@ -202,7 +202,7 @@ interface SegmentedControlProps {
 
 export function SegmentedControl({ value, options, onChange }: SegmentedControlProps) {
   return (
-    <div className="flex bg-slate-100 dark:bg-surface-700 rounded-lg p-1">
+    <div className="flex bg-slate-100 dark:bg-surface-700 border border-slate-500 dark:border-slate-400 rounded-lg p-1">
       {options.map((opt) => (
         <button
           key={opt.value}
@@ -210,7 +210,7 @@ export function SegmentedControl({ value, options, onChange }: SegmentedControlP
           onClick={() => onChange(opt.value)}
           className={`flex-1 px-3 py-1.5 text-sm font-medium rounded-md transition-colors ${
             value === opt.value
-              ? 'bg-primary-600 text-white'
+              ? 'bg-primary-600 text-white shadow-elev-1'
               : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
           }`}
         >

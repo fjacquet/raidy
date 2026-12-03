@@ -9,6 +9,7 @@ import type {
 } from '@/types/results'
 import type { Topology } from '@/types/topology'
 import { AnimatedBytes, AnimatedPercent } from './AnimatedCounter'
+import { MetricCard } from './MetricCard'
 
 interface HeadlineBandProps {
   volumetry: VolumetryResult
@@ -41,65 +42,47 @@ export function HeadlineBand({
     <div className="panel">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         {shouldShowKpi('usable', ctx) && (
-          <div className="text-center">
-            <div className="text-2xl font-bold text-primary-400">
-              <AnimatedBytes value={volumetry.usableCapacity} />
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t('headline.usable')}</p>
-          </div>
+          <MetricCard label={t('headline.usable')} tint="capacity">
+            <AnimatedBytes value={volumetry.usableCapacity} />
+          </MetricCard>
         )}
         {shouldShowKpi('effective', ctx) && (
-          <div className="text-center">
-            <div className="text-2xl font-bold text-green-400">
-              <AnimatedBytes value={volumetry.effectiveCapacity} />
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t('headline.effective')}</p>
-          </div>
+          <MetricCard label={t('headline.effective')} tint="safe">
+            <AnimatedBytes value={volumetry.effectiveCapacity} />
+          </MetricCard>
         )}
         {shouldShowKpi('efficiency', ctx) && (
-          <div className="text-center">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white">
-              <AnimatedPercent value={volumetry.efficiency} />
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t('headline.efficiency')}</p>
-          </div>
+          <MetricCard label={t('headline.efficiency')} tint="primary">
+            <AnimatedPercent value={volumetry.efficiency} />
+          </MetricCard>
         )}
         {shouldShowKpi('peakIops', ctx) && (
-          <div className="text-center">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
-              {formatNumber(Math.round(peakIops))}
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">{t('headline.peakIops')}</p>
-          </div>
+          <MetricCard label={t('headline.peakIops')} tint="primary">
+            <span className="font-mono">{formatNumber(Math.round(peakIops))}</span>
+          </MetricCard>
         )}
-        <div className="text-center">
-          {shouldShowKpi('survival', ctx) && resilience ? (
-            <>
-              <div className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
-                {resilience.survivalPercent}
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400">{t('headline.survival')}</p>
-            </>
-          ) : (
+        {shouldShowKpi('survival', ctx) && resilience ? (
+          <MetricCard label={t('headline.survival')} tint="safe">
+            <span className="font-mono">{resilience.survivalPercent}</span>
+          </MetricCard>
+        ) : (
+          <MetricCard label={t('headline.survival')} tint="safe">
             <button
               type="button"
               onClick={onRunSurvival}
-              className="px-3 py-2 text-xs font-medium rounded bg-primary-600 hover:bg-primary-500 transition-colors"
+              className="px-3 py-2 text-xs font-medium rounded bg-primary-600 hover:bg-primary-500 text-white transition-colors"
             >
               {t('headline.runSurvival')}
             </button>
-          )}
-        </div>
+          </MetricCard>
+        )}
         {shouldShowKpi('annualEnergy', ctx) && (
-          <div className="text-center">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white font-mono">
+          <MetricCard label={t('headline.annualEnergy')} tint="overhead">
+            <span className="font-mono">
               {formatNumber(Math.round(sustainability.annualEnergyKwh))}
               <span className="text-sm text-slate-500 dark:text-slate-400 ml-1">kWh</span>
-            </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              {t('headline.annualEnergy')}
-            </p>
-          </div>
+            </span>
+          </MetricCard>
         )}
       </div>
     </div>

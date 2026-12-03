@@ -17,6 +17,8 @@ interface SpeedometerProps {
 }
 
 // Default color thresholds (percentage of max)
+const SHADOW = 'drop-shadow(0 2px 4px rgb(15 23 42 / .15))'
+
 const DEFAULT_THRESHOLDS = [
   { value: 0.33, color: '#22c55e' }, // green
   { value: 0.66, color: '#eab308' }, // yellow
@@ -187,16 +189,18 @@ export function Speedometer({
         })}
 
         {/* Filled arc */}
-        {filledArcPath && (
-          <path
-            d={filledArcPath}
-            fill="none"
-            stroke={color}
-            strokeWidth={strokeWidth}
-            strokeLinecap="round"
-            className="transition-all duration-500"
-          />
-        )}
+        <g style={{ filter: SHADOW }}>
+          {filledArcPath && (
+            <path
+              d={filledArcPath}
+              fill="none"
+              stroke={color}
+              strokeWidth={strokeWidth}
+              strokeLinecap="round"
+              className="transition-all duration-500"
+            />
+          )}
+        </g>
 
         {/* Tick marks */}
         {ticks.map((tick) => (
