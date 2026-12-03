@@ -100,4 +100,32 @@ describe('SankeyDiagram', () => {
       expect(x + Number(rect.getAttribute('width'))).toBeLessThanOrEqual(356)
     }
   })
+
+  it('keeps the compression pill inside the svg for a low-overhead gain', () => {
+    const lowOverhead = {
+      ...volumetry,
+      parityOverhead: 0.5 * TB,
+      hotSpareOverhead: 0,
+      filesystemOverhead: 0.5 * TB,
+      usableCapacity: 63 * TB,
+      effectiveCapacity: 126 * TB,
+    }
+    const { container } = render(<SankeyDiagram volumetry={lowOverhead} width={800} />)
+    const rect = container.querySelector('[data-testid="compression-pill"] rect') as Element
+    const svgHeight = Number(container.querySelector('svg')?.getAttribute('height'))
+    expect(
+      Number(rect.getAttribute('y')) + Number(rect.getAttribute('height')),
+    ).toBeLessThanOrEqual(svgHeight)
+  })
+
+  it('sizes chips for monospace values', () => {
+    const { container } = render(<SankeyDiagram volumetry={volumetry} width={800} />)
+    const chips = [...container.querySelectorAll('.sankey-chip')]
+    expect(chips.length).toBeGreaterThan(0)
+    for (const chip of chips) {
+      const value = chip.querySelector('.font-mono')?.textContent ?? ''
+      const width = Number(chip.querySelector('rect')?.getAttribute('width'))
+      expect(width).toBeGreaterThanOrEqual(value.length * 7.2 + 30)
+    }
+  })
 })

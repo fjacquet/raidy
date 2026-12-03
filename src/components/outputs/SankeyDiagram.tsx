@@ -30,21 +30,29 @@ interface SankeyDiagramProps {
 const MIN_WIDTH = 360
 /** Width used on first paint before the container is measured. */
 const FALLBACK_WIDTH = 600
-const FONT = '12px system-ui, sans-serif'
+const PILL_HEIGHT = 24
+const FONTS = {
+  text: '12px system-ui, sans-serif',
+  mono: '12px ui-monospace, SFMono-Regular, Menlo, monospace',
+}
+/** Per-character estimates for hosts without canvas (jsdom). */
+const FALLBACK_CHAR = { text: 6.5, mono: 7.5 }
 
-let measureCtx: CanvasRenderingContext2D | null | undefined
+const measureCtx: Partial<Record<'text' | 'mono', CanvasRenderingContext2D | null>> = {}
 
-/** Text width in px; jsdom (and any canvas-less host) falls back to a per-character estimate. */
-function measureText(text: string): number {
-  if (measureCtx === undefined) {
+/** Text width in px in the font it is rendered in; canvas-less hosts use a per-character estimate. */
+function measureText(text: string, kind: 'text' | 'mono' = 'text'): number {
+  if (measureCtx[kind] === undefined) {
     try {
-      measureCtx = document.createElement('canvas').getContext('2d')
-      if (measureCtx) measureCtx.font = FONT
+      const ctx = document.createElement('canvas').getContext('2d')
+      if (ctx) ctx.font = FONTS[kind]
+      measureCtx[kind] = ctx
     } catch {
-      measureCtx = null
+      measureCtx[kind] = null
     }
   }
-  return measureCtx ? measureCtx.measureText(text).width : text.length * 6.5
+  const ctx = measureCtx[kind]
+  return ctx ? ctx.measureText(text).width : text.length * FALLBACK_CHAR[kind]
 }
 
 export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramProps) {
@@ -123,8 +131,8 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
     () =>
       labels.map((l, i) =>
         boxes[i] && isCompactNode(boxes[i])
-          ? measureText(`${l.name} · ${l.value}`)
-          : Math.max(measureText(l.name), measureText(l.value)),
+          ? measureText(`${l.name} · `) + measureText(l.value, 'mono')
+          : Math.max(measureText(l.name), measureText(l.value, 'mono')),
       ),
     [labelKey, compactKey],
   )
@@ -156,7 +164,22 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
   const pillWidth = pillText ? measureText(pillText) + 20 : 0
   const gain = ribbons[ribbons.length - 1]
   const pillX = gain ? (gain.sx + gain.tx) / 2 : 0
-  const pillY = gain ? gain.y0 + gain.half + 8 : 0
+  // Below the ribbon if it fits and is free of chips, else above it; always inside the svg.
+  const overlapsChip = (y: number) =>
+    chips.some(
+      (c) =>
+        pillX - pillWidth / 2 < c.x + c.width &&
+        pillX + pillWidth / 2 > c.x &&
+        y < c.y + c.height &&
+        y + PILL_HEIGHT > c.y,
+    )
+  const pillY = (() => {
+    if (!gain) return 0
+    const clamp = (y: number) => Math.max(0, Math.min(y, height - PILL_HEIGHT - 4))
+    const below = clamp(gain.y0 + gain.half + 8)
+    const above = clamp(gain.y0 - gain.half - 8 - PILL_HEIGHT)
+    return overlapsChip(below) && !overlapsChip(above) ? above : below
+  })()
 
   const listId = `${uid}-flows`
   const reveal = 'motion-safe:[transition:d_.4s,y_.4s,height_.4s,fill-opacity_.2s]'
@@ -285,7 +308,7 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
               x={pillX - pillWidth / 2}
               y={pillY}
               width={pillWidth}
-              height={24}
+              height={PILL_HEIGHT}
               rx={12}
               className="fill-slate-100 dark:fill-surface-800"
             />
