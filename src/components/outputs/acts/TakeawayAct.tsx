@@ -13,7 +13,6 @@ export interface TakeawayActProps {
   performance: PerformanceResult
   selectedDrive: Drive | null
   exportError: boolean
-  onExportPdf: () => void
   onExportPptx: () => void
 }
 
@@ -23,7 +22,6 @@ export function TakeawayAct({
   performance,
   selectedDrive,
   exportError,
-  onExportPdf,
   onExportPptx,
 }: TakeawayActProps) {
   const { t } = useTranslation('output')
@@ -41,35 +39,7 @@ export function TakeawayAct({
           </p>
         )}
 
-        <div className={`grid grid-cols-2 gap-4 ${exportError ? '' : 'mt-4'}`}>
-          <button
-            type="button"
-            onClick={onExportPdf}
-            disabled={!selectedDrive}
-            className="flex flex-col items-center gap-2 p-4 rounded-lg bg-slate-100 dark:bg-surface-700 hover:bg-slate-200 dark:hover:bg-surface-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <svg
-              className="w-8 h-8 text-red-400"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"
-              />
-            </svg>
-            <span className="text-sm font-medium text-slate-900 dark:text-white">
-              {t('export.pdf')}
-            </span>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              {t('export.pdfDesc')}
-            </span>
-          </button>
-
+        <div className={`grid grid-cols-1 gap-4 ${exportError ? '' : 'mt-4'}`}>
           <button
             type="button"
             onClick={onExportPptx}

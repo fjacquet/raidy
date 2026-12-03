@@ -78,7 +78,7 @@ export function ThemeToggle() {
   return (
     <fieldset
       aria-label={t('theme.label')}
-      className="flex items-center gap-1 rounded-md border border-slate-200 bg-white p-0.5 text-xs dark:border-surface-700 dark:bg-surface-900"
+      className="flex items-center gap-1 rounded-md border border-slate-500 bg-white p-0.5 text-xs shadow-elev-1 dark:border-slate-400 dark:bg-surface-900"
     >
       <legend className="sr-only">{t('theme.label')}</legend>
       {PREFERENCES.map((pref) => {

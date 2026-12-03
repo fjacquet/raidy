@@ -84,7 +84,7 @@ Calculates storage capacity and efficiency.
 > PowerScale UI notes below for how `HardwarePanel` keeps it reachable.
 >
 > Those four figures stay on SCREEN and leave the customer documents. `sustainabilityApplies` and
-> `performanceApplies` (`src/engines/outputRelevance.ts`) gate the PDF and the deck: the vendor
+> `performanceApplies` (`src/engines/outputRelevance.ts`) gate the deck: the vendor
 > table publishes capacity and efficiency and nothing else, so power, cost, IOPS and the
 > bottleneck chain answer to the reference medium rather than to the cluster — changing only that
 > medium on an unchanged 3-node F210 moved drive power 87 W to 107 W and Max Read IOPS 2,028 to
@@ -281,14 +281,14 @@ Calculates storage capacity and efficiency.
 > Everything else stays: PUE still drives cooling, and the performance threshold still draws the
 > operational-capacity marker.
 >
-> **The exports take a dedicated path, not a relabelled generic one.** Every other platform's
-> deck and report describe "one drive model × a count"; a PowerScale cluster is 1-8 heterogeneous
+> **The export takes a dedicated path, not a relabelled generic one.** Every other platform's
+> deck describes "one drive model × a count"; a PowerScale cluster is 1-8 heterogeneous
 > node pools, so that is the wrong *structure*, not merely the wrong label — an early stopgap that
-> overrode the hardware line with a `hardwareLabel` string has been removed. `exportToPptx` and
-> `exportToPdf` both dispatch on `topology.type === 'powerscale'` into
+> overrode the hardware line with a `hardwareLabel` string has been removed. `exportToPptx`
+> dispatches on `topology.type === 'powerscale'` into
 > `buildPowerScaleExportContent` (`src/utils/powerscaleExportContent.ts`), a pure builder in the
 > mould of `pptxContent.ts`: no renderer types, no i18n singleton, every cell already
-> locale-formatted so the two documents cannot format the same number differently.
+> locale-formatted so the deck cannot format a number differently from the screen.
 >
 > The thirteen required per-pool columns do not read on one 13.33" slide, so the builder returns
 > **two** tables keyed by the same pool number — a core table (model with generation/tier, drive
@@ -306,7 +306,7 @@ Calculates storage capacity and efficiency.
 > (after VHS)"** — not "effective efficiency", because the same table already uses *Effective* for
 > the after-DRR capacity.
 >
-> **One caveat, once.** The PDF and PPTX exports carry a single line
+> **One caveat, once.** The PPTX export carries a single line
 > (`common:powerScale.estimateNote`, via `catalogEstimateNote` in `src/utils/exportNotes.ts`):
 > capacity and efficiency are Dell's published figures, power/reliability/price are estimates, and
 > data reduction is raidy's own assumption about the data — not a value Dell publishes — with

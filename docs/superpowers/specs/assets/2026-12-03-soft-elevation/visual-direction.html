@@ -1,0 +1,88 @@
+<h2>Which overall direction should Raidy's redesign take?</h2>
+<p class="subtitle">Same content in each: header, input sidebar, "At a glance" band, capacity donut. Judge the feel, not the details. Each will get a matching light/dark twin.</p>
+
+<style>
+  .rd { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; display:grid; grid-template-columns: 150px 1fr; grid-template-rows: 40px 1fr; height: 330px; overflow:hidden; }
+  .rd .hd { grid-column: 1 / -1; display:flex; align-items:center; gap:8px; padding:0 14px; font-weight:600; }
+  .rd .sb { padding:10px; display:flex; flex-direction:column; gap:8px; }
+  .rd .acc { padding:8px 10px; display:flex; justify-content:space-between; }
+  .rd .main { padding:12px; display:flex; flex-direction:column; gap:10px; }
+  .rd .band { display:grid; grid-template-columns: repeat(4,1fr); gap:8px; }
+  .rd .m { padding:10px; }
+  .rd .m b { display:block; font-size:18px; margin-top:4px; font-variant-numeric: tabular-nums; }
+  .rd .m span { font-size:10px; text-transform:uppercase; letter-spacing:.05em; opacity:.7; }
+  .rd .chart { flex:1; display:flex; align-items:center; gap:16px; padding:12px; }
+  .rd .donut { width:96px; height:96px; border-radius:50%; position:relative; }
+  .rd .donut::after { content:""; position:absolute; inset:22px; border-radius:50%; }
+
+  /* A — Glass */
+  .a { background: radial-gradient(circle at 15% 0%, oklch(85% 0.09 240), transparent 55%), radial-gradient(circle at 100% 100%, oklch(88% 0.08 162), transparent 50%), oklch(96% 0.01 250); color: oklch(25% 0.03 260); }
+  .a .hd { background: oklch(100% 0 0 / .55); backdrop-filter: blur(14px); border-bottom:1px solid oklch(100% 0 0 / .7); }
+  .a .sb { background: oklch(100% 0 0 / .4); backdrop-filter: blur(14px); border-right:1px solid oklch(100% 0 0 / .7); }
+  .a .acc, .a .m, .a .chart { background: oklch(100% 0 0 / .6); backdrop-filter: blur(10px); border:1px solid oklch(100% 0 0 / .8); border-radius:16px; box-shadow: 0 1px 2px oklch(30% 0.05 260 / .06), 0 8px 24px oklch(30% 0.05 260 / .08); }
+  .a .donut { background: conic-gradient(oklch(72% 0.19 142) 0 62%, oklch(75% 0.18 85) 0 80%, oklch(62% 0.25 27) 0); }
+  .a .donut::after { background: oklch(97% 0.01 250); }
+
+  /* B — Soft elevation */
+  .b { background: oklch(97.5% 0.005 250); color: oklch(22% 0.02 260); }
+  .b .hd { background: white; box-shadow: 0 1px 0 oklch(90% 0.01 250), 0 2px 8px oklch(30% 0.03 260 / .05); }
+  .b .sb { background: oklch(98.5% 0.004 250); border-right:1px solid oklch(90% 0.01 250); }
+  .b .acc { background:white; border-radius:10px; border:1px solid oklch(91% 0.01 250); box-shadow: 0 1px 2px oklch(30% 0.03 260 / .05); }
+  .b .m, .b .chart { background:white; border-radius:12px; border:1px solid oklch(91% 0.01 250); box-shadow: 0 1px 2px oklch(30% 0.03 260 / .06), 0 4px 12px oklch(30% 0.03 260 / .06), 0 12px 32px oklch(30% 0.03 260 / .05); }
+  .b .m { background: linear-gradient(in oklab, oklch(96% 0.04 var(--h)), white 60%); border-top:3px solid oklch(65% 0.17 var(--h)); }
+  .b .donut { background: conic-gradient(oklch(72% 0.19 142) 0 62%, oklch(75% 0.18 85) 0 80%, oklch(62% 0.25 27) 0); filter: drop-shadow(0 4px 8px oklch(30% 0.03 260 / .15)); }
+  .b .donut::after { background:white; }
+
+  /* C — Dark console */
+  .c { background: oklch(14% 0.02 260); color: oklch(92% 0.01 250); }
+  .c .hd { background: oklch(17% 0.02 260); border-bottom:1px solid oklch(26% 0.02 260); }
+  .c .sb { background: oklch(16% 0.02 260); border-right:1px solid oklch(24% 0.02 260); }
+  .c .acc, .c .m, .c .chart { background: linear-gradient(in oklab, oklch(22% 0.02 260), oklch(19% 0.02 260)); border:1px solid oklch(30% 0.02 260); border-radius:12px; box-shadow: inset 0 1px 0 oklch(100% 0 0 / .06), 0 8px 24px oklch(0% 0 0 / .4); }
+  .c .m b { color: oklch(80% 0.15 var(--h)); text-shadow: 0 0 16px oklch(70% 0.2 var(--h) / .5); }
+  .c .donut { background: conic-gradient(oklch(72% 0.19 142) 0 62%, oklch(75% 0.18 85) 0 80%, oklch(62% 0.25 27) 0); box-shadow: 0 0 24px oklch(72% 0.19 142 / .35); }
+  .c .donut::after { background: oklch(20% 0.02 260); }
+</style>
+
+<div class="cards">
+  <div class="card" data-choice="glass" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="rd a">
+        <div class="hd">◆ Raidy <span style="margin-left:auto;opacity:.6">EN · ☾</span></div>
+        <div class="sb"><div class="acc">Topology <span>▾</span></div><div class="acc">Hardware <span>▸</span></div><div class="acc">Workload <span>▸</span></div><div class="acc">Advanced <span>▸</span></div></div>
+        <div class="main">
+          <div class="band"><div class="m"><span>Usable</span><b>42.1 TB</b></div><div class="m"><span>Peak IOPS</span><b>1.2 M</b></div><div class="m"><span>Annual survival</span><b>99.98%</b></div><div class="m"><span>Annual energy</span><b>8.4 MWh</b></div></div>
+          <div class="chart"><div class="donut"></div><div>Capacity Overview<br><span style="opacity:.6">Raw 64 TB · Parity 11 TB</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body"><h3>A · Glass</h3><p>Frosted translucent header, sidebar and cards over a soft colored backdrop. 16px corners. Most "2026", most decorative.</p></div>
+  </div>
+
+  <div class="card" data-choice="soft" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="rd b">
+        <div class="hd">◆ Raidy <span style="margin-left:auto;opacity:.6">EN · ☾</span></div>
+        <div class="sb"><div class="acc">Topology <span>▾</span></div><div class="acc">Hardware <span>▸</span></div><div class="acc">Workload <span>▸</span></div><div class="acc">Advanced <span>▸</span></div></div>
+        <div class="main">
+          <div class="band"><div class="m" style="--h:142"><span>Usable</span><b>42.1 TB</b></div><div class="m" style="--h:240"><span>Peak IOPS</span><b>1.2 M</b></div><div class="m" style="--h:162"><span>Annual survival</span><b>99.98%</b></div><div class="m" style="--h:85"><span>Annual energy</span><b>8.4 MWh</b></div></div>
+          <div class="chart"><div class="donut"></div><div>Capacity Overview<br><span style="opacity:.6">Raw 64 TB · Parity 11 TB</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body"><h3>B · Soft elevation</h3><p>Solid white surfaces, layered soft shadows, metric cards tinted in their own color with an accent stripe. Calm, crisp, closest to a pro tool.</p></div>
+  </div>
+
+  <div class="card" data-choice="console" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="rd c">
+        <div class="hd">◆ Raidy <span style="margin-left:auto;opacity:.6">EN · ☀</span></div>
+        <div class="sb"><div class="acc">Topology <span>▾</span></div><div class="acc">Hardware <span>▸</span></div><div class="acc">Workload <span>▸</span></div><div class="acc">Advanced <span>▸</span></div></div>
+        <div class="main">
+          <div class="band"><div class="m" style="--h:142"><span>Usable</span><b>42.1 TB</b></div><div class="m" style="--h:240"><span>Peak IOPS</span><b>1.2 M</b></div><div class="m" style="--h:162"><span>Annual survival</span><b>99.98%</b></div><div class="m" style="--h:85"><span>Annual energy</span><b>8.4 MWh</b></div></div>
+          <div class="chart"><div class="donut"></div><div>Capacity Overview<br><span style="opacity:.6">Raw 64 TB · Parity 11 TB</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body"><h3>C · Console</h3><p>Dark-first, gradient surfaces with an inner top highlight, glowing metric numbers and chart. Feels like a monitoring cockpit.</p></div>
+  </div>
+</div>

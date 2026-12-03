@@ -19,7 +19,7 @@ import { formatBytes } from './units'
 export interface PptxStat {
   label: string
   value: string
-  role: 'plain' | 'accent' | 'capacity' | 'overhead' | 'parity' | 'muted'
+  role: 'plain' | 'accent' | 'capacity' | 'overhead' | 'parity' | 'muted' | 'limit' | 'safe'
 }
 
 export interface PptxContent {
@@ -62,7 +62,7 @@ export function buildPptxContent(
 
   // PowerScale's level is an internal identifier with exactly one possible value, so the raw
   // discriminant read "POWERSCALE powerscale_onefs" across the top of a customer deck. Every other
-  // platform's level carries real information and is kept. Mirrors `topologyLabel` in exportPdf.ts.
+  // platform's level carries real information and is kept.
   const isPowerScale = config.topology.type === 'powerscale'
   const topologyLabel = isPowerScale ? 'PowerScale' : config.topology.type.toUpperCase()
   const levelLabel = isPowerScale
@@ -109,7 +109,7 @@ export function buildPptxContent(
       {
         label: label('effective'),
         value: formatBytes(vol.effectiveCapacity, unitSystem),
-        role: 'accent',
+        role: 'safe',
       },
       {
         label: label('efficiency'),

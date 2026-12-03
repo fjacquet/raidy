@@ -30,7 +30,6 @@ export const NAMESPACES = [
   'advanced',
   'output',
   'validation',
-  'pdf',
   'help',
   'guide',
 ] as const

@@ -12,7 +12,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Build & Development Commands
 
-**Node 22.22.2+, 24.15+ or 26+** — `jsdom` 30 pins `engines` to
+**Node 22.22.2+, 24.15+ or 26+** — `jsdom` 31 pins `engines` to
 `^22.22.2 || ^24.15.0 || >=26.0.0`, so Node 20 and Node 25 both fail. CI runs 24.
 
 ```bash
@@ -124,11 +124,11 @@ Platform-specific input panels live in `src/components/inputs/topology-options/`
 
 - **Drive database**: `src/data/drives.json` (~1.9K lines, 72 drives) — all drive specs loaded at startup
 - **Type definitions**: `src/types/topology.ts` (~1000 lines) — the Topology discriminated union is central to the entire app
-- **i18n translations**: `src/i18n/locales/{en,fr,de,it}/` — 10 namespace files per language
+- **i18n translations**: `src/i18n/locales/{en,fr,de,it}/` — 9 namespace files per language
 
 ## Internationalization
 
-Four Swiss languages: EN (default), FR, DE, IT. Uses `react-i18next` with 10 namespaces (common, topology, hardware, workload, advanced, output, validation, pdf, help, guide).
+Four Swiss languages: EN (default), FR, DE, IT. Uses `react-i18next` with 9 namespaces (common, topology, hardware, workload, advanced, output, validation, help, guide).
 
 - Swiss locale number formatting: apostrophe separator (`1'000.50`)
 - Language detection: URL param (`?lang=fr`) → localStorage → browser → fallback EN
@@ -152,6 +152,7 @@ Four Swiss languages: EN (default), FR, DE, IT. Uses `react-i18next` with 10 nam
 - **Removing an option field: delete it from `src/utils/schemas.ts` too** — nested `z.object()` strips unknown keys but _requires_ declared ones, so a type-only removal breaks URL parsing.
 - **i18n: write full key paths at call sites**, not ``t(`prefix.${x}.body`)`` — `tests/i18n/orphanKeys.spec.ts` scans literally, so templates are invisible; a `DYNAMIC_PREFIXES` entry exempts the whole subtree and is weaker.
 - **Component tests rendering input panels must stub `window.matchMedia`** — jsdom lacks it and `InfoTooltip` calls it through `useIsTouchDevice`.
+- **Captured SVG must be styled inline, with chip shadows as an SVG `<filter>`** — `html-to-image` drops Tailwind classes on SVG elements (chips go black, seams vanish) and CSS `filter`s; use `style`/attributes with literal colours (see `SankeyDiagram.tsx`).
 - **`check:dead` fails spuriously inside `.claude/worktrees/*`** — the worktree's `node_modules` is nearly empty, so knip reports unlisted binaries and unused devDeps. Run the gate on the main checkout.
 - **PowerScale does not use the generic volumetry path** — `calculateVolumetry` returns early into `src/engines/volumetry/powerscale/`. Adding a shared overhead to the generic path will silently skip PowerScale.
 - **`src/data/powerscale*.json` are generated** — edit `scripts/build-powerscale-catalog.mjs` and regenerate; hand edits are lost. Regenerating changes three artifacts (both JSON files and `tests/fixtures/powerscale-powersizer.csv.gz`) that must be committed together.

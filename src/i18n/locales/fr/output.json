@@ -22,6 +22,7 @@
     "raw": "Capacité brute",
     "usable": "Capacité utilisable",
     "effective": "Capacité effective",
+    "compressionGain": "× {{ratio}} compression",
     "operationalLimit": "Limite opérationnelle",
     "afterCompression": "Après compression",
     "efficiency": "Efficacité",
@@ -124,9 +125,7 @@
     "drives": "Disques",
     "servers": "Serveurs",
     "cooling": "Refroidissement (PUE)",
-    "annualCo2": "CO₂ annuel:",
-    "drivePower": "Consommation disques",
-    "serverPower": "Consommation serveurs"
+    "annualCo2": "CO₂ annuel:"
   },
   "ssd": {
     "title": "Endurance SSD",
@@ -168,8 +167,6 @@
   "export": {
     "title": "Exporter la configuration",
     "error": "Échec de l'export — veuillez réessayer",
-    "pdf": "Rapport PDF",
-    "pdfDesc": "Rapport complet",
     "pptx": "PowerPoint",
     "pptxDesc": "Présentation",
     "footer": "Exportez votre configuration de stockage pour la documentation ou l'automatisation d'infrastructure."
@@ -238,7 +235,6 @@
     },
     "export": {
       "clusterSummary": "Pools de nœuds {{pools}} · Nœuds {{nodes}} · Disques {{drives}}",
-      "clusterTitle": "Cluster",
       "derivationTitle": "Dérivation de la capacité utile de chaque pool",
       "pools": "Pools de nœuds"
     },

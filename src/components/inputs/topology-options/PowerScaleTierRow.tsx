@@ -236,7 +236,7 @@ export function PowerScaleTierRow({
   }
 
   return (
-    <fieldset className="space-y-3 rounded-lg border border-slate-200 dark:border-surface-700 p-3">
+    <fieldset className="panel-sunken space-y-3 rounded-[10px] border border-slate-300 dark:border-surface-700 p-3">
       <legend className="flex items-center gap-2 px-1 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
         <span>{t('powerscale.tier.heading', { index: index + 1 })}</span>
         {model?.endOfLife ? (

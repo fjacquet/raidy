@@ -33,7 +33,7 @@ type VsanLevel = VsanOsaTopology | VsanEsaTopology
  *
  * Returns DATA, not a sentence (#139). It used to build
  * `"Bottleneck: Controller (8000 MB/s)"` in English and hand it straight to the dashboard and the
- * PDF. An engine cannot translate — `src/engines/**` is pure functions with no i18n — so it now
+ * export. An engine cannot translate — `src/engines/**` is pure functions with no i18n — so it now
  * says what it found and each render site writes the prose.
  *
  * @param layers - Array of bottleneck layers (media, controller, bus, network)

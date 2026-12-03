@@ -22,6 +22,7 @@
     "raw": "Capacità grezza",
     "usable": "Capacità utilizzabile",
     "effective": "Capacità effettiva",
+    "compressionGain": "× {{ratio}} compressione",
     "operationalLimit": "Limite operativo",
     "afterCompression": "Dopo compressione",
     "efficiency": "Efficienza",
@@ -124,9 +125,7 @@
     "drives": "Dischi",
     "servers": "Server",
     "cooling": "Raffreddamento (PUE)",
-    "annualCo2": "CO₂ annuale:",
-    "drivePower": "Consumo dischi",
-    "serverPower": "Consumo server"
+    "annualCo2": "CO₂ annuale:"
   },
   "ssd": {
     "title": "Endurance SSD",
@@ -168,8 +167,6 @@
   "export": {
     "title": "Esporta configurazione",
     "error": "Esportazione non riuscita — riprovare",
-    "pdf": "Report PDF",
-    "pdfDesc": "Report completo",
     "pptx": "PowerPoint",
     "pptxDesc": "Presentazione",
     "footer": "Esporta la configurazione storage per documentazione o automazione infrastruttura."
@@ -238,7 +235,6 @@
     },
     "export": {
       "clusterSummary": "Pool di nodi {{pools}} · Nodi {{nodes}} · Dischi {{drives}}",
-      "clusterTitle": "Cluster",
       "derivationTitle": "Derivazione della capacità utile di ogni pool",
       "pools": "Pool di nodi"
     },

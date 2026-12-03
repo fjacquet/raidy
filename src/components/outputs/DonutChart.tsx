@@ -3,6 +3,7 @@
  */
 
 import { useMemo } from 'react'
+import { SHADOW } from './Speedometer'
 
 interface DonutSegment {
   label: string
@@ -98,21 +99,23 @@ export function DonutChart({
         />
 
         {/* Segments */}
-        {paths.map((segment) => (
-          <path
-            key={`segment-${segment.label.replace(/\s+/g, '-').toLowerCase()}`}
-            d={segment.path}
-            fill="none"
-            stroke={segment.color}
-            strokeWidth={thickness}
-            strokeLinecap="butt"
-            className="transition-all duration-500"
-          >
-            <title>
-              {segment.label}: {(segment.percent * 100).toFixed(1)}%
-            </title>
-          </path>
-        ))}
+        <g style={{ filter: SHADOW }}>
+          {paths.map((segment) => (
+            <path
+              key={`segment-${segment.label.replace(/\s+/g, '-').toLowerCase()}`}
+              d={segment.path}
+              fill="none"
+              stroke={segment.color}
+              strokeWidth={thickness}
+              strokeLinecap="butt"
+              className="transition-all duration-500"
+            >
+              <title>
+                {segment.label}: {(segment.percent * 100).toFixed(1)}%
+              </title>
+            </path>
+          ))}
+        </g>
       </svg>
 
       {/* Center text */}

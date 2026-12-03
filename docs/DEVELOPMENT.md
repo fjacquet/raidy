@@ -6,27 +6,27 @@ Day-to-day workflow: the dev loop, type checking, linting, and the conventions t
 
 All scripts are in `package.json`. A `Makefile` wraps the common ones (`make dev`, `make build`, `make test`, `make all`).
 
-| Command                      | Description                                                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                | Vite dev server with HMR at `http://localhost:5173/raidy/`.                                                                |
-| `npm run build`              | Production build: `tsc -b && vite build`. The `prebuild` hook runs the supply-chain gate first.                            |
-| `npm run preview`            | Serve the production build locally for a final smoke check.                                                                |
-| `npm run typecheck`          | Type-checks the app (`tsc --noEmit -p tsconfig.app.json`) **and** the test project (`tsc --noEmit -p tsconfig.test.json`). |
-| `npm run lint`               | `biome check .` (lint + format check).                                                                                     |
-| `npm run lint:fix`           | `biome check --write .` — apply safe fixes + organize imports.                                                             |
-| `npm run format`             | `biome format --write .`.                                                                                                  |
-| `npm run test`               | `vitest` in watch mode.                                                                                                    |
-| `npm run test:run`           | `vitest run` — single CI-style pass.                                                                                       |
-| `npm run test:coverage`      | `vitest run --coverage` (engines/workers/utils gated ≥75%).                                                                |
-| `npm run test:ui`            | Vitest browser UI.                                                                                                         |
-| `npm run check:supply-chain` | Telemetry/analytics denylist over `package.json`. Also runs as the `prebuild` hook.                                        |
-| `npm run check:bundle-size`  | Post-build gz budget check on the eager `index` and lazy `vendor-pdf` chunks.                                              |
+| Command | Description |
+|---|---|
+| `npm run dev` | Vite dev server with HMR at `http://localhost:5173/raidy/`. |
+| `npm run build` | Production build: `tsc -b && vite build`. The `prebuild` hook runs the supply-chain gate first. |
+| `npm run preview` | Serve the production build locally for a final smoke check. |
+| `npm run typecheck` | Type-checks the app (`tsc --noEmit -p tsconfig.app.json`) **and** the test project (`tsc --noEmit -p tsconfig.test.json`). |
+| `npm run lint` | `biome check .` (lint + format check). |
+| `npm run lint:fix` | `biome check --write .` — apply safe fixes + organize imports. |
+| `npm run format` | `biome format --write .`. |
+| `npm run test` | `vitest` in watch mode. |
+| `npm run test:run` | `vitest run` — single CI-style pass. |
+| `npm run test:coverage` | `vitest run --coverage` (engines/workers/utils gated ≥75%). |
+| `npm run test:ui` | Vitest browser UI. |
+| `npm run check:supply-chain` | Telemetry/analytics denylist over `package.json`. Also runs as the `prebuild` hook. |
+| `npm run check:bundle-size` | Post-build gz budget check on the eager `index` chunk. |
 
 Typical inner loop: `npm run dev` in one terminal; run `npm run typecheck`, `npm run lint`, and `npm run test:run` before every commit.
 
 ## Code style — Biome
 
-Linting and formatting are a single tool: **Biome** (`@biomejs/biome`, `^2.4.15`), configured in `biome.json`. No ESLint, no Prettier.
+Linting and formatting are a single tool: **Biome** (`@biomejs/biome`, `^2.6.10`), configured in `biome.json`. No ESLint, no Prettier. Biome 2.6 also formats Markdown, HTML and YAML; formatting is switched off for those (churn across ~200 docs), and `docs/superpowers/` and `.superpowers/` are ignored entirely.
 
 - Single quotes in JS/TS, no semicolons (`semicolons: asNeeded`), 2-space indent, 100-char line width.
 - `noUnusedImports` / `noUnusedVariables` / `useConst` are **errors**.
@@ -106,4 +106,4 @@ longer ships — the gate stays green while proving nothing.
 
 Class-based dark mode via Tailwind's `@custom-variant dark` (see `src/index.css`). The `dark` class on `<html>` is driven by `src/hooks/useTheme.ts` (states: `auto`/`light`/`dark`, persisted as `localStorage['raidy-theme']`, `auto` follows the OS). An inline FOUC script in `index.html` applies the theme before first paint. The header `ThemeToggle` (`src/components/common/ThemeToggle.tsx`) switches it.
 
-**Convention:** every color utility needs both a light default and a `dark:` override — e.g. `bg-white dark:bg-surface-800`, `text-slate-900 dark:text-white`, `text-slate-500 dark:text-slate-400`. A class with no `dark:` counterpart renders invisible in one theme. Saturated/semantic colors (`primary-*`, `capacity`/`overhead`/`parity`, explicit chart palette colors) read on both — leave them. Shared classes `.panel`/`.label`/`.accordion-trigger` already carry both variants. The PPTX export and chart captures follow the active theme (`exportPptx.ts` `BRAND`/`BRAND_LIGHT`, `captureChart.ts` background).
+**Convention:** every color utility needs both a light default and a `dark:` override — e.g. `bg-white dark:bg-surface-800`, `text-slate-900 dark:text-white`, `text-slate-500 dark:text-slate-400`. A class with no `dark:` counterpart renders invisible in one theme. Saturated/semantic colors (`primary-*`, `capacity`/`overhead`/`parity`, explicit chart palette colors) read on both — leave them. Shared classes `.panel`/`.label`/`.accordion-trigger` already carry both variants. The PPTX export and chart captures follow the active theme (`src/utils/exportPalette.ts` `EXPORT_DARK`/`EXPORT_LIGHT`, shared by `exportPptx.ts` and `captureChart.ts`).

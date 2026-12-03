@@ -64,7 +64,9 @@ stated beside it.
 
 The Sankey diagram shows where the difference went. If parity overhead looks larger than you
 expected, that is usually the protection level rather than a mistake — RAID 6 on eight drives
-costs 25%, and no configuration change makes that cheaper without losing protection.
+costs 25%, and no configuration change makes that cheaper without losing protection. Each flow
+carries a label chip with its name and size; when compression is assumed, a pill shows the gain.
+Screen readers get the same flows as a plain list.
 
 **A note on units.** Manufacturers sell decimal terabytes (10¹²); operating systems report binary
 tebibytes (2⁴⁰). The gap is about 9%, and it is the second most common surprise in storage sizing.
@@ -150,8 +152,7 @@ defaults (read mix, random mix, and block size), which shifts the headline IOPS 
 figures a link displays — a larger effect than the hot-spare change. Links where you set the value
 yourself are unaffected. When a release does this, its notes say so at the top.
 
-**PDF** for a written report, **PowerPoint** for a one-page summary. Both follow your current
-theme and language. The Take-away card also carries copy-pasteable ZFS provisioning commands.
+**PowerPoint** is the only export (there is no PDF) and gives a one-page summary that follows your current theme and language. The Take-away card also carries copy-pasteable ZFS provisioning commands.
 
 ---
 

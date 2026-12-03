@@ -10,14 +10,14 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      '@': resolve(__dirname, './src'),
-      '@engines': resolve(__dirname, './src/engines'),
-      '@components': resolve(__dirname, './src/components'),
-      '@store': resolve(__dirname, './src/store'),
-      '@types': resolve(__dirname, './src/types'),
-      '@utils': resolve(__dirname, './src/utils'),
-      '@data': resolve(__dirname, './src/data'),
-      '@hooks': resolve(__dirname, './src/hooks'),
+      '@': resolve(import.meta.dirname, './src'),
+      '@engines': resolve(import.meta.dirname, './src/engines'),
+      '@components': resolve(import.meta.dirname, './src/components'),
+      '@store': resolve(import.meta.dirname, './src/store'),
+      '@types': resolve(import.meta.dirname, './src/types'),
+      '@utils': resolve(import.meta.dirname, './src/utils'),
+      '@data': resolve(import.meta.dirname, './src/data'),
+      '@hooks': resolve(import.meta.dirname, './src/hooks'),
     },
   },
   worker: {
@@ -26,8 +26,6 @@ export default defineConfig({
   build: {
     target: 'esnext',
     sourcemap: true,
-    // PDF export libs are inherently large (~600KB), raise limit to suppress warning
-    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
         // Function form: Vite 8 / Rollup tightened the OutputOptions union so the
@@ -39,10 +37,6 @@ export default defineConfig({
           if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
             return 'vendor-react'
           }
-          // PDF export (lazy-loaded, large but acceptable). Matches jspdf and
-          // jspdf-autotable. html2canvas stays separate (optional jspdf dep we
-          // don't use via html()).
-          if (id.includes('node_modules/jspdf')) return 'vendor-pdf'
           // State management
           if (id.includes('node_modules/zustand')) return 'vendor-state'
           return undefined

@@ -79,7 +79,7 @@ export function performanceApplies(topology: Topology): boolean {
  * that match the vendor's table exactly; on a customer deliverable the two read as equally solid.
  *
  * Same shape and same reasoning as `backupApplies`: one predicate, consulted by the exports, so
- * the decision cannot drift between the PDF and the PPTX.
+ * the decision cannot drift between the dashboard and the PPTX.
  *
  * NOTE: the on-screen Power & Sustainability card is deliberately NOT gated on this. Those same
  * figures stay visible while configuring, where they are a rough order of magnitude and the user

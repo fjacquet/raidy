@@ -14,6 +14,7 @@ import type { Drive } from '@/types/drive'
 import type { CalculationResults } from '@/types/results'
 import type { Topology, ZfsOptions } from '@/types/topology'
 import { capturePerfGauges, captureSankeyDiagram } from './captureChart'
+import { type ExportPalette, exportPalette } from './exportPalette'
 import {
   buildPowerScaleExportContent,
   type PowerScaleExportContent,
@@ -46,34 +47,10 @@ export interface ExportConfig {
 /** Standard slide font. */
 const FONT = 'Arial'
 
-/** Brand color palette (6-char hex, no '#', required by pptxgenjs-plus). */
-const BRAND = {
-  bg: '1A1B2E', // surface-900 — slide background
-  panel: '1E2035', // surface-800 — card/panel fills
-  border: '272A3D', // surface-700 — subtle borders
-  accent: '3D6FCC', // primary-500 — accent blue
-  textWhite: 'FFFFFF',
-  textMuted: '94A3B8',
-  capacity: '4CAF82', // green
-  overhead: 'D4A843', // amber
-  parity: 'E05C3A', // orange-red
-} as const
-
-type Brand = Record<keyof typeof BRAND, string>
-
-/** Light-theme palette — white paper + ink text. Accent/semantic colors are
- * shared (they read on both). Selected at export time to match the app theme. */
-const BRAND_LIGHT: Brand = {
-  ...BRAND,
-  bg: 'FFFFFF',
-  panel: 'F1F5F9',
-  border: 'E2E8F0',
-  textWhite: '0F172A', // ink — primary text on light
-  textMuted: '475569', // slate-600
-}
+type Brand = ExportPalette
 
 /** Map a PptxStat semantic role to the active brand color. */
-function roleColor(role: PptxStat['role'], palette: Brand): string {
+export function roleColor(role: PptxStat['role'], palette: Brand): string {
   switch (role) {
     case 'accent':
       return palette.accent
@@ -83,10 +60,62 @@ function roleColor(role: PptxStat['role'], palette: Brand): string {
       return palette.overhead
     case 'parity':
       return palette.parity
+    case 'limit':
+      return palette.limit
+    case 'safe':
+      return palette.safe
     case 'muted':
       return palette.textMuted
     default:
       return palette.textWhite
+  }
+}
+
+/** Linear per-channel blend of two 6-char hex colours; `t` is the share of `b`. */
+export function mixHex(a: string, b: string, t: number): string {
+  const ch = (h: string, i: number) => Number.parseInt(h.slice(i, i + 2), 16)
+  return [0, 2, 4]
+    .map((i) =>
+      Math.round(ch(a, i) + (ch(b, i) - ch(a, i)) * t)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')
+    .toUpperCase()
+}
+
+/** Shapes of one soft-elevation metric card: rounded, shadowed, role-tinted, with a top stripe. */
+export function metricCardShapes(
+  stat: PptxStat,
+  box: { x: number; y: number; w: number; h: number },
+  palette: Brand,
+): { card: pptxgen.ShapeProps; stripe: pptxgen.ShapeProps } {
+  const color = roleColor(stat.role, palette)
+  const rectRadius = 0.08
+  return {
+    card: {
+      ...box,
+      rectRadius,
+      fill: {
+        type: 'linearGradient',
+        angle: 90,
+        stops: [
+          { position: 0, color: mixHex(palette.panel, color, 0.12) },
+          { position: 100, color: palette.panel },
+        ],
+      },
+      line: { color: palette.border, width: 1 },
+      shadow: { type: 'outer', blur: 8, offset: 2, angle: 90, color: '000000', opacity: 0.18 },
+    },
+    // Inset by the corner radius so the square stripe stays inside the rounded corners.
+    stripe: {
+      x: box.x + rectRadius,
+      y: box.y,
+      w: box.w - 2 * rectRadius,
+      h: 0.05,
+      fill: { color },
+      line: { color },
+    },
   }
 }
 
@@ -330,7 +359,7 @@ function buildSummarySlide(
   // `perf.layers.slice(0, 6)`, so an empty array would otherwise mean two different things and a
   // platform whose engine returned no layers would silently lose its row.
   const showPerfChart = performanceApplies(config.topology)
-  const chartH = resilience ? 2.7 : showPerfChart ? 3.2 : 4.6
+  const chartH = resilience ? 2.4 : showPerfChart ? 2.9 : 4.3
   const chartBottom = chartTop + chartH
 
   // Wider Sankey (reads like the web); smaller gauges packed to the right.
@@ -367,9 +396,36 @@ function buildSummarySlide(
 
   // ── Crystal-clear number lines beneath each chart ─────────────────────
   const nl0 = chartBottom + 0.14
-  const nl1 = nl0 + 0.36
+  const nl1 = nl0 + 0.72
   const statW = showPerf ? 7.6 : 12.6
-  addStatLine(slide, content.volumetryLines[0] ?? [], 0.4, nl0, statW, palette)
+  const cards = content.volumetryLines[0] ?? []
+  const cardW = (statW - 0.12 * (cards.length - 1)) / Math.max(cards.length, 1)
+  cards.forEach((stat, i) => {
+    const box = { x: 0.4 + i * (cardW + 0.12), y: nl0, w: cardW, h: 0.62 }
+    const { card, stripe } = metricCardShapes(stat, box, palette)
+    slide.addShape(prs.ShapeType.roundRect, card)
+    slide.addShape(prs.ShapeType.rect, stripe)
+    slide.addText(stat.label, {
+      x: box.x + 0.12,
+      y: box.y + 0.08,
+      w: cardW - 0.24,
+      h: 0.2,
+      fontSize: 9,
+      color: palette.textMuted,
+      fontFace: FONT,
+    })
+    slide.addText(stat.value, {
+      x: box.x + 0.12,
+      y: box.y + 0.28,
+      w: cardW - 0.24,
+      h: 0.3,
+      fontSize: 16,
+      bold: true,
+      fit: 'shrink',
+      color: roleColor(stat.role, palette),
+      fontFace: FONT,
+    })
+  })
   addStatLine(slide, content.volumetryLines[1] ?? [], 0.4, nl1, statW, palette, 10)
   if (showPerf) {
     addStatLine(slide, content.performanceLines[0] ?? [], 8.0, nl0, 5.0, palette)
@@ -439,7 +495,7 @@ function buildSummarySlide(
  */
 export async function exportToPptx(config: ExportConfig): Promise<void> {
   // Follow the app theme: light deck for light mode, dark deck for dark.
-  const palette: Brand = document.documentElement.classList.contains('dark') ? BRAND : BRAND_LIGHT
+  const palette: Brand = exportPalette()
 
   // Capture the charts in parallel before building the slide.
   // Gauges are captured only where the deck will place them — otherwise four DOM captures per
@@ -502,7 +558,7 @@ export async function exportToPptx(config: ExportConfig): Promise<void> {
     }
   }
 
-  // Named after the project, like the PDF's `<Project>_Report.pdf`. Today that is the only
+  // Named after the project (`<Project>_<label>.pptx`). Today that is the only
   // benefit: `projectName` is a hardcoded literal at both call sites in `OutputDashboard`, so
   // every deck still downloads under one name and the browser still disambiguates repeats with
   // "(1)". The distinguishing part only starts working once a project-name input exists — the

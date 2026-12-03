@@ -1,19 +1,12 @@
 #!/usr/bin/env node
 // Bundle-size gate for raidy.
 //
-// Regression tripwires on the two chunks that matter, measured GZIPPED (what
-// users actually download). Thresholds sit just above the current sizes — when
-// a change pushes a chunk past its budget, CI fails and forces a conscious
-// decision (tree-shake, code-split, or bump the budget here on purpose).
+// Regression tripwire on the eager app chunk `index-<hash>.js`, measured GZIPPED (what users
+// actually download) — the first-paint payload. The threshold sits just above the current size:
+// when a change pushes the chunk past its budget, CI fails and forces a conscious decision
+// (tree-shake, code-split, or bump the budget here on purpose).
 //
-//   - The eager app chunk `index-<hash>.js` — first-paint payload. Bloat here
-//     directly hurts load time.
-//   - The lazy `vendor-pdf-<hash>.js` chunk (jspdf + jspdf-autotable) — fetched
-//     only on PDF export. The classic regression is html2canvas (a jspdf
-//     optionalDependency we don't use) creeping back in and ballooning it.
-//
-// Chunks are selected by FILENAME: vite.config.ts pins `vendor-pdf` via
-// manualChunks, and the main app chunk is emitted as `index-<hash>.js`
+// The chunk is selected by FILENAME: the main app chunk is emitted as `index-<hash>.js`
 // (distinct from the `index.es-<hash>.js` vendor chunk). Bare Node runtime
 // (node:fs + node:zlib, no deps). POST-build gate — run `npm run build` first.
 //
@@ -28,7 +21,6 @@ const KIB = 1024
 // [filename matcher, max gzipped bytes, human label]
 const BUDGETS = [
   { match: /^index-[^/]+\.js$/, maxGzip: 420 * KIB, label: 'eager app chunk (index)' },
-  { match: /^vendor-pdf-[^/]+\.js$/, maxGzip: 170 * KIB, label: 'lazy PDF vendor chunk' },
 ]
 
 if (!existsSync(ASSETS_DIR)) {

@@ -72,7 +72,7 @@ export function InfoTooltip({ content }: InfoTooltipProps) {
         <div
           id={tooltipId}
           role="tooltip"
-          className="absolute left-0 top-full mt-1 z-50 bg-slate-100 dark:bg-surface-700 border border-slate-200 dark:border-surface-600 rounded-lg p-3 shadow-lg text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs sm:max-w-sm animate-tooltip-in"
+          className="absolute left-0 top-full mt-1 z-50 bg-slate-100 dark:bg-surface-700 border border-slate-500 dark:border-slate-400 rounded-lg p-3 shadow-elev-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed max-w-xs sm:max-w-sm animate-tooltip-in"
         >
           {content}
         </div>

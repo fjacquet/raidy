@@ -8,17 +8,16 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 
 ## Technology Stack
 
-| Technology                       | Version | Purpose                                      |
-| -------------------------------- | ------- | -------------------------------------------- |
-| React                            | 19.x    | UI framework (Functional Components + Hooks) |
-| TypeScript                       | 5.x     | Type safety (Strict Mode)                    |
-| Zustand                          | 5.x     | State management with URL persistence        |
-| Tailwind CSS                     | 4.x     | Responsive styling (dark mode native)        |
-| Vite                             | 8.x     | Build tool                                   |
-| D3-Sankey                        | -       | Capacity waterfall visualization             |
-| jspdf-autotable / pptxgenjs-plus | -       | PDF and PowerPoint export                    |
-| jsPDF                            | -       | PDF report generation                        |
-| LZ-String                        | -       | URL state compression                        |
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| React | 19.x | UI framework (Functional Components + Hooks) |
+| TypeScript | 5.x | Type safety (Strict Mode) |
+| Zustand | 5.x | State management with URL persistence |
+| Tailwind CSS | 4.x | Responsive styling (dark mode native) |
+| Vite | 8.x | Build tool |
+| D3-Sankey | - | Capacity waterfall visualization |
+| pptxgenjs-plus | - | PowerPoint export |
+| LZ-String | - | URL state compression |
 
 ---
 
@@ -49,6 +48,7 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 │   │   ├── MetricCard.tsx  # Shared presentational helper
 │   │   ├── ProgressBar.tsx # Shared presentational helper
 │   │   ├── SankeyDiagram.tsx
+│   │   ├── sankeyModel.ts   # Flow graph + chip placement (pure)
 │   │   ├── Speedometer.tsx
 │   │   ├── DonutChart.tsx
 │   │   └── AnimatedCounter.tsx
@@ -74,6 +74,11 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 ├── utils/                  # Utility functions
 └── data/                   # Static data (drives.json)
 ```
+
+**Design tokens** (colours, layered `--shadow-elev-*` shadows, surfaces) are declared once in the
+`@theme` block of `src/index.css`; components consume them as Tailwind utilities, and the export
+side mirrors them in `src/utils/exportPalette.ts`. The `Cockpit` root uses the page surface
+(`bg-page`, `dark:bg-surface-900`), so panels and the sidebar sit on it as raised cards.
 
 ---
 
@@ -147,7 +152,7 @@ namespace and used by 17 components. It renders a `<button>` rather than plain t
 touch, which is why `Toggle` wraps its label and its switch in two separate `<label>` elements: a
 tooltip nested inside the switch's label would flip the setting when tapped to read it.
 
-Both are why the locale files carry **10** namespaces, not the 8 the calculation path needs.
+Both are why the locale files carry **9** namespaces, not the 7 the calculation path needs.
 
 ---
 
@@ -354,20 +359,20 @@ whether `AdvancedPanel` shows the backup inputs and whether `CapacityAct` render
 — an input and the output it feeds are one decision, so they cannot drift into a live figure
 computed from a control the user cannot see.
 
-| Component                            | Purpose / Data Source                                                                             |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------- |
-| `HeadlineBand.tsx`                   | Persistent KPI band (usable/effective capacity, efficiency, peak IOPS, survival, annual energy)   |
-| `acts/CapacityAct.tsx`               | Sankey + donut + breakdown list + ZFS/Longhorn/BeeGFS detail panels + Backup sub-panel            |
-| `CapacityRow.tsx`                    | Shared label/description/dual-unit row used by the ZFS, Longhorn and BeeGFS detail panels         |
-| `acts/PerformanceAct.tsx`            | Speedometer gauges + bottleneck chain                                                             |
-| `acts/ResilienceAct.tsx`             | Monte Carlo survival probability, run/progress controls                                           |
-| `acts/CostAct.tsx`                   | Power, annual energy, CO2, flash endurance                                                        |
-| `acts/TakeawayAct.tsx`               | Export buttons (PDF/PPTX) as closing CTA, plus provisioning commands in a collapsible `<details>` |
-| `SankeyDiagram.tsx`                  | volumetry.breakdown (used inside `CapacityAct`)                                                   |
-| `Speedometer.tsx`                    | performance.layers (used inside `PerformanceAct`)                                                 |
-| `DonutChart.tsx`                     | volumetry.efficiency (used inside `CapacityAct`)                                                  |
-| `MetricCard.tsx` / `ProgressBar.tsx` | Shared presentational helpers used across acts                                                    |
-| `AnimatedCounter.tsx`                | Any numeric value                                                                                 |
+| Component | Purpose / Data Source |
+|-----------|------------------------|
+| `HeadlineBand.tsx` | Persistent KPI band (usable/effective capacity, efficiency, peak IOPS, survival, annual energy) |
+| `acts/CapacityAct.tsx` | Sankey + donut + breakdown list + ZFS/Longhorn/BeeGFS detail panels + Backup sub-panel |
+| `CapacityRow.tsx` | Shared label/description/dual-unit row used by the ZFS, Longhorn and BeeGFS detail panels |
+| `acts/PerformanceAct.tsx` | Speedometer gauges + bottleneck chain |
+| `acts/ResilienceAct.tsx` | Monte Carlo survival probability, run/progress controls |
+| `acts/CostAct.tsx` | Power, annual energy, CO2, flash endurance |
+| `acts/TakeawayAct.tsx` | Export button (PPTX) as closing CTA, plus provisioning commands in a collapsible `<details>` |
+| `SankeyDiagram.tsx` | VolumetryResult → `sankeyModel.ts` flow graph; gradient ribbons + floating label chips, 420px tall (used inside `CapacityAct`) |
+| `Speedometer.tsx` | performance.layers (used inside `PerformanceAct`) |
+| `DonutChart.tsx` | volumetry.efficiency (used inside `CapacityAct`) |
+| `MetricCard.tsx` / `ProgressBar.tsx` | Shared presentational helpers used across acts |
+| `AnimatedCounter.tsx` | Any numeric value |
 
 ---
 
@@ -508,14 +513,14 @@ formatBytes(bytes, 'decimal') // "1.6 TB"
 
 ### Export Functions (`/src/utils/export*.ts`)
 
-- `exportToPdf()` - Generate PDF report
 - `exportToPptx()` (`exportPptx.ts`) - Generate the PowerPoint one-pager (Sankey + 2×2 gauges +
-  stat lines), theme-aware (light/dark) and locale-aware
+  a row of soft-elevation metric cards (`metricCardShapes`) for the headline capacity figures +
+  stat lines), colours from `exportPalette.ts`, theme-aware (light/dark) and locale-aware
 
 The YAML/Ansible/Terraform export (`exportConfig.ts`) was removed in the 2026-08-05 sweep — it
 only ever knew ZFS, and a Terraform fragment derived from a capacity estimate has no hosts,
-network or credentials, so it was not deployable. Raidy is a sizing tool; the deliverables are
-the PDF and PPTX. The ZFS provisioning commands users actually copied still exist, in
+network or credentials, so it was not deployable. Raidy is a sizing tool; the deliverable is
+the PPTX. The ZFS provisioning commands users actually copied still exist, in
 `TakeawayAct.tsx`'s collapsible `<details>`.
 
 `src/utils/pptxContent.ts` is a pure content builder — `buildPptxContent()` takes calculation
@@ -525,14 +530,14 @@ keeping the two separate means the slide content itself is unit-testable without
 PPTX library.
 
 `src/utils/powerscaleExportContent.ts` is the same pattern for the one platform whose document
-_structure_ differs: a PowerScale cluster is 1-8 heterogeneous node pools rather than one drive
-model times a count, so `exportToPptx` and `exportToPdf` both dispatch on
-`topology.type === 'powerscale'` and render `buildPowerScaleExportContent()`'s two per-pool tables
+*structure* differs: a PowerScale cluster is 1-8 heterogeneous node pools rather than one drive
+model times a count, so `exportToPptx` dispatches on
+`topology.type === 'powerscale'` and renders `buildPowerScaleExportContent()`'s two per-pool tables
 (a core table and a derivation table, each with a cluster total) in place of the generic hardware
 and capacity blocks. Everything downstream — performance, power, resilience — stays shared. The
-builder returns finished, locale-formatted cells, so the deck and the report cannot format the
-same number differently. `src/utils/exportNotes.ts` supplies the single caveat line both documents
-carry once, near the end.
+builder returns finished, locale-formatted cells, so the deck cannot format a number differently from the
+screen. `src/utils/exportNotes.ts` supplies the single caveat line the deck carries once, near the
+end.
 
 ---
 

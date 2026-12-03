@@ -27,7 +27,7 @@ export function Header({ onToggleGuide, isGuideOpen }: HeaderProps) {
   }))
 
   return (
-    <header className="bg-white border-b border-slate-200 px-6 py-4 dark:bg-surface-800 dark:border-surface-700">
+    <header className="bg-white border-b border-slate-200 px-6 py-4 shadow-elev-1 dark:bg-surface-800 dark:border-surface-700">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <img

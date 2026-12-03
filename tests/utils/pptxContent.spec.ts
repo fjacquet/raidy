@@ -62,6 +62,11 @@ describe('buildPptxContent', () => {
     expect(raw?.value).toContain('TB')
     expect(raw?.value).not.toContain('TiB')
   })
+  it('volumetry headline roles', () => {
+    const row = buildPptxContent(config, t).volumetryLines[0] ?? []
+    expect(row.find((s) => s.label === 'Usable')?.role).toBe('capacity')
+    expect(row.find((s) => s.label === 'Effective')?.role).toBe('safe')
+  })
   it('omits the resilience line when the simulation has not run', () => {
     expect(buildPptxContent(config, t).resilienceLine).toBeNull()
   })
