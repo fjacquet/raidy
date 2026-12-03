@@ -14,6 +14,7 @@ import type { Drive } from '@/types/drive'
 import type { CalculationResults } from '@/types/results'
 import type { Topology, ZfsOptions } from '@/types/topology'
 import { capturePerfGauges, captureSankeyDiagram } from './captureChart'
+import { type ExportPalette, exportPalette } from './exportPalette'
 import {
   buildPowerScaleExportContent,
   type PowerScaleExportContent,
@@ -46,31 +47,7 @@ export interface ExportConfig {
 /** Standard slide font. */
 const FONT = 'Arial'
 
-/** Brand color palette (6-char hex, no '#', required by pptxgenjs-plus). */
-const BRAND = {
-  bg: '1A1B2E', // surface-900 — slide background
-  panel: '1E2035', // surface-800 — card/panel fills
-  border: '272A3D', // surface-700 — subtle borders
-  accent: '3D6FCC', // primary-500 — accent blue
-  textWhite: 'FFFFFF',
-  textMuted: '94A3B8',
-  capacity: '4CAF82', // green
-  overhead: 'D4A843', // amber
-  parity: 'E05C3A', // orange-red
-} as const
-
-type Brand = Record<keyof typeof BRAND, string>
-
-/** Light-theme palette — white paper + ink text. Accent/semantic colors are
- * shared (they read on both). Selected at export time to match the app theme. */
-const BRAND_LIGHT: Brand = {
-  ...BRAND,
-  bg: 'FFFFFF',
-  panel: 'F1F5F9',
-  border: 'E2E8F0',
-  textWhite: '0F172A', // ink — primary text on light
-  textMuted: '475569', // slate-600
-}
+type Brand = ExportPalette
 
 /** Map a PptxStat semantic role to the active brand color. */
 function roleColor(role: PptxStat['role'], palette: Brand): string {
@@ -439,7 +416,7 @@ function buildSummarySlide(
  */
 export async function exportToPptx(config: ExportConfig): Promise<void> {
   // Follow the app theme: light deck for light mode, dark deck for dark.
-  const palette: Brand = document.documentElement.classList.contains('dark') ? BRAND : BRAND_LIGHT
+  const palette: Brand = exportPalette()
 
   // Capture the charts in parallel before building the slide.
   // Gauges are captured only where the deck will place them — otherwise four DOM captures per

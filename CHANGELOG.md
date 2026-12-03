@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Capacity Sankey redrawn as a showpiece: gradient ribbons, floating label chips (translated names,
   collision-free placement), a compression-gain pill, hover highlight, and an `sr-only` flow list.
   New `capacity.compressionGain` string in all four locales. Height 280 to 420.
+- Export colours live in one `src/utils/exportPalette.ts` (dark/light, plus `limit` and `safe` roles);
+  chart capture and the PPTX deck both read it. Dark capture background is now the panel colour.
 
 ### Removed
 

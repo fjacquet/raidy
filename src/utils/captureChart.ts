@@ -3,11 +3,7 @@
  * Uses html-to-image to rasterize SVG components into PNG data URLs.
  */
 import { toPng } from 'html-to-image'
-
-/** Capture background matches the active theme so exports aren't dark-on-light. */
-function captureBackground(): string {
-  return document.documentElement.classList.contains('dark') ? '#1A1B2E' : '#ffffff'
-}
+import { captureBackground } from '@/utils/exportPalette'
 
 /** Rasterize a DOM element (by id) to a PNG data URL, or null if not mounted. */
 async function captureById(id: string): Promise<string | null> {
