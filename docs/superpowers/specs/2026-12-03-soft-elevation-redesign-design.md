@@ -30,7 +30,7 @@ should look like the app. The PDF export is dropped: it is the export that canno
 - Shading that carries meaning: in Forced Colors Mode shadows and gradients vanish, so every
   component edge and every state must still be a border/outline or text.
 - Text or chips that fail contrast: 4.5:1 for text against every gradient stop, 3:1 for
-  component boundaries.
+  boundaries of interactive controls (non-interactive panels and chips rely on the shadow).
 - A pink/red tint in dark surfaces from mixing neutrals in `oklch` (Chromium bug). Mix
   neutrals `in oklab`.
 - Motion for users who asked for less: all new transitions sit behind
@@ -126,7 +126,7 @@ Check: `npm run build` (runs `check:dead` + supply-chain), `npm run test:run`,
 
 ### Shared classes (`@layer components`)
 
-- `.panel` → elevated card (level 2, 12px radius, softened border that still meets 3:1).
+- `.panel` → elevated card (level 2, 12px radius, softened border; the shadow carries the edge. Interactive controls — inputs, toggles, segmented controls — keep a border meeting 3:1).
   Existing `.panel` users pick this up for free.
 - `.metric-card` (tinted, stripe; colour via a `--tint` custom property).
 - `.chip` (white/dark pill on level-1 shadow) — reused by the Sankey and legends.
