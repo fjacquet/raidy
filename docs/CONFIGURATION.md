@@ -62,7 +62,7 @@ The pre-commit hook is armed by `npm install`, via the `prepare` script setting
 
 ### Bundle-size budgets — `scripts/check-bundle-size.mjs`
 
-Gz budgets on the eager `index` chunk and the lazy `vendor-pdf` chunk. Run it after `npm run
+Gz budget on the eager `index` chunk. Run it after `npm run
 build`; the sizes come from `dist/`.
 
 ## Deployment

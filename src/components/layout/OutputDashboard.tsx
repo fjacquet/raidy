@@ -20,7 +20,6 @@ import { useTieringOptions } from '@/hooks/useTieringOptions'
 import type { Language } from '@/i18n/config'
 import { useConfigStore } from '@/store'
 import type { Drive } from '@/types'
-import { exportToPdf } from '@/utils'
 import { exportToPptx } from '@/utils/exportPptx'
 
 // Type assertion for the imported JSON
@@ -125,28 +124,6 @@ export function OutputDashboard() {
   // Export handlers
   const [exportError, setExportError] = useState(false)
 
-  const handleExportPdf = () => {
-    if (!selectedDrive) return
-    setExportError(false)
-    try {
-      exportToPdf({
-        drive: selectedDrive,
-        driveCount,
-        topology,
-        zfsOptions: topology.type === 'zfs' ? zfsOptions : undefined,
-        results: {
-          ...results,
-          resilience: resilienceResult,
-        },
-        projectName: 'Storage Configuration',
-        unitSystem,
-        language: i18n.language as Language,
-      })
-    } catch {
-      setExportError(true)
-    }
-  }
-
   const handleExportPptx = () => {
     if (!selectedDrive) return
     setExportError(false)
@@ -229,7 +206,6 @@ export function OutputDashboard() {
         performance={performance}
         selectedDrive={selectedDrive}
         exportError={exportError}
-        onExportPdf={handleExportPdf}
         onExportPptx={handleExportPptx}
       />
     </main>

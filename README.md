@@ -40,7 +40,7 @@ Browser-based storage infrastructure simulator for enterprise storage platforms.
 - **Built-in guide**: In-app explanations of what each figure means, per platform, plus a tooltip
   on every non-obvious control
 - **Four languages**: EN, FR, DE, IT, with Swiss number formatting
-- **Exports**: PDF report and PowerPoint one-pager, both theme- and locale-aware
+- **Exports**: PowerPoint one-pager, theme- and locale-aware
 
 ## Quick Start
 

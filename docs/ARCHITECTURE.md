@@ -16,8 +16,7 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 | Tailwind CSS | 4.x | Responsive styling (dark mode native) |
 | Vite | 8.x | Build tool |
 | D3-Sankey | - | Capacity waterfall visualization |
-| jspdf-autotable / pptxgenjs-plus | - | PDF and PowerPoint export |
-| jsPDF | - | PDF report generation |
+| pptxgenjs-plus | - | PowerPoint export |
 | LZ-String | - | URL state compression |
 
 ---
@@ -361,7 +360,7 @@ computed from a control the user cannot see.
 | `acts/PerformanceAct.tsx` | Speedometer gauges + bottleneck chain |
 | `acts/ResilienceAct.tsx` | Monte Carlo survival probability, run/progress controls |
 | `acts/CostAct.tsx` | Power, annual energy, CO2, flash endurance |
-| `acts/TakeawayAct.tsx` | Export buttons (PDF/PPTX) as closing CTA, plus provisioning commands in a collapsible `<details>` |
+| `acts/TakeawayAct.tsx` | Export button (PPTX) as closing CTA, plus provisioning commands in a collapsible `<details>` |
 | `SankeyDiagram.tsx` | volumetry.breakdown (used inside `CapacityAct`) |
 | `Speedometer.tsx` | performance.layers (used inside `PerformanceAct`) |
 | `DonutChart.tsx` | volumetry.efficiency (used inside `CapacityAct`) |
@@ -507,14 +506,13 @@ formatBytes(bytes, 'decimal') // "1.6 TB"
 
 ### Export Functions (`/src/utils/export*.ts`)
 
-- `exportToPdf()` - Generate PDF report
 - `exportToPptx()` (`exportPptx.ts`) - Generate the PowerPoint one-pager (Sankey + 2×2 gauges +
   stat lines), theme-aware (light/dark) and locale-aware
 
 The YAML/Ansible/Terraform export (`exportConfig.ts`) was removed in the 2026-08-05 sweep — it
 only ever knew ZFS, and a Terraform fragment derived from a capacity estimate has no hosts,
-network or credentials, so it was not deployable. Raidy is a sizing tool; the deliverables are
-the PDF and PPTX. The ZFS provisioning commands users actually copied still exist, in
+network or credentials, so it was not deployable. Raidy is a sizing tool; the deliverable is
+the PPTX. The ZFS provisioning commands users actually copied still exist, in
 `TakeawayAct.tsx`'s collapsible `<details>`.
 
 `src/utils/pptxContent.ts` is a pure content builder — `buildPptxContent()` takes calculation
@@ -525,13 +523,13 @@ PPTX library.
 
 `src/utils/powerscaleExportContent.ts` is the same pattern for the one platform whose document
 *structure* differs: a PowerScale cluster is 1-8 heterogeneous node pools rather than one drive
-model times a count, so `exportToPptx` and `exportToPdf` both dispatch on
-`topology.type === 'powerscale'` and render `buildPowerScaleExportContent()`'s two per-pool tables
+model times a count, so `exportToPptx` dispatches on
+`topology.type === 'powerscale'` and renders `buildPowerScaleExportContent()`'s two per-pool tables
 (a core table and a derivation table, each with a cluster total) in place of the generic hardware
 and capacity blocks. Everything downstream — performance, power, resilience — stays shared. The
-builder returns finished, locale-formatted cells, so the deck and the report cannot format the
-same number differently. `src/utils/exportNotes.ts` supplies the single caveat line both documents
-carry once, near the end.
+builder returns finished, locale-formatted cells, so the deck cannot format a number differently from the
+screen. `src/utils/exportNotes.ts` supplies the single caveat line the deck carries once, near the
+end.
 
 ---
 

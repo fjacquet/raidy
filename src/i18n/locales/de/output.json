@@ -124,9 +124,7 @@
     "drives": "Laufwerke",
     "servers": "Server",
     "cooling": "Kühlung (PUE)",
-    "annualCo2": "Jährliches CO₂:",
-    "drivePower": "Laufwerksleistung",
-    "serverPower": "Serverleistung"
+    "annualCo2": "Jährliches CO₂:"
   },
   "ssd": {
     "title": "SSD-Endurance",
@@ -168,8 +166,6 @@
   "export": {
     "title": "Konfiguration exportieren",
     "error": "Export fehlgeschlagen — bitte erneut versuchen",
-    "pdf": "PDF-Bericht",
-    "pdfDesc": "Vollständiger Bericht",
     "pptx": "PowerPoint",
     "pptxDesc": "Präsentation",
     "footer": "Exportieren Sie Ihre Speicherkonfiguration für Dokumentation oder Infrastrukturautomatisierung."
@@ -238,7 +234,6 @@
     },
     "export": {
       "clusterSummary": "Node-Pools {{pools}} · Nodes {{nodes}} · Laufwerke {{drives}}",
-      "clusterTitle": "Cluster",
       "derivationTitle": "Herleitung der nutzbaren Kapazität je Pool",
       "pools": "Node-Pools"
     },

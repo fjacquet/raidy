@@ -124,9 +124,7 @@
     "drives": "Drives",
     "servers": "Servers",
     "cooling": "Cooling (PUE)",
-    "annualCo2": "Annual CO₂:",
-    "drivePower": "Drive Power",
-    "serverPower": "Server Power"
+    "annualCo2": "Annual CO₂:"
   },
   "ssd": {
     "title": "SSD Endurance",
@@ -168,8 +166,6 @@
   "export": {
     "title": "Export Configuration",
     "error": "Export failed — please try again",
-    "pdf": "PDF Report",
-    "pdfDesc": "Full report",
     "pptx": "PowerPoint",
     "pptxDesc": "Slide deck",
     "footer": "Export your storage configuration for documentation or infrastructure automation."
@@ -238,7 +234,6 @@
     },
     "export": {
       "clusterSummary": "Node pools {{pools}} · Nodes {{nodes}} · Drives {{drives}}",
-      "clusterTitle": "Cluster",
       "derivationTitle": "How each pool's usable capacity is derived",
       "pools": "Node pools"
     },

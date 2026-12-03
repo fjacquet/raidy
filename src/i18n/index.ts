@@ -20,7 +20,6 @@ import deGuide from './locales/de/guide.json'
 import deHardware from './locales/de/hardware.json'
 import deHelp from './locales/de/help.json'
 import deOutput from './locales/de/output.json'
-import dePdf from './locales/de/pdf.json'
 import deTopology from './locales/de/topology.json'
 import deValidation from './locales/de/validation.json'
 import deWorkload from './locales/de/workload.json'
@@ -31,7 +30,6 @@ import enGuide from './locales/en/guide.json'
 import enHardware from './locales/en/hardware.json'
 import enHelp from './locales/en/help.json'
 import enOutput from './locales/en/output.json'
-import enPdf from './locales/en/pdf.json'
 import enTopology from './locales/en/topology.json'
 import enValidation from './locales/en/validation.json'
 import enWorkload from './locales/en/workload.json'
@@ -42,7 +40,6 @@ import frGuide from './locales/fr/guide.json'
 import frHardware from './locales/fr/hardware.json'
 import frHelp from './locales/fr/help.json'
 import frOutput from './locales/fr/output.json'
-import frPdf from './locales/fr/pdf.json'
 import frTopology from './locales/fr/topology.json'
 import frValidation from './locales/fr/validation.json'
 import frWorkload from './locales/fr/workload.json'
@@ -54,7 +51,6 @@ import itGuide from './locales/it/guide.json'
 import itHardware from './locales/it/hardware.json'
 import itHelp from './locales/it/help.json'
 import itOutput from './locales/it/output.json'
-import itPdf from './locales/it/pdf.json'
 import itTopology from './locales/it/topology.json'
 import itValidation from './locales/it/validation.json'
 import itWorkload from './locales/it/workload.json'
@@ -68,7 +64,6 @@ const resources = {
     advanced: enAdvanced,
     output: enOutput,
     validation: enValidation,
-    pdf: enPdf,
     help: enHelp,
     guide: enGuide,
   },
@@ -80,7 +75,6 @@ const resources = {
     advanced: frAdvanced,
     output: frOutput,
     validation: frValidation,
-    pdf: frPdf,
     help: frHelp,
     guide: frGuide,
   },
@@ -92,7 +86,6 @@ const resources = {
     advanced: deAdvanced,
     output: deOutput,
     validation: deValidation,
-    pdf: dePdf,
     help: deHelp,
     guide: deGuide,
   },
@@ -104,7 +97,6 @@ const resources = {
     advanced: itAdvanced,
     output: itOutput,
     validation: itValidation,
-    pdf: itPdf,
     help: itHelp,
     guide: itGuide,
   },

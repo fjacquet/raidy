@@ -20,7 +20,7 @@ All scripts are in `package.json`. A `Makefile` wraps the common ones (`make dev
 | `npm run test:coverage` | `vitest run --coverage` (engines/workers/utils gated ≥75%). |
 | `npm run test:ui` | Vitest browser UI. |
 | `npm run check:supply-chain` | Telemetry/analytics denylist over `package.json`. Also runs as the `prebuild` hook. |
-| `npm run check:bundle-size` | Post-build gz budget check on the eager `index` and lazy `vendor-pdf` chunks. |
+| `npm run check:bundle-size` | Post-build gz budget check on the eager `index` chunk. |
 
 Typical inner loop: `npm run dev` in one terminal; run `npm run typecheck`, `npm run lint`, and `npm run test:run` before every commit.
 

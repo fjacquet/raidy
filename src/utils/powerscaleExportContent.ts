@@ -7,9 +7,9 @@
  * enough — the document's structure is wrong. This module produces the platform-specific content
  * both documents render.
  *
- * Like `pptxContent.ts` next door it is pure: no `pptxgenjs`/`jsPDF` types, no i18n singleton
+ * Like `pptxContent.ts` next door it is pure: no `pptxgenjs` types, no i18n singleton
  * (the translate function is injected), no `new Date()`. Everything it returns is a finished,
- * locale-formatted string, so the two renderers cannot format the same number differently.
+ * locale-formatted string, so the renderer cannot format a number differently from the on-screen figure.
  *
  * ## Two tables, not one row of thirteen columns
  *

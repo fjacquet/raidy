@@ -1,5 +1,5 @@
 /**
- * Chart capture utilities for PPTX/PDF export.
+ * Chart capture utilities for PPTX export.
  * Uses html-to-image to rasterize SVG components into PNG data URLs.
  */
 import { toPng } from 'html-to-image'

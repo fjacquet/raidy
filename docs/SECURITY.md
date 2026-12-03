@@ -8,7 +8,6 @@
 Raidy implements security hardening for client-side SPA applications:
 
 - URL state validation prevents malicious hash injection
-- Input sanitization protects PDF export
 - Error boundaries prevent information leakage
 - Content Security Policy headers mitigate XSS attacks
 - Automated dependency scanning catches vulnerabilities
@@ -121,20 +120,6 @@ exercises the production boundary (`window.location.hash` → `persist.rehydrate
 state) in `tests/store/urlPersistenceOptions.spec.ts` rather than calling the validator
 directly. See `src/store/urlStorage.ts` and `docs/ARCHITECTURE.md`'s URL Persistence section.
 
-### PDF Export Sanitization
-
-**Protection:** User-controlled text fields (projectName) cannot inject XSS vectors
-
-**Implementation:**
-
-- File: `src/utils/exportPdf.ts`
-- Library: DOMPurify 3.3+
-- Sanitization before jsPDF rendering
-
-**Test:**
-Export PDF with projectName: `<script>alert('xss')</script>Test`
-Expected: PDF shows "Test" without script tags
-
 ### Validation Enforcement
 
 **Protection:** Invalid configurations (RAID5 with 2 drives) cannot trigger calculations
@@ -160,7 +145,6 @@ If you discover a security vulnerability:
 - [ ] Run `npx snyk test --severity-threshold=high` (scan passes)
 - [ ] Verify CSP headers in deployment platform
 - [ ] Test URL validation with malicious inputs
-- [ ] Test PDF export with XSS vectors
 - [ ] Verify error boundary shows fallback (not stack traces)
 - [ ] Check that invalid configs are blocked from calculation
 

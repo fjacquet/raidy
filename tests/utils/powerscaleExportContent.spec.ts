@@ -5,15 +5,13 @@
  * shapes: the defect this replaces was a number that looked plausible in a table, and only a
  * literal expected value catches that.
  */
-import { rmSync } from 'node:fs'
-import { afterAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { calculatePowerScaleVolumetry } from '@/engines/volumetry/powerscale'
 import common from '@/i18n/locales/en/common.json'
 import en from '@/i18n/locales/en/output.json'
 import fr from '@/i18n/locales/fr/output.json'
 import type { CalculationResults } from '@/types/results'
 import type { PowerScaleTier, Topology } from '@/types/topology'
-import { exportToPdf } from '@/utils/exportPdf'
 import { exportToPptx } from '@/utils/exportPptx'
 import { buildPowerScaleExportContent } from '@/utils/powerscaleExportContent'
 import { buildPptxContent } from '@/utils/pptxContent'
@@ -266,18 +264,12 @@ function results(tiers: PowerScaleTier[]): CalculationResults {
   } as unknown as CalculationResults
 }
 
-describe('the two exports', () => {
+describe('the PowerPoint export', () => {
   const drive = { model: 'Test 24TB', type: 'HDD', capacity_raw: 24e12 } as never
 
-  /**
-   * jsPDF's `save` is an own property of each instance, not of the prototype, so there is nothing
-   * to stub — and under Node it really does write the file. The project name below makes the
-   * artefact identifiable and this hook removes it, so a test run leaves no PDF in the repo.
-   */
   const projectName = 'Raidy Export Spec'
-  afterAll(() => rmSync('Raidy_Export_Spec_Report.pdf', { force: true }))
 
-  it('renders a PowerScale deck and report without throwing', async () => {
+  it('renders a PowerScale deck without throwing', async () => {
     // Only the file handoff is stubbed; every layout call underneath runs for real.
     const pptx = await import('pptxgenjs-plus')
     const writeFile = vi
@@ -296,27 +288,7 @@ describe('the two exports', () => {
     await exportToPptx(config)
     expect(writeFile).toHaveBeenCalledTimes(1)
 
-    // What is asserted is that every layout call runs: the cluster table, both wide node-pool
-    // tables, and the closing caveat line — power and performance are no longer among them.
-    expect(() => exportToPdf(config)).not.toThrow()
-
     writeFile.mockRestore()
-  })
-
-  it('leaves the generic path alone for a non-PowerScale platform', () => {
-    // A standard RAID6 report still walks the Hardware Configuration + Capacity Analysis blocks
-    // the dispatch now sits beside.
-    expect(() =>
-      exportToPdf({
-        drive,
-        driveCount: 12,
-        topology: { type: 'standard', level: 'RAID6' },
-        results: results([flash]),
-        unitSystem: 'decimal',
-        language: 'en',
-        projectName,
-      }),
-    ).not.toThrow()
   })
 })
 

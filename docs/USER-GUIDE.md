@@ -150,8 +150,7 @@ defaults (read mix, random mix, and block size), which shifts the headline IOPS 
 figures a link displays — a larger effect than the hot-spare change. Links where you set the value
 yourself are unaffected. When a release does this, its notes say so at the top.
 
-**PDF** for a written report, **PowerPoint** for a one-page summary. Both follow your current
-theme and language. The Take-away card also carries copy-pasteable ZFS provisioning commands.
+**PowerPoint** gives a one-page summary that follows your current theme and language. The Take-away card also carries copy-pasteable ZFS provisioning commands.
 
 ---
 

@@ -54,7 +54,6 @@ const DYNAMIC_PREFIXES: Record<string, string> = {
  */
 const DYNAMIC_NAMESPACES: Record<string, string> = {
   validation: 'validators.ts — i18n.t(`validation:<key>`) via the tv() wrapper',
-  pdf: 'exportPdf.ts — i18n.t(`pdf:<key>`) via its t() wrapper',
 }
 
 function flatten(obj: Record<string, unknown>, prefix = ''): string[] {

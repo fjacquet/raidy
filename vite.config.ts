@@ -26,8 +26,6 @@ export default defineConfig({
   build: {
     target: 'esnext',
     sourcemap: true,
-    // PDF export libs are inherently large (~600KB), raise limit to suppress warning
-    chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
         // Function form: Vite 8 / Rollup tightened the OutputOptions union so the
@@ -39,10 +37,6 @@ export default defineConfig({
           if (id.includes('node_modules/react-dom') || id.includes('node_modules/react/')) {
             return 'vendor-react'
           }
-          // PDF export (lazy-loaded, large but acceptable). Matches jspdf and
-          // jspdf-autotable. html2canvas stays separate (optional jspdf dep we
-          // don't use via html()).
-          if (id.includes('node_modules/jspdf')) return 'vendor-pdf'
           // State management
           if (id.includes('node_modules/zustand')) return 'vendor-state'
           return undefined
