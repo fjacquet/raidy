@@ -75,6 +75,10 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 └── data/                   # Static data (drives.json)
 ```
 
+**Design tokens** (colours, layered `--shadow-elev-*` shadows, surfaces) are declared once in the
+`@theme` block of `src/index.css`; components consume them as Tailwind utilities, and the export
+side mirrors them in `src/utils/exportPalette.ts`.
+
 ---
 
 ## Data Flow
@@ -147,7 +151,7 @@ namespace and used by 17 components. It renders a `<button>` rather than plain t
 touch, which is why `Toggle` wraps its label and its switch in two separate `<label>` elements: a
 tooltip nested inside the switch's label would flip the setting when tapped to read it.
 
-Both are why the locale files carry **10** namespaces, not the 8 the calculation path needs.
+Both are why the locale files carry **9** namespaces, not the 7 the calculation path needs.
 
 ---
 ## Calculation engines

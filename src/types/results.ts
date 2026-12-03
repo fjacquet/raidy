@@ -180,9 +180,9 @@ export interface BottleneckLayer {
  * The bottleneck outcome as data rather than a sentence (#139).
  *
  * It used to be a pre-rendered English string — `"Bottleneck: Controller (8000 MB/s)"` — built in
- * the engine and shown verbatim in the dashboard and the PDF, so French, German and Italian users
+ * the engine and shown verbatim in the dashboard and the PPTX, so French, German and Italian users
  * read English there. The engine cannot fix that itself: `src/engines/**` is pure functions with
- * no i18n, and the PDF path would freeze whatever language was current when it ran. So the engine
+ * no i18n, and the export path would freeze whatever language was current when it ran. So the engine
  * reports what it found and each render site writes the sentence.
  *
  * `layerName` stays untranslated on purpose: it is `Media (Drives)`, a controller model, `PCIe

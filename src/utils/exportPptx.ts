@@ -544,7 +544,7 @@ export async function exportToPptx(config: ExportConfig): Promise<void> {
     }
   }
 
-  // Named after the project, like the PDF's `<Project>_Report.pdf`. Today that is the only
+  // Named after the project (`<Project>_<label>.pptx`). Today that is the only
   // benefit: `projectName` is a hardcoded literal at both call sites in `OutputDashboard`, so
   // every deck still downloads under one name and the browser still disambiguates repeats with
   // "(1)". The distinguishing part only starts working once a project-name input exists — the

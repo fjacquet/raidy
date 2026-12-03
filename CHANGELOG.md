@@ -5,24 +5,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [4.0.0] - Unreleased
-
-### Changed
-
-- Capacity Sankey redrawn as a showpiece: gradient ribbons, floating label chips (translated names,
-  collision-free placement), a compression-gain pill, hover highlight, and an `sr-only` flow list.
-  New `capacity.compressionGain` string in all four locales. Height 280 to 420.
-- Export colours live in one `src/utils/exportPalette.ts` (dark/light, plus `limit` and `safe` roles);
-  chart capture and the PPTX deck both read it. Dark capture background is now the panel colour.
-- PPTX summary slide: the headline capacity figures (Raw, Usable, Effective, Efficiency) are now
-  rounded, shadowed, role-tinted metric cards matching the app; chart areas are 0.3" shorter to
-  make room. `PptxStat` roles gain `limit` and `safe`; Effective capacity uses `safe`.
+## [4.0.0] - 2026-12-03
 
 ### Removed
 
 - **BREAKING:** PDF export. PowerPoint is the only export. `jspdf`, `jspdf-autotable` and
-  `dompurify` are removed with it, along with the `pdf` i18n namespace and the lazy `vendor-pdf`
-  chunk.
+  `dompurify` are removed with it, along with the `pdf` i18n namespace (9 namespaces remain) and
+  the lazy `vendor-pdf` chunk.
+
+### Changed
+
+- **Soft-elevation look.** Layered shadow tokens (`--shadow-elev-1` to `-4`), page and sunken
+  surfaces are declared in `src/index.css`; panels, inputs and chips use them. Headline metric
+  cards are tinted by role.
+- **Capacity Sankey redrawn as a showpiece:** gradient ribbons, floating label chips (translated
+  names, collision-free placement), hover highlight. Height 280 to 420.
+- **Export colours live in one place**, `src/utils/exportPalette.ts` (dark/light, plus `limit` and
+  `safe` roles); chart capture and the PPTX deck both read it. The dark capture background is now
+  the panel colour.
+- **PPTX summary slide:** the headline capacity figures (Raw, Usable, Effective, Efficiency) are
+  rounded, shadowed, role-tinted metric cards matching the app; chart areas are 0.3" shorter to
+  make room. `PptxStat` roles gain `limit` and `safe`; Effective capacity uses `safe`.
+- **Biome configuration tuned for 2.6:** Markdown, HTML and YAML formatting off; `.superpowers`
+  and `docs/superpowers` ignored.
+
+### Added
+
+- Compression-gain pill on the Sankey (`output:capacity.compressionGain`, all four locales).
+- Sankey text alternative: an `sr-only` list of the flows for screen readers.
+
+### Dependencies
+
+- `i18next` 27, `react-i18next` 18, `vitest` and coverage/UI 5.1, `jsdom` 31,
+  `@testing-library/jest-dom` 8, `typescript` 7, plus the rest brought current.
 
 ## [3.1.2] - 2026-08-23
 
