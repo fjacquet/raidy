@@ -26,7 +26,7 @@ Typical inner loop: `npm run dev` in one terminal; run `npm run typecheck`, `npm
 
 ## Code style — Biome
 
-Linting and formatting are a single tool: **Biome** (`@biomejs/biome`, `^2.4.15`), configured in `biome.json`. No ESLint, no Prettier.
+Linting and formatting are a single tool: **Biome** (`@biomejs/biome`, `^2.4.15`), configured in `biome.json`. No ESLint, no Prettier. Biome 2.6 also formats Markdown, HTML and YAML; formatting is switched off for those (churn across ~200 docs), and `docs/superpowers/` and `.superpowers/` are ignored entirely.
 
 - Single quotes in JS/TS, no semicolons (`semicolons: asNeeded`), 2-space indent, 100-char line width.
 - `noUnusedImports` / `noUnusedVariables` / `useConst` are **errors**.
