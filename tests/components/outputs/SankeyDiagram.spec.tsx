@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react'
+import { act, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 import '@/i18n'
 import { SankeyDiagram } from '@/components/outputs/SankeyDiagram'
@@ -31,6 +31,7 @@ beforeAll(() => {
 })
 
 afterEach(async () => {
+  document.documentElement.classList.remove('dark')
   await i18n.changeLanguage('en')
 })
 
@@ -127,5 +128,46 @@ describe('SankeyDiagram', () => {
       const width = Number(chip.querySelector('rect')?.getAttribute('width'))
       expect(width).toBeGreaterThanOrEqual(value.length * 7.2 + 30)
     }
+  })
+
+  // html-to-image drops class-based SVG styling, so everything must be inline.
+  const norm = (prop: 'fill' | 'stroke', v: string) => {
+    const el = document.createElement('div')
+    el.style.setProperty(prop, v)
+    return el.style.getPropertyValue(prop)
+  }
+  const chipStyles = (container: HTMLElement) => {
+    const chip = container.querySelector('.sankey-chip') as Element
+    const rect = chip.querySelector('rect') as SVGElement
+    const text = chip.querySelector('text') as SVGElement
+    const mono = chip.querySelector('.font-mono, [data-mono]') as SVGElement
+    return { rect, text, mono }
+  }
+
+  it('styles chips inline (fill, font size and family) in light and dark', async () => {
+    const { container } = render(<SankeyDiagram volumetry={volumetry} width={800} />)
+    let { rect, text, mono } = chipStyles(container)
+    expect(rect.style.fill).toBe(norm('fill', '#FFFFFF'))
+    expect(text.style.fontSize).toBe('12px')
+    expect(text.style.fontFamily).toContain('system-ui')
+    expect(mono.style.fontFamily).toContain('monospace')
+    expect(mono.style.fill).not.toBe('')
+
+    act(() => document.documentElement.classList.add('dark'))
+    await waitFor(() => {
+      ;({ rect, text, mono } = chipStyles(container))
+      expect(rect.style.fill).toBe(norm('fill', '#272A3D'))
+    })
+    expect(text.style.fill).toBe(norm('fill', '#FFFFFF'))
+  })
+
+  it('styles ribbons inline (fill-opacity and seam stroke) in light and dark', async () => {
+    const { container } = render(<SankeyDiagram volumetry={volumetry} width={800} />)
+    const ribbon = () => container.querySelector('g > path') as SVGElement
+    expect(ribbon().style.fillOpacity).toBe('0.45')
+    expect(ribbon().style.stroke).toBe(norm('stroke', '#FFFFFF'))
+    act(() => document.documentElement.classList.add('dark'))
+    await waitFor(() => expect(ribbon().style.fillOpacity).toBe('0.55'))
+    expect(ribbon().style.stroke).toBe(norm('stroke', '#1E2035'))
   })
 })

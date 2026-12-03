@@ -152,7 +152,7 @@ Four Swiss languages: EN (default), FR, DE, IT. Uses `react-i18next` with 9 name
 - **Removing an option field: delete it from `src/utils/schemas.ts` too** — nested `z.object()` strips unknown keys but _requires_ declared ones, so a type-only removal breaks URL parsing.
 - **i18n: write full key paths at call sites**, not ``t(`prefix.${x}.body`)`` — `tests/i18n/orphanKeys.spec.ts` scans literally, so templates are invisible; a `DYNAMIC_PREFIXES` entry exempts the whole subtree and is weaker.
 - **Component tests rendering input panels must stub `window.matchMedia`** — jsdom lacks it and `InfoTooltip` calls it through `useIsTouchDevice`.
-- **SVG chip shadows must be an SVG `<filter>`, not a CSS `filter`** — `html-to-image` only rasterises the former, so the exported chart would lose them.
+- **Captured SVG must be styled inline, with chip shadows as an SVG `<filter>`** — `html-to-image` drops Tailwind classes on SVG elements (chips go black, seams vanish) and CSS `filter`s; use `style`/attributes with literal colours (see `SankeyDiagram.tsx`).
 - **`check:dead` fails spuriously inside `.claude/worktrees/*`** — the worktree's `node_modules` is nearly empty, so knip reports unlisted binaries and unused devDeps. Run the gate on the main checkout.
 - **PowerScale does not use the generic volumetry path** — `calculateVolumetry` returns early into `src/engines/volumetry/powerscale/`. Adding a shared overhead to the generic path will silently skip PowerScale.
 - **`src/data/powerscale*.json` are generated** — edit `scripts/build-powerscale-catalog.mjs` and regenerate; hand edits are lost. Regenerating changes three artifacts (both JSON files and `tests/fixtures/powerscale-powersizer.csv.gz`) that must be committed together.

@@ -7,7 +7,7 @@
 import { sankey } from 'd3-sankey'
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFormatBytes } from '@/hooks'
+import { useFormatBytes, useIsDark } from '@/hooks'
 import type { VolumetryResult } from '@/types/results'
 import {
   buildFlowGraph,
@@ -31,10 +31,39 @@ const MIN_WIDTH = 360
 /** Width used on first paint before the container is measured. */
 const FALLBACK_WIDTH = 600
 const PILL_HEIGHT = 24
-const FONTS = {
-  text: '12px system-ui, sans-serif',
-  mono: '12px ui-monospace, SFMono-Regular, Menlo, monospace',
+const FONT_SIZE = 12
+const FONT_FAMILY = {
+  text: 'system-ui, -apple-system, sans-serif',
+  mono: 'ui-monospace, SFMono-Regular, Menlo, monospace',
 }
+const FONTS = {
+  text: `${FONT_SIZE}px ${FONT_FAMILY.text}`,
+  mono: `${FONT_SIZE}px ${FONT_FAMILY.mono}`,
+}
+
+/**
+ * Literal hex per theme. html-to-image drops class-based SVG styling, so everything that must
+ * survive the PPTX capture is applied inline from these (slate/surface tokens resolved).
+ */
+const INK = {
+  light: {
+    chip: '#FFFFFF',
+    name: '#334155',
+    value: '#64748B',
+    pill: '#F1F5F9',
+    pillText: '#475569',
+  },
+  dark: {
+    chip: '#272A3D',
+    name: '#FFFFFF',
+    value: '#CBD5E1',
+    pill: '#1E2035',
+    pillText: '#CBD5E1',
+  },
+}
+const SEAM = { light: '#FFFFFF', dark: '#1E2035' }
+const LEADER = '#94A3B8'
+const RIBBON_OPACITY = { light: 0.45, dark: 0.55 }
 /** Per-character estimates for hosts without canvas (jsdom). */
 const FALLBACK_CHAR = { text: 6.5, mono: 7.5 }
 
@@ -61,6 +90,10 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
   const uid = useId().replace(/:/g, '')
   const containerRef = useRef<HTMLDivElement>(null)
   const [measuredWidth, setMeasuredWidth] = useState(width ?? FALLBACK_WIDTH)
+  const theme = useIsDark() ? 'dark' : 'light'
+  const ink = INK[theme]
+  const textStyle = { fontSize: FONT_SIZE, fontFamily: FONT_FAMILY.text }
+  const monoStyle = { fontSize: FONT_SIZE, fontFamily: FONT_FAMILY.mono }
   const [hovered, setHovered] = useState<number | null>(null)
 
   // When no explicit width is given, track the container width so the diagram fills it.
@@ -220,8 +253,11 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
               d={r.d}
               fill={`url(#${uid}-g${r.i})`}
               strokeWidth={1.5}
-              className={`[fill-opacity:.45] dark:[fill-opacity:.55] stroke-white dark:stroke-surface-800 ${reveal}`}
-              style={hovered === null ? undefined : { fillOpacity: hovered === r.i ? 0.8 : 0.2 }}
+              className={reveal}
+              style={{
+                stroke: SEAM[theme],
+                fillOpacity: hovered === null ? RIBBON_OPACITY[theme] : hovered === r.i ? 0.8 : 0.2,
+              }}
               onMouseEnter={() => setHovered(r.i)}
               onMouseLeave={() => setHovered(null)}
             />
@@ -253,7 +289,7 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
             const { name, value, role } = label
             return (
               <g key={`${uid}-c${c.index}`} className="sankey-chip">
-                {c.leader && <line {...c.leader} strokeWidth={1} className="stroke-slate-400" />}
+                {c.leader && <line {...c.leader} strokeWidth={1} style={{ stroke: LEADER }} />}
                 <rect
                   x={c.x}
                   y={c.y}
@@ -261,7 +297,7 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
                   height={c.height}
                   rx={c.compact ? 12 : 10}
                   filter={`url(#${uid}-chip)`}
-                  className="fill-white dark:fill-surface-700"
+                  style={{ fill: ink.chip }}
                 />
                 <circle
                   cx={c.x + 12}
@@ -274,24 +310,27 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
                     x={c.x + 22}
                     y={c.y + c.height / 2}
                     dy="0.35em"
-                    className="text-xs fill-slate-700 dark:fill-white"
+                    style={{ ...textStyle, fill: ink.name }}
                   >
                     {name} ·{' '}
-                    <tspan className="font-mono fill-slate-500 dark:fill-slate-300">{value}</tspan>
+                    <tspan className="font-mono" style={{ ...monoStyle, fill: ink.value }}>
+                      {value}
+                    </tspan>
                   </text>
                 ) : (
                   <>
                     <text
                       x={c.x + 22}
                       y={c.y + 16}
-                      className="text-xs font-medium fill-slate-700 dark:fill-white"
+                      style={{ ...textStyle, fontWeight: 500, fill: ink.name }}
                     >
                       {name}
                     </text>
                     <text
                       x={c.x + 22}
                       y={c.y + 31}
-                      className="text-xs font-mono fill-slate-500 dark:fill-slate-300"
+                      className="font-mono"
+                      style={{ ...monoStyle, fill: ink.value }}
                     >
                       {value}
                     </text>
@@ -310,14 +349,14 @@ export function SankeyDiagram({ volumetry, width, height = 420 }: SankeyDiagramP
               width={pillWidth}
               height={PILL_HEIGHT}
               rx={12}
-              className="fill-slate-100 dark:fill-surface-800"
+              style={{ fill: ink.pill }}
             />
             <text
               x={pillX}
               y={pillY + 12}
               dy="0.35em"
               textAnchor="middle"
-              className="text-xs fill-slate-600 dark:fill-slate-300"
+              style={{ ...textStyle, fill: ink.pillText }}
             >
               {pillText}
             </text>
