@@ -53,17 +53,31 @@ C · Console). Sankey style picked: **floating label chips** (over plain gradien
 
 ## Delivery order
 
-Four shippable changes, in this order:
+**One branch, one PR, one release: 4.0.0** (major: the PDF export is removed). The four parts
+below are built in this order inside that branch, one or more commits each, so nothing is
+restyled that is about to be deleted:
 
-0. **Remove PDF export** — major release (4.0.0), shipped before the redesign so nothing is
-   restyled that is about to be deleted.
+0. **Remove PDF export.**
 1. **Tokens, frame and cards.**
 2. **Sankey showpiece.**
 3. **PPTX export restyle.**
 
+### Release gate (all must hold before tagging 4.0.0)
+
+1. **No pending security bumps**: no open Dependabot alerts and no open Dependabot PRs on the
+   repo; `npm audit` clean. Any found are fixed in this branch first (all deps bumped, per
+   the owner's security rule).
+2. **Code review** of the full branch diff, findings fixed or explicitly answered.
+3. **Security review** of the full branch diff, findings fixed or explicitly answered.
+4. **Polish pass**: light + dark screenshots, Forced Colors check, contrast check, PPTX opened
+   in PowerPoint and Keynote.
+5. **CI green** on the PR (ci + security workflows) — checked before merge, and the `main` run
+   checked green again after merge, before the tag.
+6. Then: version bump to 4.0.0, CHANGELOG, tag `v4.0.0`, GitHub release.
+
 ---
 
-## Change 0 — Remove PDF export (4.0.0)
+## Change 0 — Remove PDF export
 
 Remove:
 
@@ -202,8 +216,7 @@ gradients render in both.
   limit), `safe` (effective / survival), `overhead` (energy, warnings), `parity`. `MetricCard`
   today takes a free Tailwind class string (`text-primary-400`, `text-cyan-400`, …); it moves to
   a `tint` enum of these six. PPTX `roleColor` gains `limit` and `safe`.
-- **Release shape**: one PR per change, each released on merge — Change 0 = 4.0.0, then
-  4.1.0 / 4.2.0 / 4.3.0. CHANGELOG and docs per PR.
+- **Release shape**: superseded by the owner — one PR, one 4.0.0 release (see Delivery order).
 - **Visual reference & acceptance**: the picked mockups are committed under
   `docs/superpowers/specs/assets/2026-12-03-soft-elevation/` (open in a browser; they use the
   companion's frame classes but the inline styles carry the look). Acceptance per PR: light +
