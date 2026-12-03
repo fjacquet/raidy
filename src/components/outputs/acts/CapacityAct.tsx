@@ -86,16 +86,16 @@ export function CapacityAct({
             <div
               className={`grid gap-4 pt-4 border-t border-slate-200 dark:border-surface-700 ${operationalLimit !== null ? 'grid-cols-4' : 'grid-cols-3'}`}
             >
-              <MetricCard label={t('capacity.raw')}>
+              <MetricCard label={t('capacity.raw')} tint="primary">
                 <AnimatedBytes value={volumetry.rawCapacity} />
               </MetricCard>
-              <MetricCard label={t('capacity.usable')} color="text-primary-400">
+              <MetricCard label={t('capacity.usable')} tint="capacity">
                 <AnimatedBytes value={volumetry.usableCapacity} />
               </MetricCard>
               {operationalLimit !== null && (
                 <MetricCard
                   label={t('capacity.operationalLimit')}
-                  color="text-cyan-400"
+                  tint="limit"
                   subvalue={`@ ${Math.round(performanceThreshold * 100)}%`}
                 >
                   <AnimatedBytes value={operationalLimit} />
@@ -103,7 +103,7 @@ export function CapacityAct({
               )}
               <MetricCard
                 label={t('capacity.effective')}
-                color="text-green-400"
+                tint="safe"
                 subvalue={t('capacity.afterCompression')}
               >
                 <AnimatedBytes value={volumetry.effectiveCapacity} />

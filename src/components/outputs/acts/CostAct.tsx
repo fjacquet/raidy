@@ -24,13 +24,13 @@ export function CostAct({ sustainability }: CostActProps) {
       </h3>
 
       <div className="grid grid-cols-2 gap-4 mb-4">
-        <MetricCard label={t('power.totalPower')}>
+        <MetricCard label={t('power.totalPower')} tint="overhead">
           <span className="font-mono">
             {formatNumber(Math.round(sustainability.powerBreakdown.total))}
           </span>
           <span className="text-sm text-slate-500 dark:text-slate-400 ml-1">W</span>
         </MetricCard>
-        <MetricCard label={t('power.annualEnergy')}>
+        <MetricCard label={t('power.annualEnergy')} tint="overhead">
           <span className="font-mono">
             {formatNumber(Math.round(sustainability.annualEnergyKwh))}
           </span>
