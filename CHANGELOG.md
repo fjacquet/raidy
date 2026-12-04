@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   resiliency (rev. 2025-08-22).
 - MAP mirror share input (`mapMirrorPercent`: 10/20/30%, default 20, results unchanged).
 - Validators `S2D_NESTED_EXACT_NODES`, `S2D_NESTED_MIN_DRIVES`, `S2D_MAP_TWO_WAY`.
+- Drive database: 245.76 TB PCIe5 QLC NVMe (E3.L and U.2) and 122.88 TB PCIe5 QLC E3.S (Micron
+  datasheet figures; `cost_usd` estimated at about 80 USD/TB). 75 drives.
 
 ### Changed
 
