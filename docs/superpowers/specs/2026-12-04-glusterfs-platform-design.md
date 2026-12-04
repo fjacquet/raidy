@@ -1,6 +1,8 @@
 # GlusterFS platform (design)
 
-Status: **proposed**, awaiting owner approval. Evidence:
+Status: **dropped by the owner on 2026-12-04** (Red Hat Gluster Storage reached end of life on
+2024-12-31 and the community project is best-effort; Ceph, already modelled in Raidy, is the usual
+successor). Kept as decision evidence; not to be built unless the owner reopens it. Evidence:
 [`../research/2026-12-04-glusterfs-capacity.md`](../research/2026-12-04-glusterfs-capacity.md) (secondary
 sources only: re-read docs.gluster.org and the RHGS 3.5 pages before writing vectors). Size of work: a
 project (new platform).
