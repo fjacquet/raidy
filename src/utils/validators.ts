@@ -258,6 +258,8 @@ function validateCacheRatio(s2dOptions: S2DOptions): ValidationAlert | null {
  * - single parity: 3 nodes (supported but not recommended for clustered S2D)
  * - dual parity: 4 nodes
  * - mirror-accelerated parity: 4 nodes
+ * - nested mirror / nested MAP: exactly 2 nodes and at least 4 capacity drives per server
+ * - two-way MAP is flagged (one-failure tolerance); nested levels skip the 2-node nested hint
  */
 function validateS2DResiliency(
   topology: Topology,
@@ -313,8 +315,13 @@ function validateS2DResiliency(
       recommendation: tv('s2d.nestedExactNodesRecommendation'),
     })
   }
-  // Nested MAP needs 4+ capacity drives per server (Microsoft Learn, nested resiliency).
-  if (level === 'nested_map' && faultDomains > 0 && driveCount / faultDomains < 4) {
+  // Nested resiliency needs 4+ capacity drives per server (Microsoft Learn, nested resiliency).
+  // shortcut: counts all drives incl. hot spares and cache tier, so it can under-fire; refine when the validator input exposes the capacity-tier count
+  if (
+    (level === 'nested_mirror' || level === 'nested_map') &&
+    faultDomains > 0 &&
+    driveCount / faultDomains < 4
+  ) {
     alerts.push({
       severity: 'warning',
       code: 'S2D_NESTED_MIN_DRIVES',
@@ -343,7 +350,12 @@ function validateS2DResiliency(
   }
 
   // 2-node clusters should use nested resiliency to survive a drive failure during a node outage.
-  if (faultDomains === 2 && level !== 'simple') {
+  if (
+    faultDomains === 2 &&
+    level !== 'simple' &&
+    level !== 'nested_mirror' &&
+    level !== 'nested_map'
+  ) {
     alerts.push({
       severity: 'warning',
       code: 'S2D_2NODE_NESTED_RECOMMENDED',

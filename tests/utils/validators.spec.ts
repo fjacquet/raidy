@@ -993,11 +993,24 @@ describe('Validators - S2D Resiliency', () => {
     },
   )
 
-  it('warns on nested_map with fewer than 4 drives per server (S2D_NESTED_MIN_DRIVES)', () => {
-    const low = validateConfiguration(createS2DInput('nested_map', { faultDomains: 2 }, 6))
-    expect(low.find((a) => a.code === 'S2D_NESTED_MIN_DRIVES')?.severity).toBe('warning')
-    const ok = validateConfiguration(createS2DInput('nested_map', { faultDomains: 2 }, 8))
-    expect(ok.find((a) => a.code === 'S2D_NESTED_MIN_DRIVES')).toBeUndefined()
+  it.each(['nested_mirror', 'nested_map'] as const)(
+    'warns on %s with fewer than 4 drives per server (S2D_NESTED_MIN_DRIVES)',
+    (level) => {
+      const low = validateConfiguration(createS2DInput(level, { faultDomains: 2 }, 6))
+      expect(low.find((a) => a.code === 'S2D_NESTED_MIN_DRIVES')?.severity).toBe('warning')
+      const ok = validateConfiguration(createS2DInput(level, { faultDomains: 2 }, 8))
+      expect(ok.find((a) => a.code === 'S2D_NESTED_MIN_DRIVES')).toBeUndefined()
+    },
+  )
+
+  it('does not recommend nested to nested levels at 2 nodes, but still to mirror', () => {
+    const code = 'S2D_2NODE_NESTED_RECOMMENDED'
+    for (const level of ['nested_mirror', 'nested_map'] as const) {
+      const alerts = validateConfiguration(createS2DInput(level, { faultDomains: 2 }))
+      expect(alerts.find((a) => a.code === code)).toBeUndefined()
+    }
+    const m = validateConfiguration(createS2DInput('mirror', { mirrorCopies: 2, faultDomains: 2 }))
+    expect(m.find((a) => a.code === code)).toBeDefined()
   })
 
   it('warns on two-way MAP, not three-way (S2D_MAP_TWO_WAY)', () => {
