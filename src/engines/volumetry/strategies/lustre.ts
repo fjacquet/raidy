@@ -24,7 +24,7 @@ import { usesDistributedSpares } from '@/types/topology'
 import type { VolumetryStrategy } from './VolumetryStrategy'
 
 /** Minimum drives per OST for each local layout (below this the level is degenerate). */
-const MIN_DRIVES_PER_OST: Record<string, number> = {
+export const MIN_DRIVES_PER_OST: Record<string, number> = {
   lustre_raid6: 4,
   lustre_raidz2: 4,
   lustre_raid10: 2,

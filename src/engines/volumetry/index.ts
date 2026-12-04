@@ -45,9 +45,10 @@ import { applyCompressionDedup, buildZfsDetails } from './postProcessing/capacit
 import { calculatePowerScaleVolumetry } from './powerscale'
 // BeeGFS storage-target derivation (shared with the UI panel)
 import { calculateStorageTargets } from './strategies/beegfs'
-import { getLustreOstLayout } from './strategies/lustre'
+import { getLustreOstLayout, MIN_DRIVES_PER_OST } from './strategies/lustre'
 // Validation module
 import {
+  createZeroStateResult,
   validateBeeGfsRequirements,
   validateDrive,
   validateDriveCount,
@@ -513,10 +514,25 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
       status:
         cacheTierCapacity === 0 ? 'unconfigured' : mdtUsableBytes < mdtFloorBytes ? 'under' : 'ok',
       ostCount: lustreOsts?.ostCount ?? 0,
+      realWidth: lustreOsts?.width ?? 0,
       strandedDrives: lustreOsts?.strandedDrives ?? 0,
       mdtCount,
       flrMirrors: lustreOptions.flrMirrors,
       extraReservePercent: lustreOptions.fsOverheadPercent,
+    }
+  }
+
+  // A pool smaller than one OST cannot form the level (RAID6/RAIDz2 need 4 drives, RAID10 2):
+  // report zero usable like BeeGFS does, but keep lustreDetails so the validator can say why.
+  if (
+    lustreDetails &&
+    lustreOsts &&
+    spareAdjustedDrives > 0 &&
+    lustreOsts.width < (MIN_DRIVES_PER_OST[topology.level] ?? 4)
+  ) {
+    return {
+      ...createZeroStateResult(`${topology.level} needs more drives per OST`, rawCapacity),
+      lustreDetails,
     }
   }
 

@@ -636,7 +636,8 @@
       "ldiskfs": "Gli OST ldiskfs riservano il 5% dei blocchi (impostazione predefinita di mke2fs), sottratto dalla capacità utilizzabile.",
       "zfsSlop": "Gli OST ZFS trattengono uno spazio slop pari a 1/32 del pool, limitato tra 128 MiB e 128 GiB.",
       "noErasureCoding": "L'erasure coding a livello di file non è modellato: non è rilasciato nella versione stabile attuale, Lustre 2.17.0.",
-      "flrResilience": "L'accoppiamento FLR nella simulazione di resilienza è un'approssimazione dei mirror per file, non un modello esatto."
+      "flrResilience": "L'accoppiamento FLR nella simulazione di resilienza è un'approssimazione dei mirror per file, non un modello esatto.",
+      "mdtBackend": "I byte per oggetto dell'MDT (2 KiB, o 4 KiB per ZFS) seguono il livello degli OST; i backend MDT reali sono scelti indipendentemente dagli OST."
     },
     "raid6": {
       "label": "RAID 6",

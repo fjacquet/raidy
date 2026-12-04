@@ -636,7 +636,8 @@
       "ldiskfs": "ldiskfs-OSTs reservieren 5% der Blöcke (mke2fs-Standard), abgezogen von der nutzbaren Kapazität.",
       "zfsSlop": "ZFS-OSTs halten Slop-Speicher von 1/32 des Pools zurück, begrenzt auf 128 MiB bis 128 GiB.",
       "noErasureCoding": "Dateiebenen-Erasure-Coding ist nicht modelliert: Es ist in der aktuellen stabilen Version Lustre 2.17.0 nicht veröffentlicht.",
-      "flrResilience": "Die FLR-Paarung in der Resilienz-Simulation ist eine Näherung der Spiegel pro Datei, kein exaktes Modell."
+      "flrResilience": "Die FLR-Paarung in der Resilienz-Simulation ist eine Näherung der Spiegel pro Datei, kein exaktes Modell.",
+      "mdtBackend": "Die MDT-Bytes pro Objekt (2 KiB, bei ZFS 4 KiB) folgen der OST-Stufe; reale MDT-Backends werden unabhängig von den OSTs gewählt."
     },
     "raid6": {
       "label": "RAID 6",

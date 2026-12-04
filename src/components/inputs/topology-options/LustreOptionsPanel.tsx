@@ -165,6 +165,7 @@ export function LustreOptionsPanel() {
           <li>{t('lustre.assumptions.zfsSlop')}</li>
           <li>{t('lustre.assumptions.noErasureCoding')}</li>
           <li>{t('lustre.assumptions.flrResilience')}</li>
+          <li>{t('lustre.assumptions.mdtBackend')}</li>
         </ul>
       </div>
     </div>

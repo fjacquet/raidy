@@ -109,3 +109,40 @@ describe('Lustre controller requirement', () => {
     expect(getControllerRequirement('lustre')).toBe('raid')
   })
 })
+
+describe('pool smaller than one OST (below the level minimum)', () => {
+  const run = (
+    level: 'lustre_raid6' | 'lustre_raidz2' | 'lustre_raid10' | 'lustre_single',
+    n: number,
+  ) =>
+    calculateVolumetry(
+      createVolumetryInput(n, { type: 'lustre', level }, { lustreOptions: opts() }),
+    )
+
+  it('returns zero usable for raid6/raidz2 with 3 drives or 1 drive, raw preserved', () => {
+    for (const level of ['lustre_raid6', 'lustre_raidz2'] as const) {
+      for (const n of [1, 3]) {
+        const r = run(level, n)
+        expect(r.usableCapacity).toBe(0)
+        expect(r.parityOverhead).toBe(0)
+        expect(r.rawCapacity).toBe(n * 1e12)
+        expect(r.lustreDetails?.realWidth).toBe(n)
+      }
+    }
+  })
+
+  it('raid6 boundary: 4 drives are valid (1/2 x 0.95)', () => {
+    const r = run('lustre_raid6', 4)
+    expect(r.usableCapacity).toBeCloseTo(4e12 * 0.5 * 0.95, 0)
+    expect(r.lustreDetails?.realWidth).toBe(4)
+  })
+
+  it('raid10 boundary: 1 drive is zero, 2 drives are valid', () => {
+    expect(run('lustre_raid10', 1).usableCapacity).toBe(0)
+    expect(run('lustre_raid10', 2).usableCapacity).toBeCloseTo(2e12 * 0.5 * 0.95, 0)
+  })
+
+  it('lustre_single with 1 drive is valid', () => {
+    expect(run('lustre_single', 1).usableCapacity).toBeCloseTo(1e12 * 0.95, 0)
+  })
+})

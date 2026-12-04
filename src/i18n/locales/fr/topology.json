@@ -636,7 +636,8 @@
       "ldiskfs": "Les OST ldiskfs réservent 5% des blocs (réglage mke2fs par défaut), déduits de la capacité utilisable.",
       "zfsSlop": "Les OST ZFS mettent de côté un espace slop de 1/32 du pool, borné entre 128 Mio et 128 Gio.",
       "noErasureCoding": "Le codage d'effacement au niveau fichier n'est pas modélisé : il n'est pas publié dans la version stable actuelle, Lustre 2.17.0.",
-      "flrResilience": "L'appariement FLR dans la simulation de résilience est une approximation des miroirs par fichier, pas un modèle exact."
+      "flrResilience": "L'appariement FLR dans la simulation de résilience est une approximation des miroirs par fichier, pas un modèle exact.",
+      "mdtBackend": "Les octets par objet du MDT (2 Kio, ou 4 Kio pour ZFS) suivent le niveau des OST ; les backends MDT réels sont choisis indépendamment des OST."
     },
     "raid6": {
       "label": "RAID 6",

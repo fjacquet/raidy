@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   languages. Sources: Lustre Operations Manual, OpenZFS `spa_misc.c`; see `docs/ENGINES.md`. Not
   modelled: file-level erasure coding (not released in stable 2.17.0), PFL, quotas, HSM, LNet. FLR
   pairing in the resilience model is an approximation, since Lustre mirrors per file.
+- Lustre: a pool smaller than one OST (RAID6/RAIDz2 under 4 drives, RAID10 under 2) reports zero
+  usable and raises a blocking `LUSTRE_OST_WIDTH` error on the real width; new `LUSTRE_STRANDED_DRIVES`
+  warning; the MDT bytes-per-object assumption (follows the OST level) is stated in the panel.
 - Drive database: 245.76 TB PCIe5 QLC NVMe (E3.L and U.2) and 122.88 TB PCIe5 QLC E3.S (Micron
   datasheet figures; `cost_usd` estimated at about 80 USD/TB). 75 drives.
 

@@ -93,6 +93,8 @@ export interface LustreCapacityDetails {
   status: 'ok' | 'under' | 'unconfigured'
   /** Whole OSTs formed by the data drives */
   ostCount: number
+  /** Drives per OST actually used: min(drivesPerOst, usable drives), the layout's real width */
+  realWidth: number
   /** Drives left over because they do not fill a whole OST */
   strandedDrives: number
   mdtCount: number

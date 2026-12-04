@@ -18,6 +18,7 @@ const details: Details = {
   mdtUsableBytes: 0,
   status: 'unconfigured',
   ostCount: 4,
+  realWidth: 10,
   strandedDrives: 2,
   mdtCount: 2,
   flrMirrors: 1,

@@ -3,6 +3,7 @@
  * Implements spec requirements for hardware/software validation.
  */
 
+import { MIN_DRIVES_PER_OST } from '@/engines/volumetry/strategies/lustre'
 import i18n from '@/i18n'
 import type { Drive } from '@/types/drive'
 import type { BeeGfsCapacityDetails, LustreCapacityDetails } from '@/types/results'
@@ -637,6 +638,36 @@ function validateLustre(
         recommendation: tv('lustre.ostWidthTooWideRecommendation'),
       })
     }
+  }
+
+  // The real width is min(drivesPerOst, usable drives): a pool smaller than one OST cannot form
+  // the level, whatever drivesPerOst says. The engine reports zero usable in that case.
+  const minWidth = MIN_DRIVES_PER_OST[topology.level] ?? 1
+  const realWidth = lustreDetails?.realWidth
+  if (
+    realWidth !== undefined &&
+    realWidth > 0 &&
+    realWidth < minWidth &&
+    !alerts.some((a) => a.code === 'LUSTRE_OST_WIDTH')
+  ) {
+    alerts.push({
+      severity: 'error',
+      code: 'LUSTRE_OST_WIDTH',
+      message: tv('lustre.poolSmallerThanOst', { realWidth, minWidth }),
+      recommendation: tv('lustre.poolSmallerThanOstRecommendation'),
+    })
+  }
+
+  // Drives that do not fill a whole OST hold no data (capacity is computed on whole OSTs).
+  if (lustreDetails && lustreDetails.strandedDrives > 0) {
+    alerts.push({
+      severity: 'warning',
+      code: 'LUSTRE_STRANDED_DRIVES',
+      message: tv('lustre.strandedDrives', {
+        stranded: lustreDetails.strandedDrives,
+        drivesPerOst,
+      }),
+    })
   }
 
   // FLR mirrors place copies on different OSTs: one OST cannot hold both. The OST count comes

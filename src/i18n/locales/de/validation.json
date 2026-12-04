@@ -36,7 +36,7 @@
   "lustre": {
     "raidTargetNeedsRaidController": "Lustre {{level}}: HBA erkannt. Ein lokaler Hardware-RAID-OST muss hinter einem RAID-Controller liegen, nicht hinter einem HBA im IT-Modus.",
     "raidTargetNeedsRaidControllerRecommendation": "Wählen Sie einen RAID-Controller (PERC, LSI) oder wechseln Sie auf die Stufe lustre_raidz2, die einen HBA im IT-Modus erfordert.",
-    "ostWidthTooNarrow": "Eine Lustre-OST-Breite von {{drivesPerOst}} Laufwerk(en) liegt unter dem RAID6 / RAIDz2-Minimum von 4; die Engine rechnet die Kapazität mit 4 Laufwerken.",
+    "ostWidthTooNarrow": "Die Lustre-OST-Breite von {{drivesPerOst}} Laufwerk(en) liegt unter dem Minimum von 4 für RAID6 / RAIDz2; die Kapazität wird als null ausgewiesen.",
     "ostWidthTooNarrowRecommendation": "Setzen Sie mindestens 4 Laufwerke pro OST (typisch 8+2 bei RAID6, 10 bei RAIDz2).",
     "ostWidthTooWide": "Eine Lustre-OST-Breite von {{drivesPerOst}} Laufwerken liegt über 24: Rebuilds dauern lange und das Risikofenster wächst.",
     "ostWidthTooWideRecommendation": "Verwenden Sie schmalere OSTs (8 bis 12 Laufwerke) und mehr OSTs.",
@@ -45,7 +45,10 @@
     "mdtUnder": "Die Kapazität der Metadaten-Targets liegt unter dem geschätzten MDT-Minimum von {{floor}}.",
     "mdtUnderRecommendation": "Aktivieren Sie Metadaten-Targets und dimensionieren Sie die schnelle Ebene über dem MDT-Minimum.",
     "noMdt": "Keine Metadaten-Targets konfiguriert: Aktivieren Sie Metadaten-Targets, um das MDT zu dimensionieren.",
-    "noMdtRecommendation": "Aktivieren Sie Metadaten-Targets und dimensionieren Sie die schnelle Ebene über dem MDT-Minimum."
+    "noMdtRecommendation": "Aktivieren Sie Metadaten-Targets und dimensionieren Sie die schnelle Ebene über dem MDT-Minimum.",
+    "poolSmallerThanOst": "Lustre: Der Pool hat {{realWidth}} nutzbare(s) Laufwerk(e), weniger als die {{minWidth}}, die dieses Layout pro OST benötigt; die Kapazität wird als null ausgewiesen.",
+    "poolSmallerThanOstRecommendation": "Fügen Sie Laufwerke hinzu, damit mindestens ein vollständiger OST entsteht, oder wählen Sie eine Stufe mit niedrigerem Minimum.",
+    "strandedDrives": "{{stranded}} Laufwerk(e) füllen keinen vollständigen OST von {{drivesPerOst}} und enthalten keine Daten"
   },
   "ceph": {
     "ramLow": "Ceph: Ungenügend RAM pro OSD ({{ramPerOsd}} GB). Minimum empfohlen: 2 GB/OSD.",

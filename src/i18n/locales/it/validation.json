@@ -36,7 +36,7 @@
   "lustre": {
     "raidTargetNeedsRaidController": "Lustre {{level}}: HBA rilevato. Un OST RAID hardware locale deve stare dietro un controller RAID, non un HBA in modalità IT.",
     "raidTargetNeedsRaidControllerRecommendation": "Selezionare un controller RAID (PERC, LSI) o passare al livello lustre_raidz2, che richiede un HBA in modalità IT.",
-    "ostWidthTooNarrow": "Una larghezza OST Lustre di {{drivesPerOst}} dischi è inferiore al minimo RAID6 / RAIDz2 di 4; il motore calcola la capacità con 4 dischi.",
+    "ostWidthTooNarrow": "La larghezza OST Lustre di {{drivesPerOst}} disco/i è inferiore al minimo di 4 per RAID6 / RAIDz2; la capacità è riportata come zero.",
     "ostWidthTooNarrowRecommendation": "Impostare almeno 4 dischi per OST (tipicamente 8+2 in RAID6, 10 in RAIDz2).",
     "ostWidthTooWide": "Una larghezza OST Lustre di {{drivesPerOst}} dischi supera 24: le ricostruzioni sono lunghe e la finestra di esposizione cresce.",
     "ostWidthTooWideRecommendation": "Usare OST più stretti (da 8 a 12 dischi) e più OST.",
@@ -45,7 +45,10 @@
     "mdtUnder": "La capacità dei target di metadati è inferiore al minimo MDT stimato di {{floor}}.",
     "mdtUnderRecommendation": "Abilitare i target di metadati e dimensionare il tier veloce sopra il minimo MDT.",
     "noMdt": "Nessun target di metadati configurato: abilitare i target di metadati per dimensionare il MDT.",
-    "noMdtRecommendation": "Abilitare i target di metadati e dimensionare il tier veloce sopra il minimo MDT."
+    "noMdtRecommendation": "Abilitare i target di metadati e dimensionare il tier veloce sopra il minimo MDT.",
+    "poolSmallerThanOst": "Lustre: il pool ha {{realWidth}} disco/i utilizzabile/i, meno dei {{minWidth}} richiesti per OST da questo layout; la capacità è riportata come zero.",
+    "poolSmallerThanOstRecommendation": "Aggiungi dischi per formare almeno un OST completo, oppure scegli un livello con minimo più basso.",
+    "strandedDrives": "{{stranded}} disco/i non riempiono un OST completo di {{drivesPerOst}} e non contengono dati"
   },
   "ceph": {
     "ramLow": "Ceph: RAM insufficiente per OSD ({{ramPerOsd}} GB). Minimo raccomandato: 2 GB/OSD.",

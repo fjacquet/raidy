@@ -66,6 +66,13 @@ describe('LustreOptionsPanel', () => {
     expect(screen.getByText(/lustre\.drivesPerOstDerived.*"osts":4.*"stranded":8/)).toBeTruthy()
   })
 
+  it('shows a value above the slider range (URL accepts up to 64) without breaking', () => {
+    setStore({ drivesPerOst: 40, mdtCount: 32 })
+    render(<LustreOptionsPanel />)
+    expect(screen.getByText('40')).toBeTruthy()
+    expect(screen.getByText('32')).toBeTruthy()
+  })
+
   it('FLR segmented control offers 1 and 2 and sets flrMirrors as a number', () => {
     const set = setStore()
     render(<LustreOptionsPanel />)

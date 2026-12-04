@@ -34,7 +34,7 @@ const ZERO_STATE_RESULT: VolumetryResult = {
 /**
  * Create zero-state result with custom error label.
  */
-function createZeroStateResult(label: string, rawCapacity = 0): VolumetryResult {
+export function createZeroStateResult(label: string, rawCapacity = 0): VolumetryResult {
   return {
     ...ZERO_STATE_RESULT,
     rawCapacity,

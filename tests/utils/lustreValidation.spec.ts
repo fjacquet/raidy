@@ -4,7 +4,7 @@ import type { Drive } from '@/types/drive'
 import type { LustreCapacityDetails } from '@/types/results'
 import { DEFAULT_LUSTRE_OPTIONS, type LustreOptions, type Topology } from '@/types/topology'
 import { validateUrlState } from '@/utils/schemas'
-import { validateConfiguration } from '@/utils/validators'
+import { hasBlockingErrors, validateConfiguration } from '@/utils/validators'
 
 const testHdd = (drivesData as Record<string, Drive>)['ent-hdd-7k2-sata-18tb-cmr'] as Drive
 
@@ -37,6 +37,7 @@ const details = (over: Partial<LustreCapacityDetails>): LustreCapacityDetails =>
   ostCount: 4,
   strandedDrives: 0,
   mdtCount: 1,
+  realWidth: 10,
   ...over,
 })
 
@@ -117,5 +118,42 @@ describe('non-finite and out-of-range Lustre options from a URL', () => {
     expect(
       validateUrlState({ lustreOptions: { ...base, drivesPerOst: 64, mdtCount: 64 } }),
     ).not.toBeNull()
+  })
+})
+
+describe('LUSTRE_OST_WIDTH on the real width (pool smaller than one OST)', () => {
+  const at = (level: Parameters<typeof run>[0], realWidth: number) =>
+    find(run(level, {}, { lustreDetails: details({ realWidth }) }), 'LUSTRE_OST_WIDTH')
+
+  it('raid6/raidz2: error below 4 real drives, none at 4', () => {
+    for (const level of ['lustre_raid6', 'lustre_raidz2'] as const) {
+      expect(at(level, 3)?.severity).toBe('error')
+      expect(at(level, 1)?.severity).toBe('error')
+      expect(at(level, 4)).toBeUndefined()
+    }
+  })
+
+  it('raid10: error at 1 real drive, none at 2; single never', () => {
+    expect(at('lustre_raid10', 1)?.severity).toBe('error')
+    expect(at('lustre_raid10', 2)).toBeUndefined()
+    expect(at('lustre_single', 1)).toBeUndefined()
+  })
+
+  it('the error blocks the calculation', () => {
+    const a = run('lustre_raid6', {}, { lustreDetails: details({ realWidth: 3 }) })
+    expect(hasBlockingErrors(a)).toBe(true)
+  })
+})
+
+describe('LUSTRE_STRANDED_DRIVES', () => {
+  const at = (strandedDrives: number) =>
+    find(
+      run('lustre_raid6', {}, { lustreDetails: details({ strandedDrives }) }),
+      'LUSTRE_STRANDED_DRIVES',
+    )
+  it('warns when drives are left over, silent at 0 or without an engine result', () => {
+    expect(at(5)?.severity).toBe('warning')
+    expect(at(0)).toBeUndefined()
+    expect(find(run('lustre_raid6', {}), 'LUSTRE_STRANDED_DRIVES')).toBeUndefined()
   })
 })
