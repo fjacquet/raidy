@@ -14,6 +14,7 @@ import type { NetworkSpeed, PCIeGen, PCIeLanes } from '@/types/config'
 import type { BottleneckLayer, BottleneckStatus } from '@/types/results'
 import type {
   BeeGfsOptions,
+  LustreOptions,
   TopologyType,
   VsanEsaTopology,
   VsanOptions,
@@ -211,6 +212,7 @@ export interface NetworkModelContext {
   serverCount: number
   vsanOptions?: VsanOptions
   beeGfsOptions?: BeeGfsOptions
+  lustreOptions?: LustreOptions
 }
 
 /** Resolves the network model refinement for one topology type from workload/cluster context. */
@@ -244,6 +246,14 @@ function beeGfsNetworkModel(ctx: NetworkModelContext): NetworkModel {
   return { ...DEFAULT_NETWORK_MODEL, trafficFraction }
 }
 
+/** Lustre network model: each write goes to every FLR mirror (flrMirrors copies); reads are 1x. */
+function lustreNetworkModel(ctx: NetworkModelContext): NetworkModel {
+  const readRatio = ctx.readPercent / 100
+  const writeAmplification = ctx.lustreOptions?.flrMirrors ?? 1
+  const trafficFraction = Math.max(0.1, (1 - readRatio) * writeAmplification + readRatio)
+  return { ...DEFAULT_NETWORK_MODEL, trafficFraction }
+}
+
 /**
  * Per-platform network model lookup. Adding a platform's network behaviour is a table
  * entry here, not another branch in the performance engine orchestrator. Topologies with
@@ -253,6 +263,7 @@ export const NETWORK_MODEL_BY_TOPOLOGY: Partial<Record<TopologyType, NetworkMode
   vsan_osa: vsanNetworkModel,
   vsan_esa: vsanNetworkModel,
   beegfs: beeGfsNetworkModel,
+  lustre: lustreNetworkModel,
 }
 
 /** Resolve the network model for a topology type, or `undefined` for the neutral default. */
