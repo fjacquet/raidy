@@ -28,6 +28,10 @@ export interface BreakdownInput {
   cacheTierCapacity: number
   /** BeeGFS only: raw capacity of drives that do not complete a storage target (0 elsewhere) */
   beeGfsStrandedCapacity: number
+  /** Lustre only: raw capacity of drives that do not complete an OST (0 elsewhere) */
+  lustreStrandedCapacity: number
+  /** Lustre only: capacity consumed by FLR mirror copies, carved out of parityOverhead */
+  lustreFlrOverhead: number
   slopOverhead: number
   s2dReserve: number
   s2dInfraReserve: number
@@ -78,6 +82,8 @@ export function buildBreakdown(input: BreakdownInput): BreakdownEntry[] {
     hotSpareOverhead,
     cacheTierCapacity,
     beeGfsStrandedCapacity,
+    lustreStrandedCapacity,
+    lustreFlrOverhead,
     slopOverhead,
     s2dReserve,
     s2dInfraReserve,
@@ -107,8 +113,8 @@ export function buildBreakdown(input: BreakdownInput): BreakdownEntry[] {
     },
     {
       label: 'Parity/Redundancy',
-      bytes: parityOverhead,
-      percent: (parityOverhead / rawCapacity) * 100,
+      bytes: parityOverhead - lustreFlrOverhead,
+      percent: ((parityOverhead - lustreFlrOverhead) / rawCapacity) * 100,
       color: 'var(--color-parity)',
     },
     {
@@ -146,9 +152,31 @@ export function buildBreakdown(input: BreakdownInput): BreakdownEntry[] {
     })
   }
 
+  if (lustreFlrOverhead > 0) {
+    breakdown.push({
+      label: 'FLR Mirror Overhead',
+      bytes: lustreFlrOverhead,
+      percent: (lustreFlrOverhead / rawCapacity) * 100,
+      color: 'var(--color-parity)',
+    })
+  }
+
+  if (lustreStrandedCapacity > 0) {
+    breakdown.push({
+      label: 'Lustre Stranded Drives',
+      bytes: lustreStrandedCapacity,
+      percent: (lustreStrandedCapacity / rawCapacity) * 100,
+      color: 'var(--color-overhead)',
+    })
+  }
+
   if (slopOverhead > 0) {
     breakdown.push({
-      label: 'ZFS Slop Space (1/64)',
+      // Lustre's ZFS OSD slop is per OST pool, 1/32 bounded to 128 MiB..128 GiB
+      label:
+        topology.type === 'lustre'
+          ? 'ZFS Slop Space (1/32, 128 MiB to 128 GiB)'
+          : 'ZFS Slop Space (1/64)',
       bytes: slopOverhead,
       percent: (slopOverhead / rawCapacity) * 100,
       color: 'var(--color-overhead)',

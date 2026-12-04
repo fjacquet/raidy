@@ -15,9 +15,16 @@
  */
 
 import type { FsType } from '@/types/config'
-import type { BeeGfsOptions, NetAppOptions, SynologyOptions, Topology } from '@/types/topology'
+import type {
+  BeeGfsOptions,
+  LustreOptions,
+  NetAppOptions,
+  SynologyOptions,
+  Topology,
+} from '@/types/topology'
 import { FILESYSTEM_OVERHEAD } from '@/types/topology'
 import { assertNever } from '@/utils/typeGuards'
+import { LDISKFS_RESERVED_FRACTION } from '../strategies/lustre'
 
 /**
  * Get filesystem overhead percentage for topology.
@@ -29,6 +36,7 @@ import { assertNever } from '@/utils/typeGuards'
  * @param synologyOptions - Synology-specific options (filesystem type)
  * @param netAppOptions - NetApp-specific options (WAFL overhead)
  * @param beeGfsOptions - BeeGFS-specific options (per-target ext4/xfs overhead)
+ * @param lustreOptions - Lustre-specific options (extra reserve beyond the modelled 5% / slop)
  * @returns Overhead percentage as decimal (0-1)
  *
  * @example
@@ -54,11 +62,20 @@ export function getFilesystemOverheadPercent(
   synologyOptions?: SynologyOptions,
   netAppOptions?: NetAppOptions,
   beeGfsOptions?: BeeGfsOptions,
+  lustreOptions?: LustreOptions,
 ): number {
   switch (topology.type) {
     case 'beegfs':
       // BeeGFS stores chunks on a local ext4/xfs per storage target (~2%)
       return (beeGfsOptions?.fsOverheadPercent ?? 2) / 100
+
+    case 'lustre':
+      // ldiskfs levels keep the 5% reserved-block default; lustre_raidz2 pays ZFS slop through
+      // the overhead calculator instead (no double count). fsOverheadPercent is an extra reserve.
+      return (
+        (topology.level === 'lustre_raidz2' ? 0 : LDISKFS_RESERVED_FRACTION) +
+        (lustreOptions?.fsOverheadPercent ?? 0) / 100
+      )
 
     case 'zfs':
       // ZFS metadata overhead (slop handled separately)

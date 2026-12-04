@@ -14,9 +14,15 @@ as a URL.
 
 ## The five-minute path
 
-1. **Topology** — pick the platform (ZFS, vSAN, Ceph, S2D, …) and the protection level. This
+1. **Topology** — pick the platform (ZFS, vSAN, Ceph, S2D / Azure Local, …) and the protection level. This
    choice drives everything else; controls that mean nothing for your platform disappear rather
    than sitting there inert.
+   _S2D / Azure Local_ adds two levels for two-node clusters: **Nested two-way mirror** (25%
+   efficient, four copies) and **Nested MAP** (32.6 to 40%, depending on capacity drives per server,
+   capped at 7, and the mirror share). Both need exactly 2 nodes and 4+ capacity drives per server (the check counts the total drive count divided by nodes).
+   The **mirror share** (10/20/30%, default 20) also applies to the regular MAP level. Displayed
+   efficiency is below the raw fraction because the infrastructure reserve and ReFS overhead apply.
+   Source: [Microsoft Learn, nested resiliency](https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency).
 2. **Hardware** — drive model, drives per server, servers. The drive database carries real
    published specs: capacity, IOPS, throughput, power, endurance, AFR and URE rate.
    _PowerScale is the exception_: its cluster is built as node pools in the Topology panel (node
@@ -37,7 +43,7 @@ as a URL.
    are estimates and that Dell's own sizer remains the reference for a firm quote.
 3. **Workload** — read/write mix, random/sequential mix, block size, daily writes. The profile
    buttons underneath set the first three in one click, and which profiles you see depends on the
-   platform: BeeGFS offers HPC and AI profiles (training data, checkpointing, scratch, genomics,
+   platform: BeeGFS and Lustre offer HPC and AI profiles (training data, checkpointing, scratch, genomics,
    EDA/CAE, inference), everything else offers the general-purpose four (database, file server,
    video streaming, backup). Performance and endurance both depend on this; capacity does not.
 4. **Advanced** — network, PCIe, compression assumptions, energy price and carbon region.
@@ -82,7 +88,7 @@ land in the fast tier first. Burst is what that absorbs before it saturates; sus
 capacity tier can take once every byte has to drain there. A workload that fits in cache sees
 burst. A backup window does not.
 
-Where they are equal — untiered configurations, Ceph, BeeGFS — they are computed to be _exactly_
+Where they are equal — untiered configurations, Ceph, BeeGFS, Lustre — they are computed to be _exactly_
 equal, not approximately.
 
 **The bottleneck chain names the binding layer**: media, controller, PCIe, network. It is the most
@@ -123,7 +129,8 @@ two options look identical, they may genuinely be, at the precision this tool re
 **Some conservatism is visible and can look like a bug.** A BeeGFS cluster with an odd number of
 storage targets reports _worse_ survival than one with an even number, because the unpaired target
 has no buddy and gets no credit for one. The panel says so when it happens. It is a real property
-of the configuration, not an artefact.
+of the configuration, not an artefact. The same applies to a Lustre file system with an odd number
+of OSTs and FLR mirroring.
 
 ---
 

@@ -7,7 +7,7 @@
  * contribution beyond that capacity-only baseline — reused where the semantics genuinely match
  * an existing model (vSAN OSA reuses S2D's blend), built fresh where they don't (Nutanix's
  * write-only, `randomPercent`-gated split), and deliberately absent where the fast tier
- * structurally cannot serve data I/O (Ceph WAL/DB, BeeGFS metadata targets — see the call site
+ * structurally cannot serve data I/O (Ceph WAL/DB, BeeGFS and Lustre metadata targets — see the call site
  * in `index.ts` for why).
  *
  * Adding a fifth platform's fast-tier model is a table entry here, not a new branch in the
@@ -175,7 +175,7 @@ function nutanixFastTierModel(ctx: FastTierModelContext): FastTierResult {
 }
 
 /**
- * Per-platform fast-tier model lookup. Platforms with no entry here (Ceph, BeeGFS) get no
+ * Per-platform fast-tier model lookup. Platforms with no entry here (Ceph, BeeGFS, Lustre) get no
  * fast-tier contribution — see the capacity-only fallback at the `calculatePerformance` call
  * site for why each of those is a deliberate, permanent "no model", not a gap to fill in later.
  */

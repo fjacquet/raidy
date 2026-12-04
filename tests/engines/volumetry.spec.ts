@@ -2713,6 +2713,7 @@ describe('Volumetry Engine - Error Handling', () => {
           rebuildReserve: true,
           reserveStrategy: 'node_failure',
           storageTiers: true,
+          mapMirrorPercent: 20,
           tieringConfig: {
             enabled: true,
             workingSetPercent: 20,
@@ -2768,6 +2769,7 @@ describe('Volumetry Engine - Error Handling', () => {
           rebuildReserve: false,
           reserveStrategy: 'drive_failure',
           storageTiers: true,
+          mapMirrorPercent: 20,
           tieringConfig: {
             enabled: true,
             workingSetPercent: 20,
@@ -2819,6 +2821,7 @@ describe('Volumetry Engine - Error Handling', () => {
           rebuildReserve: true,
           reserveStrategy: 'node_failure',
           storageTiers: true,
+          mapMirrorPercent: 20,
           tieringConfig: {
             enabled: true,
             workingSetPercent: 20,

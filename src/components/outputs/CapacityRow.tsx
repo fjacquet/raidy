@@ -1,7 +1,7 @@
 /**
  * Single capacity row with dual-unit (binary/decimal) display.
  *
- * Shared by the per-platform capacity detail cards (ZFS, Longhorn, BeeGFS), which all render
+ * Shared by the per-platform capacity detail cards (ZFS, Longhorn, BeeGFS, Lustre), which all render
  * the same label/description/value layout. Each used to keep a private copy, and the copies had
  * already begun to diverge — ZFS carried `isSubtraction` while the others had dropped it — so a
  * styling change had to be applied in three places with nothing enforcing they stayed identical.

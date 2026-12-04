@@ -10,11 +10,16 @@ import {
   calculateStorageTargets,
   resolveBeeGfsUsableDrives,
 } from '@/engines/volumetry/strategies/beegfs'
+import {
+  getLustreOstLayout,
+  resolveLustreUsableDrives,
+} from '@/engines/volumetry/strategies/lustre'
 import { usesDistributedSpares } from '@/types'
 import type { Drive } from '@/types/drive'
 import type { ResilienceResult, SimulationProgress } from '@/types/results'
 import type {
   BeeGfsOptions,
+  LustreOptions,
   PowerScaleOptions,
   PowerScaleProtection,
   Topology,
@@ -126,6 +131,24 @@ export function resolveBeeGfsSimulationScope(
     }
   }
   return { driveCount: usableDrives, groupCount: 1 }
+}
+
+/**
+ * Lustre twin of `resolveBeeGfsSimulationScope`: the simulated population is the whole OSTs of
+ * `getLustreOstLayout` (the layout volumetry uses), excluding hot spares and stranded drives.
+ * Same superset reasoning: below one whole OST every usable drive forms ONE wider group.
+ */
+export function resolveLustreSimulationScope(
+  driveCount: number,
+  serverCount: number,
+  hotSpares: number,
+  lustreOptions: LustreOptions,
+): SimulationScope {
+  const usableDrives = resolveLustreUsableDrives(driveCount, serverCount, hotSpares, lustreOptions)
+  const { width, ostCount } = getLustreOstLayout(usableDrives, lustreOptions.drivesPerOst)
+  return ostCount > 0
+    ? { driveCount: ostCount * width, groupCount: ostCount }
+    : { driveCount: usableDrives, groupCount: 1 }
 }
 
 /** Inputs a per-platform scope resolver may draw on. */
@@ -264,6 +287,14 @@ const SIMULATION_SCOPE_BY_TOPOLOGY: Partial<Record<Topology['type'], SimulationS
     const tiering = resolveTiering(topology, serverCount, { beeGfsOptions })
     return { ...scope, mediaDrive: tiering?.capacityTierDrive ?? null }
   },
+  // MDT loss is not simulated (same as BeeGFS); tiering only swaps the OST media.
+  lustre: ({ driveCount, serverCount, hotSpares, topology, tieringOptions }) => {
+    const lustreOptions = tieringOptions?.lustreOptions
+    if (!lustreOptions) return null
+    const scope = resolveLustreSimulationScope(driveCount, serverCount, hotSpares, lustreOptions)
+    const tiering = resolveTiering(topology, serverCount, { lustreOptions })
+    return { ...scope, mediaDrive: tiering?.capacityTierDrive ?? null }
+  },
   s2d: tieredPlatformScope,
   vsan_osa: tieredPlatformScope,
   ceph: tieredPlatformScope,
@@ -342,6 +373,12 @@ function isBeeGfsGroupLevel(level: string): boolean {
   return l === 'beegfs_raid6' || l === 'beegfs_raidz2' || l === 'beegfs_raid10'
 }
 
+/** Lustre levels that route through the worker's group model (all but `lustre_single`). */
+function isLustreGroupLevel(level: string): boolean {
+  const l = level.toLowerCase()
+  return l === 'lustre_raid6' || l === 'lustre_raidz2' || l === 'lustre_raid10'
+}
+
 /**
  * True when buddy mirroring was requested for a BeeGFS group topology but the
  * storage-target count is odd, so the worker withholds buddy credit entirely
@@ -355,8 +392,8 @@ export function isOddTargetCountNoBuddyCredit(
   groupCount: number,
 ): boolean {
   return (
-    topology.type === 'beegfs' &&
-    isBeeGfsGroupLevel(topology.level) &&
+    ((topology.type === 'beegfs' && isBeeGfsGroupLevel(topology.level)) ||
+      (topology.type === 'lustre' && isLustreGroupLevel(topology.level))) &&
     mirrorCopies === 2 &&
     groupCount % 2 !== 0
   )

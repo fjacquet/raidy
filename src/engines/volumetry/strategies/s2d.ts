@@ -1,7 +1,9 @@
 /**
  * Microsoft Storage Spaces Direct (S2D) volumetry strategy.
  *
- * Supports: Simple, Mirror (2-way/3-way), Parity, Dual Parity, MAP.
+ * Supports: Simple, Mirror (2-way/3-way), Parity, Dual Parity, MAP, plus the 2-server-only
+ * Nested Mirror (25%) and Nested MAP, per Microsoft Learn "Nested resiliency for Azure Local"
+ * (rev. 2025-08-22).
  * The rebuild reserve is handled by the main volumetry engine (raw, before efficiency).
  */
 
@@ -46,8 +48,23 @@ export function getS2DDualParityEfficiency(faultDomains: number, isAllFlash: boo
   return 8 / 11 // LRC (8,2,1) → 72.7%
 }
 
+/**
+ * Nested mirror-accelerated parity efficiency (2 servers).
+ * Microsoft table: 4 drives/server 35.7/34.1/32.6% ... 7+ drives 40.0/37.5/35.3% for 10/20/30%
+ * mirror. Per-server drives are clamped to [4, 7]; the table stops at 7+.
+ * Mirror tier = four copies (25%); parity tier = (d-1)/d on each server, mirrored across both.
+ *
+ * @param drivesPerServer - Capacity drives per server
+ * @param mirrorShare - Mirror share of the volume (0.1, 0.2 or 0.3)
+ * @returns Storage efficiency fraction (0-1)
+ */
+export function getNestedMapEfficiency(drivesPerServer: number, mirrorShare: number): number {
+  const d = Math.max(4, Math.min(7, Math.floor(drivesPerServer)))
+  return 1 / (2 * (mirrorShare / 0.5 + (1 - mirrorShare) / ((d - 1) / d)))
+}
+
 export const s2dStrategy: VolumetryStrategy = {
-  calculateDataFraction(level: string, _driveCount: number, options?: unknown): number {
+  calculateDataFraction(level: string, driveCount: number, options?: unknown): number {
     const s2dOptions = options as S2DDataFractionOptions | undefined
     const isAllFlash = s2dOptions?.isAllFlash ?? true
 
@@ -72,13 +89,26 @@ export const s2dStrategy: VolumetryStrategy = {
         return getS2DDualParityEfficiency(s2dOptions.faultDomains, isAllFlash)
 
       case 'map': {
-        // MAP (Mirror-Accelerated Parity): hybrid layout, ~20% mirror / ~80% parity.
+        // MAP (Mirror-Accelerated Parity): hybrid layout, mirror share (default 20%) / rest parity.
         // The parity portion uses the same stepped dual-parity efficiency.
-        const mirrorPortion = 0.2 / (s2dOptions?.mirrorCopies ?? 2)
+        const mirrorShare = (s2dOptions?.mapMirrorPercent ?? 20) / 100
+        const mirrorPortion = mirrorShare / (s2dOptions?.mirrorCopies ?? 2)
         if (!s2dOptions || s2dOptions.faultDomains === 0) return mirrorPortion
-        const parityPortion = 0.8 * getS2DDualParityEfficiency(s2dOptions.faultDomains, isAllFlash)
+        const parityPortion =
+          (1 - mirrorShare) * getS2DDualParityEfficiency(s2dOptions.faultDomains, isAllFlash)
         return mirrorPortion + parityPortion
       }
+
+      case 'nested_mirror':
+        // Nested two-way mirror: four data copies across two servers
+        return 0.25
+
+      case 'nested_map':
+        if (!s2dOptions || s2dOptions.faultDomains === 0) return 0
+        return getNestedMapEfficiency(
+          Math.floor(driveCount / s2dOptions.faultDomains),
+          (s2dOptions.mapMirrorPercent ?? 20) / 100,
+        )
 
       default:
         // Unknown S2D level - return 100%

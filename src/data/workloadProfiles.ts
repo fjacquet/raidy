@@ -133,12 +133,13 @@ export const WORKLOAD_PROFILES: readonly WorkloadProfile[] = [
  * Which profile classes each platform serves. Exhaustive over TopologyType — a new platform
  * fails to compile until someone decides which audience it is for.
  *
- * Only BeeGFS is HPC today. Ceph and Longhorn appear in HPC deployments too, but classing either
- * as `['hpc', 'general']` is not a one-line change: `WorkloadPanel.tsx` keys both the "HPC / AI
- * Workload Profile" heading and the guidance paragraph off `isHpcTopology()`, and the guidance
- * string behind the `presets.hpcGuidance` key is BeeGFS-specific ("BeeGFS is generally optimized
- * for…"). A second HPC platform needs its own per-topology guidance key — and the panel wired to
- * pick it — before its class can change; the key name alone hides that this copy isn't generic.
+ * BeeGFS and Lustre are HPC today. Ceph and Longhorn appear in HPC deployments too, but classing
+ * either as `['hpc', 'general']` is not a one-line change: `WorkloadPanel.tsx` keys both the
+ * "HPC / AI Workload Profile" heading and the guidance paragraph off `isHpcTopology()`, and the
+ * string behind `presets.hpcGuidance` is BeeGFS-specific ("BeeGFS is generally optimized for…").
+ * Lustre therefore has its own `presets.hpcGuidanceLustre`, picked in `WorkloadPanel`; any further
+ * HPC platform needs its own per-topology guidance key and the panel wired to pick it before its
+ * class can change.
  */
 export const TOPOLOGY_PROFILE_CLASSES: Record<TopologyType, readonly ProfileClass[]> = {
   standard: ['general'],
@@ -156,6 +157,7 @@ export const TOPOLOGY_PROFILE_CLASSES: Record<TopologyType, readonly ProfileClas
   powervault: ['general'],
   longhorn: ['general'],
   beegfs: ['hpc'],
+  lustre: ['hpc'],
 }
 
 /** The profiles to offer for a topology, in catalogue order. */
@@ -164,7 +166,7 @@ export function profilesForTopology(type: TopologyType): readonly WorkloadProfil
   return WORKLOAD_PROFILES.filter((p) => classes.includes(p.class))
 }
 
-/** True when the panel should use the HPC heading and show the BeeGFS guidance note. */
+/** True when the panel should use the HPC heading and show the platform's HPC guidance note. */
 export function isHpcTopology(type: TopologyType): boolean {
   return TOPOLOGY_PROFILE_CLASSES[type].includes('hpc')
 }

@@ -55,7 +55,8 @@
   },
   "s2d": {
     "reserve": "S2D reserves one drive equivalent of capacity per node for automatic rebuild. This reserve is subtracted before usable capacity is calculated.",
-    "map": "Mirror-Accelerated Parity (MAP) combines a fast mirror tier (~20%) with a capacity-efficient parity tier (~80%), offering a balance of performance and efficiency."
+    "map": "Mirror-Accelerated Parity (MAP) combines a fast mirror tier with a capacity-efficient parity tier, offering a balance of performance and efficiency. The mirror share is configurable (10, 20 or 30%, default 20%).",
+    "mapMirrorPercent": "Share of the volume kept on the mirror tier. Microsoft suggests about 20% for general workloads; a larger share is faster but less efficient."
   },
   "nutanix": {
     "ec": "Erasure Coding (EC-X): RF2 with EC(4/1) achieves ~80% efficiency. RF3 with EC(4/2) achieves ~67% efficiency. EC applies to cold data only; hot data remains replicated.",

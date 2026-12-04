@@ -28,4 +28,6 @@ otherwise re-derive, and because until the 2026-08-05 documentation sweep they s
 | `raidy Design Spec.md`                                                                                                | Original product design |
 
 Newer platform work is specced under [`../superpowers/specs/`](../superpowers/specs/) instead,
-which is where anything written from 2026-08 onward lives.
+which is where anything written from 2026-08 onward lives. Research gathered to decide what to build
+next (with its sources and confidence per figure) lives in
+[`../superpowers/research/`](../superpowers/research/).

@@ -14,10 +14,11 @@ import { useConfigStore } from '@/store'
 
 /** Hook returning a memoized, always-complete {@link TieringResolverOptions} bag. */
 export function useTieringOptions(): TieringResolverOptions {
-  const { s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions } = useConfigStore()
+  const { s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions, lustreOptions } =
+    useConfigStore()
 
   return useMemo(
-    () => ({ s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions }),
-    [s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions],
+    () => ({ s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions, lustreOptions }),
+    [s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions, lustreOptions],
   )
 }

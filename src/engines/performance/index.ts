@@ -15,6 +15,7 @@ import type { BottleneckLayer, PerformanceResult } from '@/types/results'
 import type {
   BeeGfsOptions,
   CephOptions,
+  LustreOptions,
   NutanixOptions,
   PowerFlexOptions,
   PowerScaleTier,
@@ -29,6 +30,7 @@ import { beeGfsPerformanceStrategy } from './strategies/beegfs'
 import { cephPerformanceStrategy } from './strategies/ceph'
 import { dellPerformanceStrategy } from './strategies/dell'
 import { longhornPerformanceStrategy } from './strategies/longhorn'
+import { lustrePerformanceStrategy } from './strategies/lustre'
 import { nutanixPerformanceStrategy } from './strategies/nutanix'
 import type { PerformanceStrategy } from './strategies/PerformanceStrategy'
 import { powerFlexPerformanceStrategy } from './strategies/powerflex'
@@ -66,6 +68,7 @@ export interface PerformanceInput {
   vsanOptions?: VsanOptions
   s2dOptions?: S2DOptions
   beeGfsOptions?: BeeGfsOptions
+  lustreOptions?: LustreOptions
   /**
    * The SAME tier `powerScaleDriveTotals` selected as the first sizeable tier — not
    * `powerscaleOptions.tiers[0]` re-indexed independently, which can point at a different tier
@@ -112,6 +115,8 @@ function getStrategy(topologyType: TopologyType): PerformanceStrategy {
       return longhornPerformanceStrategy
     case 'beegfs':
       return beeGfsPerformanceStrategy
+    case 'lustre':
+      return lustrePerformanceStrategy
     case 'nutanix':
       return nutanixPerformanceStrategy
     case 'powerflex':
@@ -140,10 +145,12 @@ function getRaidWritePenalty(
   s2dOptions?: S2DOptions,
   beeGfsOptions?: BeeGfsOptions,
   powerscaleTier?: PowerScaleTier,
+  lustreOptions?: LustreOptions,
 ): number {
   const strategy = getStrategy(topology.type)
   // Each strategy interprets `options` differently: standard RAID needs the RAID-group
-  // count for RAID 50/60, S2D needs its mirrorCopies, BeeGFS needs storageBuddyMirror,
+  // count for RAID 50/60, S2D needs its mirrorCopies, BeeGFS needs storageBuddyMirror, Lustre
+  // needs flrMirrors,
   // PowerScale needs the FIRST tier's protection (performance models the first node pool
   // only — see the scope-split comment in usePerformanceCalc.ts), others read from the
   // topology.
@@ -154,6 +161,8 @@ function getRaidWritePenalty(
     options = s2dOptions
   } else if (topology.type === 'beegfs') {
     options = beeGfsOptions
+  } else if (topology.type === 'lustre') {
+    options = lustreOptions
   } else if (topology.type === 'powerscale') {
     options = powerscaleTier
   }
@@ -191,6 +200,7 @@ export function calculatePerformance(input: PerformanceInput): PerformanceResult
     vsanOptions,
     s2dOptions,
     beeGfsOptions,
+    lustreOptions,
     powerscaleTier,
     tiering,
     workingSetPercent,
@@ -208,6 +218,7 @@ export function calculatePerformance(input: PerformanceInput): PerformanceResult
     s2dOptions,
     beeGfsOptions,
     powerscaleTier,
+    lustreOptions,
   )
 
   // Sequential write penalty is reduced (full-stripe writes avoid read-modify-write)
@@ -294,7 +305,7 @@ export function calculatePerformance(input: PerformanceInput): PerformanceResult
     sustainedWriteBW = capUsableDrivesS2d * p.performance.bandwidth_write_mb
   } else if (tiering && capacityDrive) {
     // Every other tiered platform (vSAN OSA disk groups, Ceph WAL/DB offload, Nutanix hybrid,
-    // BeeGFS metadata targets): the bulk pool is the capacity tier, so the media layer is at
+    // BeeGFS/Lustre metadata targets): the bulk pool is the capacity tier, so the media layer is at
     // minimum sized from that drive and that count — the same substitution volumetry makes.
     const p = capacityDrive
     // Mirrors `spareAdjustedDrives` in src/engines/volumetry/index.ts.
@@ -348,7 +359,7 @@ export function calculatePerformance(input: PerformanceInput): PerformanceResult
       writeCapIOPS = readCapIOPS
       readBW = p.performance.bandwidth_read_mb * capUsableDrives
       writeBW = p.performance.bandwidth_write_mb * capUsableDrives
-      // No fast-tier write model here (Ceph, BeeGFS, or a fast-tier-model platform with no
+      // No fast-tier write model here (Ceph, BeeGFS, Lustre, or a fast-tier-model platform with no
       // cache drive selected) — the burst figure is already the capacity-tier baseline, so
       // sustained is identical to it, not merely close.
       sustainedWriteCapIOPS = writeCapIOPS
@@ -454,6 +465,7 @@ export function calculatePerformance(input: PerformanceInput): PerformanceResult
     serverCount,
     vsanOptions,
     beeGfsOptions,
+    lustreOptions,
   })
   const networkLimits = calculateNetworkLimits(
     networkSpeed,

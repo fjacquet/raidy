@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-04
+
+### Added
+
+- **Azure Local nested resiliency:** `nested_mirror` (25%) and `nested_map` (32.6 to 40% by capacity
+  drives per server, capped at 7, and mirror share), valid with exactly 2 nodes. Nested tolerance is
+  2 failures; write penalty 4.0 / 4.5 is a modelling choice. Source: Microsoft Learn, nested
+  resiliency (rev. 2025-08-22).
+- MAP mirror share input (`mapMirrorPercent`: 10/20/30%, default 20, results unchanged).
+- Validators `S2D_NESTED_EXACT_NODES`, `S2D_NESTED_MIN_DRIVES`, `S2D_MAP_TWO_WAY`.
+- **Lustre platform:** OSTs on local RAID6, RAID10, ZFS RAIDz2 or a single drive, with optional FLR
+  mirroring (1 or 2 copies). Usable capacity is `localFraction / flrMirrors`, less the 5% ldiskfs
+  reserved blocks or the per-OST ZFS slop `clamp(pool / 32, 128 MiB, 128 GiB)`, on whole OSTs only
+  (leftover drives are reported as stranded). An MDT advisory (2 KiB per object on ldiskfs, 4 KiB on
+  ZFS, growth factor 2, optional Data-on-MDT payload, per MDT) never enters usable capacity. Write
+  penalty is 6 (RAID6/RAIDz2), 2 (RAID10) or 1 (single) times `flrMirrors`; OSTs are resilience fault
+  groups. Alerts `LUSTRE_CONTROLLER_CLASS`, `LUSTRE_OST_WIDTH`, `LUSTRE_FLR_MIN_OSTS`,
+  `LUSTRE_NO_MDT`, `LUSTRE_MDT_UNDER` (validator alerts are not rendered in the UI yet). Four
+  languages. Sources: Lustre Operations Manual, OpenZFS `spa_misc.c`; see `docs/ENGINES.md`. Not
+  modelled: file-level erasure coding (not released in stable 2.17.0), PFL, quotas, HSM, LNet. FLR
+  pairing in the resilience model is an approximation, since Lustre mirrors per file.
+- Lustre: a pool smaller than one OST (RAID6/RAIDz2 under 4 drives, RAID10 under 2) reports zero
+  usable and raises a blocking `LUSTRE_OST_WIDTH` error on the real width; new `LUSTRE_STRANDED_DRIVES`
+  warning; the MDT bytes-per-object assumption (follows the OST level) is stated in the panel.
+- Drive database: 245.76 TB PCIe5 QLC NVMe (E3.L and U.2) and 122.88 TB PCIe5 QLC E3.S (Micron
+  datasheet figures; `cost_usd` estimated at about 80 USD/TB). 75 drives.
+
+### Changed
+
+- S2D is labelled Azure Local in the UI and docs.
+
 ## [4.0.0] - 2026-12-03
 
 ### Removed

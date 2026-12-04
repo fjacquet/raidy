@@ -9,6 +9,7 @@ import type { Topology, TopologyType } from '@/types'
 export const TOPOLOGY_TYPES: { value: TopologyType; labelKey: string }[] = [
   { value: 'standard', labelKey: 'type.standard' },
   { value: 'beegfs', labelKey: 'type.beegfs' },
+  { value: 'lustre', labelKey: 'type.lustre' },
   { value: 'ceph', labelKey: 'type.ceph' },
   { value: 'longhorn', labelKey: 'type.longhorn' },
   { value: 'nutanix', labelKey: 'type.nutanix' },
@@ -177,6 +178,16 @@ export const TOPOLOGY_LEVELS: { [T in TopologyType]: LevelOption<T>[] } = {
       value: 'map',
       labelKey: 's2d.map.label',
       descriptionKey: 's2d.map.description',
+    },
+    {
+      value: 'nested_mirror',
+      labelKey: 's2d.nested_mirror.label',
+      descriptionKey: 's2d.nested_mirror.description',
+    },
+    {
+      value: 'nested_map',
+      labelKey: 's2d.nested_map.label',
+      descriptionKey: 's2d.nested_map.description',
     },
   ],
   vsan_osa: [
@@ -392,6 +403,28 @@ export const TOPOLOGY_LEVELS: { [T in TopologyType]: LevelOption<T>[] } = {
       value: 'beegfs_single',
       labelKey: 'beegfs.single.label',
       descriptionKey: 'beegfs.single.description',
+    },
+  ],
+  lustre: [
+    {
+      value: 'lustre_raid6',
+      labelKey: 'lustre.raid6.label',
+      descriptionKey: 'lustre.raid6.description',
+    },
+    {
+      value: 'lustre_raid10',
+      labelKey: 'lustre.raid10.label',
+      descriptionKey: 'lustre.raid10.description',
+    },
+    {
+      value: 'lustre_raidz2',
+      labelKey: 'lustre.raidz2.label',
+      descriptionKey: 'lustre.raidz2.description',
+    },
+    {
+      value: 'lustre_single',
+      labelKey: 'lustre.single.label',
+      descriptionKey: 'lustre.single.description',
     },
   ],
   powervault: [

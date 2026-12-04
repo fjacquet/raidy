@@ -93,4 +93,17 @@ describe('WorkloadPanel profile grid', () => {
     expect(state.randomPercent).toBe(80)
     expect(state.blockSize).toBe('8K')
   })
+
+  it('uses neutral HPC guidance on Lustre, not the BeeGFS-named text', () => {
+    useConfigStore.getState().setTopology({ type: 'lustre', level: 'lustre_raid6' })
+    render(<WorkloadPanel />)
+    expect(screen.getByText('presets.hpcGuidanceLustre')).toBeInTheDocument()
+    expect(screen.queryByText('presets.hpcGuidance')).not.toBeInTheDocument()
+  })
+
+  it('keeps the BeeGFS guidance on BeeGFS', () => {
+    useConfigStore.getState().setTopology({ type: 'beegfs', level: 'beegfs_raid6' })
+    render(<WorkloadPanel />)
+    expect(screen.getByText('presets.hpcGuidance')).toBeInTheDocument()
+  })
 })

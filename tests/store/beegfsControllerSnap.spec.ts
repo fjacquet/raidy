@@ -104,3 +104,28 @@ describe('BeeGFS level change re-snaps the controller', () => {
     expect(currentController()).toBe('perc_h965i')
   })
 })
+
+describe('Lustre level change re-snaps the controller', () => {
+  beforeEach(() => {
+    useConfigStore.setState({
+      topology: { type: 'standard', level: 'RAID6' },
+      hotSpares: 2,
+      controllerOptions: {
+        controller: 'software',
+        stripeSize: 256,
+        readPolicy: 'adaptive',
+        writePolicy: 'write-back',
+      },
+    })
+  })
+
+  it('moves HBA <-> RAID controller with the level, and leaves a valid one alone on single', () => {
+    useConfigStore.getState().setTopology({ type: 'lustre', level: 'lustre_raidz2' })
+    expect(isHba()).toBe(true)
+    useConfigStore.getState().setTopology({ type: 'lustre', level: 'lustre_raid6' })
+    expect(isHba()).toBe(false)
+    const kept = currentController()
+    useConfigStore.getState().setTopology({ type: 'lustre', level: 'lustre_single' })
+    expect(currentController()).toBe(kept)
+  })
+})

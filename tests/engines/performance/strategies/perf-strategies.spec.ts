@@ -217,6 +217,8 @@ describe('S2D Performance Strategy', () => {
       ['parity', 3.0],
       ['dual_parity', 4.0],
       ['map', 2.5],
+      ['nested_mirror', 4.0],
+      ['nested_map', 4.5],
     ] as [string, number][])('level %s', (level, expected) => {
       it(`returns ${expected}`, () => {
         expect(s2dPerformanceStrategy.getWritePenalty(level)).toBe(expected)

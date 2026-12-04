@@ -13,6 +13,7 @@ import {
   DonutChart,
   DonutLegend,
   LonghornCapacityDetails,
+  LustreCapacityDetails,
   MetricCard,
   SankeyDiagram,
   ZfsCapacityDetails,
@@ -181,6 +182,23 @@ export function CapacityAct({
           <BeeGfsCapacityDetails details={volumetry.beeGfsDetails} />
         </div>
       )}
+
+      {/* Lustre MDT-floor Card - Only shown for Lustre topology */}
+      {shouldShowSection('lustreDetails', { topology, volumetry }) &&
+        volumetry.lustreDetails &&
+        topology.type === 'lustre' && (
+          <div className="panel">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                {t('capacity.lustreBreakdown')}
+              </h3>
+              <span className="text-xs text-slate-500 dark:text-slate-500">
+                {t('capacity.dualUnitHint')}
+              </span>
+            </div>
+            <LustreCapacityDetails details={volumetry.lustreDetails} level={topology.level} />
+          </div>
+        )}
 
       {/* Backup Requirements Card — `topology` participates because PowerScale hides the two
           inputs that feed it (AdvancedPanel), and a card fed by invisible inputs is the defect

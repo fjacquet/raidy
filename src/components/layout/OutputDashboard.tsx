@@ -39,6 +39,7 @@ export function OutputDashboard() {
     s2dOptions,
     powerFlexOptions,
     beeGfsOptions,
+    lustreOptions,
     powerscaleOptions,
   } = useConfigStore()
   const tieringOptions = useTieringOptions()
@@ -57,6 +58,7 @@ export function OutputDashboard() {
   // Determine mirror copies for mirror-based topologies
   const mirrorCopies = (() => {
     const level = topology.level.toLowerCase()
+    // Nested S2D levels are not modelled as N-way mirror groups; tolerance comes from getParityDrives.
     // S2D mirror/MAP: use explicit mirrorCopies setting
     if (topology.type === 's2d' && (level === 'mirror' || level === 'map')) {
       return s2dOptions.mirrorCopies
@@ -67,6 +69,10 @@ export function OutputDashboard() {
     }
     // BeeGFS buddy mirroring: always pairs (BeeGFS has no 3-way buddy mirror mode)
     if (topology.type === 'beegfs' && beeGfsOptions.storageBuddyMirror) {
+      return 2
+    }
+    // Lustre FLR: pairs OSTs like buddy mirroring (flrMirrors is 1 or 2, so 1 means no mirror)
+    if (topology.type === 'lustre' && lustreOptions.flrMirrors === 2) {
       return 2
     }
     // 3-way mirrors (by level name). No PowerScale entry: OneFS mirror protection is per node
@@ -195,6 +201,7 @@ export function OutputDashboard() {
           isRunning={resilienceRunning}
           runSimulation={runSimulation}
           isMobile={isMobile}
+          topologyType={topology.type}
         />
       </div>
 

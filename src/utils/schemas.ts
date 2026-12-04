@@ -47,7 +47,15 @@ const TopologySchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('s2d'),
-    level: z.enum(['simple', 'mirror', 'parity', 'dual_parity', 'map']),
+    level: z.enum([
+      'simple',
+      'mirror',
+      'parity',
+      'dual_parity',
+      'map',
+      'nested_mirror',
+      'nested_map',
+    ]),
   }),
   z.object({
     type: z.literal('proprietary'),
@@ -85,6 +93,10 @@ const TopologySchema = z.discriminatedUnion('type', [
   z.object({
     type: z.literal('beegfs'),
     level: z.enum(['beegfs_raid6', 'beegfs_raid10', 'beegfs_raidz2', 'beegfs_single']),
+  }),
+  z.object({
+    type: z.literal('lustre'),
+    level: z.enum(['lustre_raid6', 'lustre_raid10', 'lustre_raidz2', 'lustre_single']),
   }),
   z.object({
     type: z.literal('powerflex'),
@@ -172,6 +184,8 @@ const S2DOptionsSchema = z.object({
   reserveStrategy: z.enum(['drive_failure', 'node_failure']),
   storageTiers: z.boolean(),
   tieringConfig: TieringConfigSchema.optional(),
+  // Default keeps URLs saved before this field existed parsing (nested z.object requires keys).
+  mapMirrorPercent: z.union([z.literal(10), z.literal(20), z.literal(30)]).default(20),
 })
 
 /**
@@ -220,6 +234,21 @@ const BeeGfsOptionsSchema = z.object({
   metadataBuddyMirror: z.boolean(),
   fsOverheadPercent: z.number().min(0.5).max(5).finite(),
   metadataTargets: z.boolean(),
+  tiering: TieringConfigSchema.optional(),
+})
+
+/**
+ * Lustre options schema. Every field has a default so a URL saved with a partial object
+ * (or an older build) still parses; defaults mirror DEFAULT_LUSTRE_OPTIONS.
+ */
+const LustreOptionsSchema = z.object({
+  drivesPerOst: z.number().int().min(1).max(64).finite().default(10),
+  flrMirrors: z.union([z.literal(1), z.literal(2)]).default(1),
+  expectedFiles: z.number().int().min(0).max(1e12).finite().default(100_000_000),
+  mdtCount: z.number().int().min(1).max(64).finite().default(1),
+  domKiB: z.number().min(0).max(1024).finite().default(0),
+  fsOverheadPercent: z.number().min(0).max(10).finite().default(0),
+  metadataTargets: z.boolean().default(false),
   tiering: TieringConfigSchema.optional(),
 })
 
@@ -382,6 +411,7 @@ export const ConfigStateSchema = z.object({
   cephOptions: CephOptionsSchema.optional(),
   longhornOptions: LonghornOptionsSchema.optional(),
   beeGfsOptions: BeeGfsOptionsSchema.optional(),
+  lustreOptions: LustreOptionsSchema.optional(),
   powerFlexOptions: PowerFlexOptionsSchema.optional(),
   controllerOptions: ControllerOptionsSchema.optional(),
   netAppOptions: NetAppOptionsSchema.optional(),

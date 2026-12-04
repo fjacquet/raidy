@@ -40,7 +40,7 @@ Raidy is a browser-based Single Page Application (SPA) / Progressive Web App (PW
 │   ├── outputs/            # Result visualizations
 │   │   ├── HeadlineBand.tsx # Persistent headline KPI band
 │   │   ├── acts/           # Narrative "acts" composed by OutputDashboard
-│   │   │   ├── CapacityAct.tsx    # Sankey/donut + breakdown + ZFS/Longhorn/BeeGFS detail + Backup
+│   │   │   ├── CapacityAct.tsx    # Sankey/donut + breakdown + ZFS/Longhorn/BeeGFS/Lustre detail + Backup
 │   │   │   ├── PerformanceAct.tsx # Gauges + bottleneck chain
 │   │   │   ├── ResilienceAct.tsx  # Monte Carlo survival
 │   │   │   ├── CostAct.tsx        # Power/energy/CO2/flash endurance
@@ -195,7 +195,7 @@ ConfigStore = HardwareSlice & TopologySlice & WorkloadSlice & AdvancedSlice
 
 - State is serialized to JSON, including every platform-specific `*Options` object
   (`zfsOptions`, `s2dOptions`, `vsanOptions`, `cephOptions`, `longhornOptions`,
-  `beeGfsOptions`, `powerFlexOptions`, `controllerOptions`, `netAppOptions`,
+  `beeGfsOptions`, `lustreOptions`, `powerFlexOptions`, `controllerOptions`, `netAppOptions`,
   `synologyOptions`, `nutanixOptions`, `objectscaleOptions`, `powerstoreOptions`,
   `powerscaleOptions`, `powervaultOptions`) — all validated by a matching Zod
   schema in `src/utils/schemas.ts` before being adopted
@@ -362,8 +362,8 @@ computed from a control the user cannot see.
 | Component | Purpose / Data Source |
 |-----------|------------------------|
 | `HeadlineBand.tsx` | Persistent KPI band (usable/effective capacity, efficiency, peak IOPS, survival, annual energy) |
-| `acts/CapacityAct.tsx` | Sankey + donut + breakdown list + ZFS/Longhorn/BeeGFS detail panels + Backup sub-panel |
-| `CapacityRow.tsx` | Shared label/description/dual-unit row used by the ZFS, Longhorn and BeeGFS detail panels |
+| `acts/CapacityAct.tsx` | Sankey + donut + breakdown list + ZFS/Longhorn/BeeGFS/Lustre detail panels + Backup sub-panel |
+| `CapacityRow.tsx` | Shared label/description/dual-unit row used by the ZFS, Longhorn, BeeGFS and Lustre detail panels |
 | `acts/PerformanceAct.tsx` | Speedometer gauges + bottleneck chain |
 | `acts/ResilienceAct.tsx` | Monte Carlo survival probability, run/progress controls |
 | `acts/CostAct.tsx` | Power, annual energy, CO2, flash endurance |
@@ -404,10 +404,10 @@ subtraction to the capacity tier inside `tieredPlatformScope` — though as of t
 relevance sweep all four are in `DISTRIBUTED_SPARE_TOPOLOGIES`, so the subtraction resolves to
 zero for every one of them, and BeeGFS is the platform that now exercises that tiered path with
 a non-zero spare count. Ten platforms rebuild from distributed reserve capacity and zero the
-subtraction via `usesDistributedSpares`; the five that keep dedicated spares are standard RAID,
-ZFS, PowerVault, Synology/NetApp (`proprietary`) and BeeGFS. That list is the single source of
+subtraction via `usesDistributedSpares`; the six that keep dedicated spares are standard RAID,
+ZFS, PowerVault, Synology/NetApp (`proprietary`), BeeGFS and Lustre. That list is the single source of
 truth for hot-spare relevance (#130): there is deliberately no `PLATFORM_CAPABILITIES` flag for
-it, because the engines really do subtract for all fifteen types and the zeroing happens in the
+it, because the engines really do subtract for all sixteen types and the zeroing happens in the
 hooks before the engine is called — a capability flag would be refuted by the probe, which drives
 `calculateVolumetry` directly. The capability map answers "does the engine read this input";
 `DISTRIBUTED_SPARE_TOPOLOGIES` answers the different question "does this platform have a spare
@@ -435,8 +435,10 @@ Under MDT tiering the drive characteristics handed to the worker (capacity, URE 
 follow the capacity tier rather than the Hardware panel's drive. MDT drives themselves are not
 simulated — a separate protection domain, the same scope choice made for Ceph's WAL/DB tier.
 
-`SIMULATION_SCOPE_BY_TOPOLOGY` holds five entries. BeeGFS resolves its own storage-target
-population; S2D, vSAN OSA, Ceph and Nutanix share `tieredPlatformScope`, which reads the capacity
+`SIMULATION_SCOPE_BY_TOPOLOGY` holds six entries. BeeGFS and Lustre resolve their own
+storage-target (OST) population (Lustre: `resolveLustreSimulationScope`, built on
+`getLustreOstLayout` / `resolveLustreUsableDrives` from `strategies/lustre.ts`, the same
+whole-OST layout volumetry uses); S2D, vSAN OSA, Ceph and Nutanix share `tieredPlatformScope`, which reads the capacity
 tier through `resolveTiering` so resilience simulates the same drives volumetry counts. Platforms
 absent from the table use the naive `driveCount × serverCount` population.
 

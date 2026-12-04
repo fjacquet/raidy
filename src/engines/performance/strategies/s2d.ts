@@ -11,6 +11,8 @@ import type { PerformanceStrategy } from './PerformanceStrategy'
  * - parity: 3x (single parity with journal)
  * - dual_parity: 4x (dual parity with journal)
  * - map: mirrorCopies + 0.5 (writes mostly land on the mirror tier; small parity surcharge)
+ * - nested_mirror: 4x (four copies across two servers)
+ * - nested_map: 4.5x (four-copy mirror tier + 0.5 parity surcharge)
  */
 export const s2dPerformanceStrategy: PerformanceStrategy = {
   getWritePenalty(level: string, options?: unknown): number {
@@ -31,6 +33,13 @@ export const s2dPerformanceStrategy: PerformanceStrategy = {
 
       case 'map':
         return mirrorCopies + 0.5 // Mirror-Accelerated Parity (mostly mirror-tier writes)
+
+      case 'nested_mirror':
+        return 4.0 // Four copies, independent of mirrorCopies
+
+      // shortcut: the 0.5 parity surcharge is our modelling choice (4.0 is Microsoft-sourced), revisit if a vendor figure appears
+      case 'nested_map':
+        return 4.5 // Four-copy mirror tier + 0.5 parity surcharge (same convention as map)
 
       default:
         return 1.0

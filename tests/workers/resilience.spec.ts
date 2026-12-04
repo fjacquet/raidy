@@ -437,6 +437,42 @@ describe('Resilience Worker - RAID Level Coverage', () => {
   it('should handle parity', () => testRaidLevel('parity', 0.5))
   it('should handle dual_parity', () => testRaidLevel('dual_parity', 0.7))
   it('should handle map', () => testRaidLevel('map', 0.7))
+  it('getParityDrives tolerates 2 failures for nested levels', async () => {
+    const { getParityDrives } = await import('@/workers/resilienceWorker')
+    expect(getParityDrives('nested_mirror')).toBe(2)
+    expect(getParityDrives('nested_map')).toBe(2)
+  })
+  it.each(['nested_mirror', 'nested_map'])(
+    '%s survives like a 2-failure level, not a 1-failure level (mirrorCopies 0)',
+    async (nestedLevel) => {
+      const survival = async (raidLevel: string) => {
+        mockPostMessage.mockClear()
+        await importWorker()
+        const handler = (self as { onmessage: ((e: MessageEvent) => void) | null }).onmessage
+        handler?.({
+          data: {
+            type: 'START',
+            payload: {
+              driveCount: 8,
+              driveCapacityBytes: 4_000_000_000_000,
+              rebuildSpeedMBs: 50,
+              ureRate: 16 as const,
+              afrPercent: 30,
+              simulationCount: 4000,
+              raidLevel,
+            },
+          },
+        } as MessageEvent)
+        return mockPostMessage.mock.calls.find((c) => c[0].type === 'RESULT')?.[0].payload
+          .survivalRate as number
+      }
+      const nested = await survival(nestedLevel)
+      const oneFailure = await survival('parity')
+      const twoFailures = await survival('dual_parity')
+      expect(nested).toBeGreaterThan(oneFailure + 0.02)
+      expect(Math.abs(nested - twoFailures)).toBeLessThan(0.04)
+    },
+  )
 
   // Proprietary levels
   it('should handle mirror', () => testRaidLevel('mirror', 0.5))

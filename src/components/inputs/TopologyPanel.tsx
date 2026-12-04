@@ -8,6 +8,7 @@ import { Label, Select, Slider } from '@/components/common/FormControls'
 import { BeeGfsOptionsPanel } from '@/components/inputs/topology-options/BeeGfsOptionsPanel'
 import { CephOptionsPanel } from '@/components/inputs/topology-options/CephOptionsPanel'
 import { LonghornOptionsPanel } from '@/components/inputs/topology-options/LonghornOptionsPanel'
+import { LustreOptionsPanel } from '@/components/inputs/topology-options/LustreOptionsPanel'
 import { NetAppOptionsPanel } from '@/components/inputs/topology-options/NetAppOptionsPanel'
 import { NutanixOptionsPanel } from '@/components/inputs/topology-options/NutanixOptionsPanel'
 import { ObjectScaleOptionsPanel } from '@/components/inputs/topology-options/ObjectScaleOptionsPanel'
@@ -32,7 +33,7 @@ import { usesDistributedSpares } from '@/types'
 export function TopologyPanel() {
   const { t } = useTranslation('topology')
   const { t: th } = useTranslation('help')
-  const { topology, hotSpares, setTopology, setHotSpares } = useConfigStore()
+  const { topology, hotSpares, s2dOptions, setTopology, setHotSpares } = useConfigStore()
 
   // Both handlers take a string out of the DOM and hand a validated `Topology` to the store.
   // They used to end in `as Topology`, which paired whatever string arrived with whatever type
@@ -60,12 +61,24 @@ export function TopologyPanel() {
   // file. The orphan-key test (tests/i18n/orphanKeys.spec.ts) is what surfaced it.
   const levelOptions = useMemo(
     () =>
-      (TOPOLOGY_LEVELS[topology.type] || []).map((level) => ({
-        value: level.value,
-        label: t(level.labelKey),
-        description: t(level.descriptionKey),
-      })),
-    [topology.type, t],
+      (TOPOLOGY_LEVELS[topology.type] || [])
+        // Nested levels need exactly 2 nodes. A stale selection stays listed so the Select does
+        // not go blank; the validator reports the mismatch.
+        .filter(
+          (level) =>
+            !(
+              topology.type === 's2d' &&
+              level.value.startsWith('nested_') &&
+              s2dOptions.faultDomains !== 2 &&
+              level.value !== topology.level
+            ),
+        )
+        .map((level) => ({
+          value: level.value,
+          label: t(level.labelKey),
+          description: t(level.descriptionKey),
+        })),
+    [topology.type, topology.level, s2dOptions, t],
   )
 
   return (
@@ -150,6 +163,9 @@ export function TopologyPanel() {
 
       {/* BeeGFS Options */}
       {topology.type === 'beegfs' && <BeeGfsOptionsPanel />}
+
+      {/* Lustre Options */}
+      {topology.type === 'lustre' && <LustreOptionsPanel />}
 
       {/* NetApp Options (proprietary type with netapp_ prefix) */}
       {topology.type === 'proprietary' && topology.level.startsWith('netapp_') && (

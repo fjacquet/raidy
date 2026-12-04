@@ -168,4 +168,39 @@ describe('TopologyPanel', () => {
     // Should not crash - verify both selectors still present
     expect(screen.getAllByRole('combobox')).toHaveLength(2)
   })
+
+  describe('S2D nested levels', () => {
+    const optionValues = () =>
+      Array.from(screen.getAllByRole('combobox')[1]?.querySelectorAll('option') ?? []).map(
+        (o) => (o as HTMLOptionElement).value,
+      )
+    const withFaultDomains = (faultDomains: number, level = 'mirror') =>
+      mockUseConfigStore.mockReturnValue({
+        topology: { type: 's2d', level },
+        s2dOptions: { faultDomains },
+        hotSpares: 0,
+        setTopology: vi.fn(),
+        setHotSpares: vi.fn(),
+      })
+
+    it('offers nested levels at 2 fault domains', () => {
+      withFaultDomains(2)
+      render(<TopologyPanel />)
+      expect(optionValues()).toEqual(expect.arrayContaining(['nested_mirror', 'nested_map']))
+    })
+
+    it('hides nested levels at 4 fault domains', () => {
+      withFaultDomains(4)
+      render(<TopologyPanel />)
+      expect(optionValues()).not.toContain('nested_mirror')
+      expect(optionValues()).not.toContain('nested_map')
+    })
+
+    it('keeps a selected nested level listed when fault domains move away from 2', () => {
+      withFaultDomains(4, 'nested_map')
+      render(<TopologyPanel />)
+      expect(optionValues()).toContain('nested_map')
+      expect(optionValues()).not.toContain('nested_mirror')
+    })
+  })
 })

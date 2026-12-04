@@ -1878,6 +1878,66 @@
     "power": { "idle_watts": 5, "load_watts": 25 },
     "cost_usd": 4500
   },
+  "dc-nvme-pcie5-245760gb-qlc-e3l-ri": {
+    "id": "dc-nvme-pcie5-245760gb-qlc-e3l-ri",
+    "model": "Datacenter NVMe PCIe5 E3.L 245.76TB QLC Read-Intensive",
+    "type": "SSD_NVMe",
+    "tier": "datacenter",
+    "formFactor": "E3.L",
+    "interface": "PCIe5",
+    "nandType": "QLC",
+    "capacity_raw": 245760000000000,
+    "sector_size": 4096,
+    "performance": {
+      "iops_read": 1780000,
+      "iops_write": 42000,
+      "bandwidth_read_mb": 13700,
+      "bandwidth_write_mb": 3000
+    },
+    "reliability": { "ure_rate": 17, "afr": 0.35, "dwpd": 0.3, "mtbf_hours": 2500000 },
+    "power": { "idle_watts": 5, "load_watts": 30 },
+    "cost_usd": 19661
+  },
+  "dc-nvme-pcie5-245760gb-qlc-u2-ri": {
+    "id": "dc-nvme-pcie5-245760gb-qlc-u2-ri",
+    "model": "Datacenter NVMe PCIe5 U.2 245.76TB QLC Read-Intensive",
+    "type": "SSD_NVMe",
+    "tier": "datacenter",
+    "formFactor": "U.2",
+    "interface": "PCIe5",
+    "nandType": "QLC",
+    "capacity_raw": 245760000000000,
+    "sector_size": 4096,
+    "performance": {
+      "iops_read": 1780000,
+      "iops_write": 42000,
+      "bandwidth_read_mb": 13700,
+      "bandwidth_write_mb": 3000
+    },
+    "reliability": { "ure_rate": 17, "afr": 0.35, "dwpd": 0.3, "mtbf_hours": 2500000 },
+    "power": { "idle_watts": 5, "load_watts": 30 },
+    "cost_usd": 19661
+  },
+  "dc-nvme-pcie5-122880gb-qlc-e3s-ri": {
+    "id": "dc-nvme-pcie5-122880gb-qlc-e3s-ri",
+    "model": "Datacenter NVMe PCIe5 E3.S 122.88TB QLC Read-Intensive",
+    "type": "SSD_NVMe",
+    "tier": "datacenter",
+    "formFactor": "E3.S",
+    "interface": "PCIe5",
+    "nandType": "QLC",
+    "capacity_raw": 122880000000000,
+    "sector_size": 4096,
+    "performance": {
+      "iops_read": 2000000,
+      "iops_write": 42000,
+      "bandwidth_read_mb": 14000,
+      "bandwidth_write_mb": 3000
+    },
+    "reliability": { "ure_rate": 17, "afr": 0.35, "dwpd": 0.3, "mtbf_hours": 2500000 },
+    "power": { "idle_watts": 5, "load_watts": 25 },
+    "cost_usd": 9830
+  },
   "dc-nvme-pcie5-3840gb-tlc-e3s-mu": {
     "id": "dc-nvme-pcie5-3840gb-tlc-e3s-mu",
     "model": "Datacenter NVMe PCIe5 E3.S 3.84TB TLC Mixed-Use",

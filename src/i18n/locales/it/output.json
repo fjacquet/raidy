@@ -72,6 +72,30 @@
       "metadataBuddyMirror": "Buddy Mirroring dei metadati",
       "on": "Attivo",
       "off": "Disattivo"
+    },
+    "lustreBreakdown": "Dimensionamento capacità Lustre",
+    "lustre": {
+      "mdtFloor": "Minimo MDT (totale)",
+      "mdtFloorDesc": "Spazio metadati stimato per i file previsti, con crescita. Indicativo, non sottratto dalla capacità utilizzabile.",
+      "mdtFloorPerMdt": "Minimo MDT (per MDT)",
+      "mdtFloorPerMdtDesc": "Il minimo ripartito sulle MDT configurate",
+      "domPayload": "Payload Data-on-MDT",
+      "domPayloadDesc": "Dati dei file piccoli memorizzati sulla MDT, inclusi nel minimo",
+      "mdtUsable": "Capacità utilizzabile MDT",
+      "mdtUsableDesc": "Supporti MDT configurati dopo mirror a 2 vie (0 se non configurati)",
+      "configTitle": "Riepilogo configurazione",
+      "status": "Stato dimensionamento MDT",
+      "statusOk": "OK",
+      "statusUnder": "Sotto il minimo MDT",
+      "statusUnconfigured": "Non configurato",
+      "mdtCount": "MDT",
+      "ostCount": "OST",
+      "strandedDrives": "Dischi inutilizzati",
+      "reserveLdiskfs": "Blocchi riservati ldiskfs e riserva aggiuntiva: {{percent}}% di ogni OST sottratto dalla capacità utilizzabile",
+      "reserveZfs": "Slop ZFS: 1/32 del pool di ogni OST (da 128 MiB a 128 GiB) sottratto dalla capacità utilizzabile",
+      "flrOn": "FLR: 2 copie mirror, capacità utilizzabile divisa per 2",
+      "flrOff": "FLR: nessun mirroring (1 copia)",
+      "reserveExtra": "Riserva aggiuntiva: {{percent}}% sottratto dalla capacità utilizzabile oltre allo slop ZFS"
     }
   },
   "performance": {
@@ -116,7 +140,8 @@
     "clickToRun": "Clicca \"Avvia simulazione\" per calcolare",
     "iterations": "iterazioni Monte Carlo",
     "includesCorrelated": "Include guasti correlati e stress di rebuild",
-    "oddTargetNote": "Questo cluster ha un numero dispari di target di storage, quindi un target resta spaiato e non riceve alcun credito di mirroring buddy. Usa un numero pari di target di storage per la piena protezione buddy."
+    "oddTargetNote": "Questo cluster ha un numero dispari di target di storage, quindi un target resta spaiato e non riceve alcun credito di mirroring buddy. Usa un numero pari di target di storage per la piena protezione buddy.",
+    "oddOstNote": "Questo cluster ha un numero dispari di OST, quindi un OST resta spaiato e non riceve alcun credito di mirror FLR. Usa un numero pari di OST per la piena protezione FLR."
   },
   "power": {
     "title": "Energia & Sostenibilità",

@@ -232,6 +232,14 @@ export const PLATFORM_CAPABILITIES: Record<TopologyType, PlatformCapabilities> =
     honoursController: true,
     drivePopulationFromCatalog: false,
   },
+  lustre: {
+    supportsCompression: false,
+    supportsDedup: false,
+    hasServerCount: true,
+    honoursFsType: false,
+    honoursController: true,
+    drivePopulationFromCatalog: false,
+  },
 } as const
 
 export function getCapabilities(type: TopologyType): PlatformCapabilities {

@@ -3,7 +3,7 @@
     "label": "Speichertyp",
     "standard": "RAID",
     "zfs": "ZFS",
-    "s2d": "S2D",
+    "s2d": "Azure Local / S2D",
     "vsan_esa": "vSAN ESA",
     "vsan_osa": "vSAN OSA",
     "ceph": "Ceph",
@@ -16,7 +16,8 @@
     "objectscale": "ObjectScale",
     "powervault": "PowerVault ME5",
     "proprietary": "Andere",
-    "beegfs": "BeeGFS"
+    "beegfs": "BeeGFS",
+    "lustre": "Lustre"
   },
   "configuration": {
     "label": "Konfiguration"
@@ -157,12 +158,21 @@
       "label": "MAP",
       "description": "Spiegel-beschleunigte Parität"
     },
+    "nested_mirror": {
+      "label": "Verschachtelter 2-Wege-Spiegel",
+      "description": "Vier Kopien, 25 %, genau 2 Knoten"
+    },
+    "nested_map": {
+      "label": "Verschachteltes MAP",
+      "description": "Verschachtelte spiegelbeschleunigte Parität, genau 2 Knoten"
+    },
     "faultDomains": "Fehlerdomänen (Knoten)",
     "mirrorCopies": "Spiegelkopien",
     "2way": "2-Wege",
     "3way": "3-Wege",
     "rebuildReserve": "Rebuild-Reserve (1 Laufwerk/Knoten, max. 4)",
-    "storageTiers": "Speicherebenen aktiviert"
+    "storageTiers": "Speicherebenen aktiviert",
+    "mapMirrorPercent": "MAP-Spiegelanteil"
   },
   "vsanOsa": {
     "title": "vSAN OSA-Optionen",
@@ -592,6 +602,58 @@
       "capacityTier": "Storage-Targets",
       "fastTierHint": "NVMe/SSD für schnellen Metadaten-Speicher (MDT)",
       "capacityTierHint": "Massenspeicher für Dateidaten"
+    },
+    "lustre": {
+      "fastTier": "Metadata-Targets (NVMe/SSD)",
+      "capacityTier": "Object-Storage-Targets",
+      "fastTierHint": "NVMe/SSD für schnellen Metadaten-Speicher (MDT)",
+      "capacityTierHint": "Massenspeicher für Dateidaten"
+    }
+  },
+  "lustre": {
+    "title": "Lustre-Optionen",
+    "drivesPerOst": "Laufwerke pro OST",
+    "drivesPerOstDerived": "{{osts}} OSTs, {{stranded}} ungenutzte(s) Laufwerk(e)",
+    "drivesPerOstHint": "Laufwerke im lokalen Layout jedes Object Storage Targets (OST). 10 Laufwerke entsprechen der RAID6-Referenz 8+2.",
+    "flrMirrors": "FLR-Spiegelkopien",
+    "flrNone": "1 (keine)",
+    "flrTwo": "2 Kopien",
+    "flrMirrorsHint": "File Level Redundancy spiegelt jede Datei auf einen zweiten OST. 2 Kopien halbieren die nutzbare Kapazität.",
+    "expectedFiles": "Erwartete Dateien",
+    "expectedFilesHint": "Anzahl der Dateien (Inodes), die das MDT aufnehmen muss. Bestimmt die MDT-Untergrenze, die nur als Richtwert dient und nie von der nutzbaren Kapazität abgezogen wird.",
+    "mdtCount": "Anzahl MDTs",
+    "mdtCountHint": "Die MDT-Untergrenze wird auf diese Anzahl von Metadata-Targets verteilt.",
+    "domKiB": "Data-on-MDT-Größe",
+    "domKiBHint": "Auf dem MDT gespeicherte Daten kleiner Dateien pro Datei (0 = aus). Erhöht die MDT-Untergrenze.",
+    "fsOverhead": "Zusätzliche Dateisystem-Reserve",
+    "fsOverheadHint": "Zusätzliche Reserve über die modellierten 5% reservierten ldiskfs-Blöcke bzw. den ZFS-Slop hinaus.",
+    "metadataTargetsToggle": "Metadata-Targets konfigurieren",
+    "metadataTargetsToggleHint": "Bei Aktivierung wechselt die Laufwerkskonfiguration der OSTs vom Hardware-Panel zu den MDT-Auswahlfeldern unten.",
+    "metadataTargets": "Metadata-Targets (MDT)",
+    "metadataTargetsHint": "MDT-Medien werden gegen die Untergrenze von etwa 4 KiB pro Datei (2-KiB-Inode mit Wachstum) plus eine eventuelle Data-on-MDT-Nutzlast dimensioniert.",
+    "assumptionsTitle": "Modellierungsannahmen",
+    "assumptions": {
+      "ldiskfs": "ldiskfs-OSTs reservieren 5% der Blöcke (mke2fs-Standard), abgezogen von der nutzbaren Kapazität.",
+      "zfsSlop": "ZFS-OSTs halten Slop-Speicher von 1/32 des Pools zurück, begrenzt auf 128 MiB bis 128 GiB.",
+      "noErasureCoding": "Dateiebenen-Erasure-Coding ist nicht modelliert: Es ist in der aktuellen stabilen Version Lustre 2.17.0 nicht veröffentlicht.",
+      "flrResilience": "Die FLR-Paarung in der Resilienz-Simulation ist eine Näherung der Spiegel pro Datei, kein exaktes Modell.",
+      "mdtBackend": "Die MDT-Bytes pro Objekt (2 KiB, bei ZFS 4 KiB) folgen der OST-Stufe; reale MDT-Backends werden unabhängig von den OSTs gewählt."
+    },
+    "raid6": {
+      "label": "RAID 6",
+      "description": "OST = ldiskfs auf lokalem RAID6 (Standard), 10 Laufwerke (8+2) typisch"
+    },
+    "raid10": {
+      "label": "RAID 10",
+      "description": "OST = ldiskfs auf lokalem RAID10, gespiegelte Stripes"
+    },
+    "raidz2": {
+      "label": "RAID-Z2",
+      "description": "OST = ZFS-RAIDz2-Pool, doppelte Parität"
+    },
+    "single": {
+      "label": "Einzellaufwerk",
+      "description": "Ein Laufwerk = ein OST, kein lokales RAID"
     }
   }
 }

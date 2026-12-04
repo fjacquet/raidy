@@ -34,7 +34,7 @@ const S2D_DEFAULT_TIERING = {
 export function S2dOptionsPanel({ topology }: S2dOptionsPanelProps) {
   const { t } = useTranslation('topology')
   const { t: th } = useTranslation('help')
-  const { s2dOptions, serverCount, setS2DOptions } = useConfigStore()
+  const { s2dOptions, serverCount, setS2DOptions, setTopology } = useConfigStore()
 
   return (
     <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-surface-700">
@@ -51,7 +51,14 @@ export function S2dOptionsPanel({ topology }: S2dOptionsPanelProps) {
           value={s2dOptions.faultDomains}
           min={2}
           max={16}
-          onChange={(v) => setS2DOptions({ faultDomains: v })}
+          onChange={(v) => {
+            setS2DOptions({ faultDomains: v })
+            // Nested levels exist only at 2 nodes; snap back so results never silently stay nested.
+            if (v !== 2 && topology.level === 'nested_mirror')
+              setTopology({ type: 's2d', level: 'mirror' })
+            if (v !== 2 && topology.level === 'nested_map')
+              setTopology({ type: 's2d', level: 'map' })
+          }}
         />
       </div>
 
@@ -65,6 +72,21 @@ export function S2dOptionsPanel({ topology }: S2dOptionsPanelProps) {
               { value: '3', label: '3-way' },
             ]}
             onChange={(v) => setS2DOptions({ mirrorCopies: Number(v) as 2 | 3 })}
+          />
+        </div>
+      )}
+
+      {(topology.level === 'map' || topology.level === 'nested_map') && (
+        <div className="space-y-2">
+          <Label tooltip={th('s2d.mapMirrorPercent')}>{t('s2d.mapMirrorPercent')}</Label>
+          <SegmentedControl
+            value={String(s2dOptions.mapMirrorPercent)}
+            options={[
+              { value: '10', label: '10%' },
+              { value: '20', label: '20%' },
+              { value: '30', label: '30%' },
+            ]}
+            onChange={(v) => setS2DOptions({ mapMirrorPercent: Number(v) as 10 | 20 | 30 })}
           />
         </div>
       )}

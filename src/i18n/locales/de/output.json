@@ -72,6 +72,30 @@
       "metadataBuddyMirror": "Metadata Buddy Mirroring",
       "on": "Ein",
       "off": "Aus"
+    },
+    "lustreBreakdown": "Lustre-Kapazitätsdimensionierung",
+    "lustre": {
+      "mdtFloor": "MDT-Untergrenze (gesamt)",
+      "mdtFloorDesc": "Geschätzter Metadatenbedarf für die erwarteten Dateien inkl. Wachstum. Richtwert, nicht von der nutzbaren Kapazität abgezogen.",
+      "mdtFloorPerMdt": "MDT-Untergrenze (pro MDT)",
+      "mdtFloorPerMdtDesc": "Die Untergrenze verteilt auf die konfigurierten MDTs",
+      "domPayload": "Data-on-MDT-Nutzlast",
+      "domPayloadDesc": "Auf dem MDT gespeicherte Daten kleiner Dateien, in der Untergrenze enthalten",
+      "mdtUsable": "MDT-Nutzkapazität",
+      "mdtUsableDesc": "Konfigurierte MDT-Medien nach 2-fach-Spiegelung (0, wenn nicht konfiguriert)",
+      "configTitle": "Konfigurationsübersicht",
+      "status": "Status der MDT-Dimensionierung",
+      "statusOk": "OK",
+      "statusUnder": "Unter MDT-Untergrenze",
+      "statusUnconfigured": "Nicht konfiguriert",
+      "mdtCount": "MDTs",
+      "ostCount": "OSTs",
+      "strandedDrives": "Ungenutzte Laufwerke",
+      "reserveLdiskfs": "Reservierte ldiskfs-Blöcke und zusätzliche Reserve: {{percent}}% jedes OST von der nutzbaren Kapazität abgezogen",
+      "reserveZfs": "ZFS-Slop: 1/32 jedes OST-Pools (128 MiB bis 128 GiB) von der nutzbaren Kapazität abgezogen",
+      "flrOn": "FLR: 2 Spiegelkopien, nutzbare Kapazität durch 2 geteilt",
+      "flrOff": "FLR: keine Spiegelung (1 Kopie)",
+      "reserveExtra": "Zusätzliche Reserve: {{percent}}% zusätzlich zum ZFS-Slop von der nutzbaren Kapazität abgezogen"
     }
   },
   "performance": {
@@ -116,7 +140,8 @@
     "clickToRun": "Klicken Sie auf \"Simulation starten\" zum Berechnen",
     "iterations": "Monte-Carlo-Iterationen",
     "includesCorrelated": "Inkl. korrelierter Ausfälle & Rebuild-Stress",
-    "oddTargetNote": "Dieser Cluster hat eine ungerade Anzahl von Storage-Targets, sodass ein Target unpaarig bleibt und keine Buddy-Spiegelungsgutschrift erhält. Verwenden Sie eine gerade Anzahl von Storage-Targets für vollen Buddy-Schutz."
+    "oddTargetNote": "Dieser Cluster hat eine ungerade Anzahl von Storage-Targets, sodass ein Target unpaarig bleibt und keine Buddy-Spiegelungsgutschrift erhält. Verwenden Sie eine gerade Anzahl von Storage-Targets für vollen Buddy-Schutz.",
+    "oddOstNote": "Dieser Cluster hat eine ungerade Anzahl von OSTs, sodass ein OST unpaarig bleibt und keine FLR-Spiegelgutschrift erhält. Verwenden Sie eine gerade OST-Anzahl für vollen FLR-Schutz."
   },
   "power": {
     "title": "Energie & Nachhaltigkeit",

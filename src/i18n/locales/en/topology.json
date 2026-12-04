@@ -3,7 +3,7 @@
     "label": "Storage Type",
     "standard": "RAID",
     "zfs": "ZFS",
-    "s2d": "S2D",
+    "s2d": "Azure Local / S2D",
     "vsan_esa": "vSAN ESA",
     "vsan_osa": "vSAN OSA",
     "ceph": "Ceph",
@@ -16,7 +16,8 @@
     "objectscale": "ObjectScale",
     "powervault": "PowerVault ME5",
     "proprietary": "Other",
-    "beegfs": "BeeGFS"
+    "beegfs": "BeeGFS",
+    "lustre": "Lustre"
   },
   "configuration": {
     "label": "Configuration"
@@ -157,12 +158,21 @@
       "label": "MAP",
       "description": "Mirror-Accelerated Parity"
     },
+    "nested_mirror": {
+      "label": "Nested two-way mirror",
+      "description": "Four copies, 25%, exactly 2 nodes"
+    },
+    "nested_map": {
+      "label": "Nested MAP",
+      "description": "Nested mirror-accelerated parity, exactly 2 nodes"
+    },
     "faultDomains": "Fault Domains (Nodes)",
     "mirrorCopies": "Mirror Copies",
     "2way": "2-way",
     "3way": "3-way",
     "rebuildReserve": "Rebuild Reserve (1 drive/node, max 4)",
-    "storageTiers": "Storage Tiers Enabled"
+    "storageTiers": "Storage Tiers Enabled",
+    "mapMirrorPercent": "MAP mirror share"
   },
   "vsanOsa": {
     "title": "vSAN OSA Options",
@@ -592,6 +602,58 @@
       "capacityTier": "Storage Targets",
       "fastTierHint": "NVMe/SSD for fast metadata (MDT) storage",
       "capacityTierHint": "Bulk storage for file data"
+    },
+    "lustre": {
+      "fastTier": "Metadata Targets (NVMe/SSD)",
+      "capacityTier": "Object Storage Targets",
+      "fastTierHint": "NVMe/SSD for fast metadata (MDT) storage",
+      "capacityTierHint": "Bulk storage for file data"
+    }
+  },
+  "lustre": {
+    "title": "Lustre Options",
+    "drivesPerOst": "Drives per OST",
+    "drivesPerOstDerived": "{{osts}} OSTs, {{stranded}} stranded drive(s)",
+    "drivesPerOstHint": "Drives in each object storage target's local layout. 10 drives is the RAID6 8+2 reference.",
+    "flrMirrors": "FLR Mirror Copies",
+    "flrNone": "1 (none)",
+    "flrTwo": "2 copies",
+    "flrMirrorsHint": "File Level Redundancy mirrors each file onto a second OST. 2 copies halve usable capacity.",
+    "expectedFiles": "Expected Files",
+    "expectedFilesHint": "Number of files (inodes) the MDT must hold. Sizes the MDT floor, which is advisory and never deducted from usable capacity.",
+    "mdtCount": "MDT Count",
+    "mdtCountHint": "The MDT floor is split across this many metadata targets.",
+    "domKiB": "Data-on-MDT Size",
+    "domKiBHint": "Small-file data stored on the MDT per file (0 = off). Adds to the MDT floor.",
+    "fsOverhead": "Extra Filesystem Reserve",
+    "fsOverheadHint": "Additional reserve beyond the modelled 5% ldiskfs reserved blocks or ZFS slop.",
+    "metadataTargetsToggle": "Configure Metadata Targets",
+    "metadataTargetsToggleHint": "When enabled, OST drive configuration moves from the Hardware panel into the MDT pickers below.",
+    "metadataTargets": "Metadata Targets (MDT)",
+    "metadataTargetsHint": "MDT media are sized against the floor of about 4 KiB per file (2 KiB inode with growth) plus any Data-on-MDT payload.",
+    "assumptionsTitle": "Modelling assumptions",
+    "assumptions": {
+      "ldiskfs": "ldiskfs OSTs reserve 5% of blocks (default mke2fs setting), deducted from usable capacity.",
+      "zfsSlop": "ZFS OSTs hold back slop space of 1/32 of the pool, bounded between 128 MiB and 128 GiB.",
+      "noErasureCoding": "File-level erasure coding is not modelled: it is not released in the current stable Lustre 2.17.0.",
+      "flrResilience": "FLR pairing in the resilience simulation is an approximation of per-file mirrors, not an exact model.",
+      "mdtBackend": "The MDT bytes per object (2 KiB, or 4 KiB for ZFS) follow the OST level; real MDT backends are chosen independently of the OSTs."
+    },
+    "raid6": {
+      "label": "RAID 6",
+      "description": "OST = ldiskfs on local RAID6 (default), 10 drives (8+2) typical"
+    },
+    "raid10": {
+      "label": "RAID 10",
+      "description": "OST = ldiskfs on local RAID10, mirrored stripes"
+    },
+    "raidz2": {
+      "label": "RAID-Z2",
+      "description": "OST = ZFS RAIDz2 pool, double parity"
+    },
+    "single": {
+      "label": "Single Drive",
+      "description": "One drive = one OST, no local RAID"
     }
   }
 }

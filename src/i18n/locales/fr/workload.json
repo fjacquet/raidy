@@ -13,7 +13,8 @@
     "edaCae": "EDA / CAE",
     "aiInference": "Référentiel d'inférence IA",
     "custom": "Personnalisé",
-    "hpcGuidance": "BeeGFS est généralement optimisé pour les charges parallèles HPC et IA : espace scratch, accès aux données d'entraînement et checkpointing. Ce n'est habituellement pas le choix privilégié pour les bases de données transactionnelles, le partage de fichiers généraliste ou le streaming vidéo classique."
+    "hpcGuidance": "BeeGFS est généralement optimisé pour les charges parallèles HPC et IA : espace scratch, accès aux données d'entraînement et checkpointing. Ce n'est habituellement pas le choix privilégié pour les bases de données transactionnelles, le partage de fichiers généraliste ou le streaming vidéo classique.",
+    "hpcGuidanceLustre": "Lustre est généralement déployé pour les grandes charges parallèles HPC et IA : espace scratch, accès aux données d'entraînement et checkpointing. Ce n'est habituellement pas le choix privilégié pour les bases de données transactionnelles, le partage de fichiers généraliste ou le streaming vidéo classique."
   },
   "ioPattern": {
     "readWrite": "Ratio lecture / écriture",

@@ -3,7 +3,7 @@
     "label": "Type de stockage",
     "standard": "RAID",
     "zfs": "ZFS",
-    "s2d": "S2D",
+    "s2d": "Azure Local / S2D",
     "vsan_esa": "vSAN ESA",
     "vsan_osa": "vSAN OSA",
     "ceph": "Ceph",
@@ -16,7 +16,8 @@
     "objectscale": "ObjectScale",
     "powervault": "PowerVault ME5",
     "proprietary": "Autre",
-    "beegfs": "BeeGFS"
+    "beegfs": "BeeGFS",
+    "lustre": "Lustre"
   },
   "configuration": {
     "label": "Configuration"
@@ -157,12 +158,21 @@
       "label": "MAP",
       "description": "Parité accélérée par miroir"
     },
+    "nested_mirror": {
+      "label": "Miroir bidirectionnel imbriqué",
+      "description": "Quatre copies, 25 %, exactement 2 nœuds"
+    },
+    "nested_map": {
+      "label": "MAP imbriqué",
+      "description": "Parité accélérée par miroir imbriquée, exactement 2 nœuds"
+    },
     "faultDomains": "Domaines de panne (Nœuds)",
     "mirrorCopies": "Copies miroir",
     "2way": "2 voies",
     "3way": "3 voies",
     "rebuildReserve": "Réserve reconstruction (1 disque/nœud, max 4)",
-    "storageTiers": "Niveaux de stockage activés"
+    "storageTiers": "Niveaux de stockage activés",
+    "mapMirrorPercent": "Part miroir du MAP"
   },
   "vsanOsa": {
     "title": "Options vSAN OSA",
@@ -592,6 +602,58 @@
       "capacityTier": "Cibles de stockage",
       "fastTierHint": "NVMe/SSD pour le stockage rapide des métadonnées (MDT)",
       "capacityTierHint": "Stockage de masse pour les données de fichiers"
+    },
+    "lustre": {
+      "fastTier": "Cibles de métadonnées (NVMe/SSD)",
+      "capacityTier": "Cibles de stockage d'objets",
+      "fastTierHint": "NVMe/SSD pour le stockage rapide des métadonnées (MDT)",
+      "capacityTierHint": "Stockage de masse pour les données de fichiers"
+    }
+  },
+  "lustre": {
+    "title": "Options Lustre",
+    "drivesPerOst": "Disques par OST",
+    "drivesPerOstDerived": "{{osts}} OST, {{stranded}} disque(s) perdu(s)",
+    "drivesPerOstHint": "Disques dans la disposition locale de chaque cible de stockage d'objets (OST). 10 disques correspond à la référence RAID6 8+2.",
+    "flrMirrors": "Copies miroir FLR",
+    "flrNone": "1 (aucune)",
+    "flrTwo": "2 copies",
+    "flrMirrorsHint": "Le File Level Redundancy met chaque fichier en miroir sur un second OST. 2 copies divisent la capacité utilisable par deux.",
+    "expectedFiles": "Nombre de fichiers estimé",
+    "expectedFilesHint": "Nombre de fichiers (inodes) que la MDT doit contenir. Dimensionne le plancher MDT, indicatif et jamais déduit de la capacité utilisable.",
+    "mdtCount": "Nombre de MDT",
+    "mdtCountHint": "Le plancher MDT est réparti sur ce nombre de cibles de métadonnées.",
+    "domKiB": "Taille Data-on-MDT",
+    "domKiBHint": "Données de petits fichiers stockées sur la MDT par fichier (0 = désactivé). S'ajoute au plancher MDT.",
+    "fsOverhead": "Réserve supplémentaire du système de fichiers",
+    "fsOverheadHint": "Réserve additionnelle en plus des 5% de blocs réservés ldiskfs ou de l'espace slop ZFS modélisés.",
+    "metadataTargetsToggle": "Configurer les cibles de métadonnées",
+    "metadataTargetsToggleHint": "Une fois activé, la configuration des disques des OST passe du panneau Matériel aux sélecteurs de MDT ci-dessous.",
+    "metadataTargets": "Cibles de métadonnées (MDT)",
+    "metadataTargetsHint": "Les supports MDT sont dimensionnés par rapport au plancher d'environ 4 Kio par fichier (inode de 2 Kio avec croissance) plus la charge utile Data-on-MDT éventuelle.",
+    "assumptionsTitle": "Hypothèses de modélisation",
+    "assumptions": {
+      "ldiskfs": "Les OST ldiskfs réservent 5% des blocs (réglage mke2fs par défaut), déduits de la capacité utilisable.",
+      "zfsSlop": "Les OST ZFS mettent de côté un espace slop de 1/32 du pool, borné entre 128 Mio et 128 Gio.",
+      "noErasureCoding": "Le codage d'effacement au niveau fichier n'est pas modélisé : il n'est pas publié dans la version stable actuelle, Lustre 2.17.0.",
+      "flrResilience": "L'appariement FLR dans la simulation de résilience est une approximation des miroirs par fichier, pas un modèle exact.",
+      "mdtBackend": "Les octets par objet du MDT (2 Kio, ou 4 Kio pour ZFS) suivent le niveau des OST ; les backends MDT réels sont choisis indépendamment des OST."
+    },
+    "raid6": {
+      "label": "RAID 6",
+      "description": "OST = ldiskfs sur RAID6 local (défaut), 10 disques (8+2) typiques"
+    },
+    "raid10": {
+      "label": "RAID 10",
+      "description": "OST = ldiskfs sur RAID10 local, bandes en miroir"
+    },
+    "raidz2": {
+      "label": "RAID-Z2",
+      "description": "OST = pool ZFS RAIDz2, double parité"
+    },
+    "single": {
+      "label": "Disque unique",
+      "description": "Un disque = un OST, sans RAID local"
     }
   }
 }

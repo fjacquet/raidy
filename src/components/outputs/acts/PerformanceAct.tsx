@@ -20,7 +20,7 @@ export function PerformanceAct({ performance }: PerformanceActProps) {
 
   // A distinct sustained-write figure only exists where a fast tier's burst absorption diverges
   // from what the capacity tier can drain (#112) — tiered S2D, tiered vSAN OSA, tiered Nutanix
-  // with a cache drive selected. Everywhere else (untiered, Ceph, BeeGFS, no cache selected) the
+  // with a cache drive selected. Everywhere else (untiered, Ceph, BeeGFS, Lustre, no cache selected) the
   // two figures are computed to be exactly equal, so showing both would imply a distinction that
   // doesn't exist for that platform. Comparing the engine's own outputs — rather than adding a
   // platform allowlist here — keeps this correct automatically if the engine's model changes.

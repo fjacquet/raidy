@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Raidy** is a browser-based simulator for modern storage infrastructure (RAID, ZFS, vSAN, S2D, Nutanix, Dell, NetApp, Ceph, Synology, Longhorn, BeeGFS). Single Page Application with no backend — all calculation logic runs client-side. State is persisted in the URL hash via LZ-String compression, enabling "Copy URL to Share".
+**Raidy** is a browser-based simulator for modern storage infrastructure (RAID, ZFS, vSAN, S2D, Nutanix, Dell, NetApp, Ceph, Synology, Longhorn, BeeGFS, Lustre). Single Page Application with no backend — all calculation logic runs client-side. State is persisted in the URL hash via LZ-String compression, enabling "Copy URL to Share".
 
 ## Build & Development Commands
 
@@ -122,7 +122,7 @@ Platform-specific input panels live in `src/components/inputs/topology-options/`
 
 ## Key Data Files
 
-- **Drive database**: `src/data/drives.json` (~1.9K lines, 72 drives) — all drive specs loaded at startup
+- **Drive database**: `src/data/drives.json` (~2K lines, 75 drives) — all drive specs loaded at startup
 - **Type definitions**: `src/types/topology.ts` (~1000 lines) — the Topology discriminated union is central to the entire app
 - **i18n translations**: `src/i18n/locales/{en,fr,de,it}/` — 9 namespace files per language
 
@@ -148,7 +148,7 @@ Four Swiss languages: EN (default), FR, DE, IT. Uses `react-i18next` with 9 name
 
 - **Worker tests: never `vi.spyOn(Math, 'random')`** — the spy records every call and the Monte Carlo worker draws millions, exhausting the heap before any assertion runs. Assign `Math.random` directly, restore in `afterEach`.
 - **Changing a store default rewrites old shared URLs** — `partialize` runs `omitDefaults`, so the hash carries only non-default values. A link made under the old default silently adopts the new one (bit v2.0.0's `hotSpares` 1→0).
-- **`SimulationInput.serverCount` is overloaded four ways** — fault-group count, BeeGFS storage-target count, real host count for replica placement (`assignNodesRoundRobin`), and PowerScale's first node-pool node count (driving `isPowerScaleMirrorRegion` and `distributeAcrossGroups`). Changing the group count corrupts placement.
+- **`SimulationInput.serverCount` is overloaded four ways** — fault-group count, BeeGFS storage-target and Lustre OST count, real host count for replica placement (`assignNodesRoundRobin`), and PowerScale's first node-pool node count (driving `isPowerScaleMirrorRegion` and `distributeAcrossGroups`). Changing the group count corrupts placement.
 - **Removing an option field: delete it from `src/utils/schemas.ts` too** — nested `z.object()` strips unknown keys but _requires_ declared ones, so a type-only removal breaks URL parsing.
 - **i18n: write full key paths at call sites**, not ``t(`prefix.${x}.body`)`` — `tests/i18n/orphanKeys.spec.ts` scans literally, so templates are invisible; a `DYNAMIC_PREFIXES` entry exempts the whole subtree and is weaker.
 - **Component tests rendering input panels must stub `window.matchMedia`** — jsdom lacks it and `InfoTooltip` calls it through `useIsTouchDevice`.

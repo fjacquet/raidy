@@ -13,7 +13,8 @@
     "edaCae": "EDA / CAE",
     "aiInference": "AI Inference Repository",
     "custom": "Custom",
-    "hpcGuidance": "BeeGFS is generally optimized for parallel HPC and AI workloads such as scratch space, training data access, and checkpointing. It is not typically the preferred choice for transactional databases, general-purpose file serving, or standard video streaming workloads."
+    "hpcGuidance": "BeeGFS is generally optimized for parallel HPC and AI workloads such as scratch space, training data access, and checkpointing. It is not typically the preferred choice for transactional databases, general-purpose file serving, or standard video streaming workloads.",
+    "hpcGuidanceLustre": "Lustre is generally deployed for large parallel HPC and AI workloads such as scratch space, training data access, and checkpointing. It is not typically the preferred choice for transactional databases, general-purpose file serving, or standard video streaming workloads."
   },
   "ioPattern": {
     "readWrite": "Read / Write Mix",

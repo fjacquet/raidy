@@ -38,6 +38,7 @@ export function usePerformanceCalc(): PerformanceResult {
     vsanOptions,
     s2dOptions,
     beeGfsOptions,
+    lustreOptions,
     powerscaleOptions,
     // Workload
     readPercent,
@@ -126,6 +127,7 @@ export function usePerformanceCalc(): PerformanceResult {
         vsanOptions,
         s2dOptions,
         beeGfsOptions,
+        lustreOptions,
         // The SAME tier `psTotals` was derived from — never `powerscaleOptions.tiers[0]`
         // re-indexed independently, which can point at a different tier than the one the
         // population above came from when an earlier tier is unsizeable.
@@ -182,6 +184,7 @@ export function usePerformanceCalc(): PerformanceResult {
     vsanOptions,
     s2dOptions,
     beeGfsOptions,
+    lustreOptions,
     powerscaleOptions,
     tieringOptions,
   ])

@@ -9,7 +9,7 @@
  * excluded from usable and counted only toward raw (so cluster efficiency reflects it).
  *
  * Used by S2D (Storage Spaces tiering), vSAN OSA (disk groups), Ceph (WAL/DB offload),
- * Nutanix (hybrid cluster), and BeeGFS (metadata targets). All three calculation engines
+ * Nutanix (hybrid cluster), BeeGFS and Lustre (metadata targets). All three calculation engines
  * (volumetry, performance, sustainability) resolve tiering through this single module so the
  * cache/capacity split is computed once and identically.
  */
@@ -19,6 +19,7 @@ import type { Drive } from '@/types/drive'
 import type {
   BeeGfsOptions,
   CephOptions,
+  LustreOptions,
   NutanixOptions,
   S2DOptions,
   TieringConfig,
@@ -88,6 +89,7 @@ export interface TieringResolverOptions {
   cephOptions?: CephOptions
   nutanixOptions?: NutanixOptions
   beeGfsOptions?: BeeGfsOptions
+  lustreOptions?: LustreOptions
 }
 
 /**
@@ -101,7 +103,8 @@ export function resolveTiering(
   serverCount: number,
   options: TieringResolverOptions,
 ): TieredCapacityResult | null {
-  const { s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions } = options
+  const { s2dOptions, vsanOptions, cephOptions, nutanixOptions, beeGfsOptions, lustreOptions } =
+    options
 
   // S2D Storage Spaces tiering (SSD cache + HDD/SSD capacity)
   if (topology.type === 's2d' && s2dOptions?.storageTiers && s2dOptions.tieringConfig) {
@@ -134,6 +137,12 @@ export function resolveTiering(
   // selection away from the Hardware panel without the user asking for it.
   if (topology.type === 'beegfs' && beeGfsOptions?.metadataTargets && beeGfsOptions.tiering) {
     return calculateTieredCapacity(beeGfsOptions.tiering, serverCount)
+  }
+
+  // Lustre MDT (fast tier = MDT, capacity tier = OSTs): same opt-in gate and raw-only
+  // accounting as BeeGFS above.
+  if (topology.type === 'lustre' && lustreOptions?.metadataTargets && lustreOptions.tiering) {
+    return calculateTieredCapacity(lustreOptions.tiering, serverCount)
   }
 
   return null

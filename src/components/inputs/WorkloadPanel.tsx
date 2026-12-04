@@ -176,7 +176,7 @@ export function WorkloadPanel() {
         </div>
         {isHpc && (
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            {t('presets.hpcGuidance')}
+            {topology.type === 'lustre' ? t('presets.hpcGuidanceLustre') : t('presets.hpcGuidance')}
           </p>
         )}
       </div>

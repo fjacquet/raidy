@@ -13,7 +13,8 @@
     "edaCae": "EDA / CAE",
     "aiInference": "KI-Inferenz-Repository",
     "custom": "Benutzerdefiniert",
-    "hpcGuidance": "BeeGFS ist in der Regel für parallele HPC- und KI-Arbeitslasten optimiert: Scratch-Speicher, Zugriff auf Trainingsdaten und Checkpointing. Für transaktionale Datenbanken, allgemeine Dateidienste oder klassisches Video-Streaming ist es üblicherweise nicht die bevorzugte Wahl."
+    "hpcGuidance": "BeeGFS ist in der Regel für parallele HPC- und KI-Arbeitslasten optimiert: Scratch-Speicher, Zugriff auf Trainingsdaten und Checkpointing. Für transaktionale Datenbanken, allgemeine Dateidienste oder klassisches Video-Streaming ist es üblicherweise nicht die bevorzugte Wahl.",
+    "hpcGuidanceLustre": "Lustre wird in der Regel für große parallele HPC- und KI-Arbeitslasten eingesetzt: Scratch-Speicher, Zugriff auf Trainingsdaten und Checkpointing. Für transaktionale Datenbanken, allgemeine Dateidienste oder klassisches Video-Streaming ist es üblicherweise nicht die bevorzugte Wahl."
   },
   "ioPattern": {
     "readWrite": "Lese-/Schreibverhältnis",

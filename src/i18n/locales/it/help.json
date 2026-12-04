@@ -55,7 +55,8 @@
   },
   "s2d": {
     "reserve": "S2D riserva l'equivalente della capacità di un disco per nodo per la ricostruzione automatica. Questa riserva viene sottratta prima del calcolo della capacità utilizzabile.",
-    "map": "Mirror-Accelerated Parity (MAP) combina un livello mirror veloce (~20%) con un livello parità ad alta efficienza di capacità (~80%), offrendo un equilibrio tra prestazioni ed efficienza."
+    "map": "Mirror-Accelerated Parity (MAP) combina un livello mirror veloce con un livello parità ad alta efficienza di capacità, offrendo un equilibrio tra prestazioni ed efficienza. La quota mirror è configurabile (10, 20 o 30%, predefinita 20%).",
+    "mapMirrorPercent": "Quota del volume mantenuta sul livello mirror. Microsoft suggerisce circa il 20% per i carichi generali; una quota maggiore è più veloce ma meno efficiente."
   },
   "nutanix": {
     "ec": "Erasure Coding (EC-X): RF2 con EC(4/1) raggiunge un'efficienza di ~80%. RF3 con EC(4/2) raggiunge un'efficienza di ~67%. EC si applica solo ai dati freddi; i dati caldi rimangono replicati.",

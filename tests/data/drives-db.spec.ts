@@ -48,7 +48,7 @@ describe('new HDD entries', () => {
       ['ent-hdd-7k2-sata-30tb-hamr', 30_000_000_000_000, 'HAMR'],
     ]
     for (const [id, cap, rec] of cases) {
-      const d = drives[id]
+      const d = drives[id] as Drive
       expect(d, id).toBeDefined()
       if (!d) continue
       expect(d.type).toBe('HDD')
@@ -76,7 +76,7 @@ describe('new NVMe entries', () => {
       'ent-nvme-pcie5-1920gb-tlc-m2-ri',
     ]
     for (const id of ids) {
-      const d = drives[id]
+      const d = drives[id] as Drive
       expect(d, id).toBeDefined()
       if (!d) continue
       expect(d.type).toBe('SSD_NVMe')
@@ -100,7 +100,7 @@ describe('new SAS/SATA SSD entries', () => {
       ['ent-ssd-sata-480gb-ri', 'SSD_SATA', 480_000_000_000],
     ]
     for (const [id, type, cap] of cases) {
-      const d = drives[id]
+      const d = drives[id] as Drive
       expect(d, id).toBeDefined()
       if (!d) continue
       expect(d.type).toBe(type)
@@ -128,5 +128,58 @@ describe('SSD nandType coverage', () => {
     ]) {
       expect(drives[id]?.nandType, id).toBe('QLC')
     }
+  })
+})
+
+describe('PCIe5 QLC high-capacity entries (Micron, 2026-12-04)', () => {
+  const cases = [
+    [
+      'dc-nvme-pcie5-245760gb-qlc-e3l-ri',
+      245_760_000_000_000,
+      'E3.L',
+      13700,
+      3000,
+      1_780_000,
+      42_000,
+    ],
+    [
+      'dc-nvme-pcie5-245760gb-qlc-u2-ri',
+      245_760_000_000_000,
+      'U.2',
+      13700,
+      3000,
+      1_780_000,
+      42_000,
+    ],
+    [
+      'dc-nvme-pcie5-122880gb-qlc-e3s-ri',
+      122_880_000_000_000,
+      'E3.S',
+      14000,
+      3000,
+      2_000_000,
+      42_000,
+    ],
+  ] as const
+
+  it.each(cases)('%s matches the vendor figures', (id, cap, ff, bwR, bwW, iopsR, iopsW) => {
+    const d = drives[id] as Drive
+    expect(d).toBeDefined()
+    expect(d.capacity_raw).toBe(cap)
+    expect(d.formFactor).toBe(ff)
+    expect(d.interface).toBe('PCIe5')
+    expect(d.nandType).toBe('QLC')
+    expect(d.type).toBe('SSD_NVMe')
+    expect(d.performance).toEqual({
+      iops_read: iopsR,
+      iops_write: iopsW,
+      bandwidth_read_mb: bwR,
+      bandwidth_write_mb: bwW,
+    })
+  })
+
+  it('offers 245.76 TB in both E3.L and U.2', () => {
+    const big = all.filter((d) => d.capacity_raw === 245_760_000_000_000)
+    expect(big.map((d) => d.formFactor).sort()).toEqual(['E3.L', 'U.2'])
   })
 })

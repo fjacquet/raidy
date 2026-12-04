@@ -37,6 +37,8 @@ export type S2DTopology =
   | 'parity' // Single parity
   | 'dual_parity' // Dual parity (erasure coding)
   | 'map' // Mirror-Accelerated Parity
+  | 'nested_mirror' // Nested two-way mirror (exactly 2 servers)
+  | 'nested_map' // Nested mirror-accelerated parity (exactly 2 servers)
 
 /** Proprietary RAID implementations */
 export type ProprietaryRaid =
@@ -121,6 +123,17 @@ export type BeeGfsTopology =
   | 'beegfs_raidz2' // storage target = ZFS RAIDz2
   | 'beegfs_single' // one drive = one target, no local RAID
 
+/**
+ * Lustre topologies — the level describes the *local* layout of each OST (object storage
+ * target), not a Lustre-level protection scheme. `lustre_raidz2` is a ZFS OSD; the others
+ * are ldiskfs. File-level protection comes from FLR mirroring (see LustreOptions).
+ */
+export type LustreTopology =
+  | 'lustre_raid6' // OST = ldiskfs on local RAID6 (default)
+  | 'lustre_raid10' // OST = ldiskfs on local RAID10
+  | 'lustre_raidz2' // OST = ZFS RAIDz2 pool
+  | 'lustre_single' // one drive = one OST, no local RAID
+
 /** Dell PowerFlex topologies (SSD/NVMe only - HDD no longer supported) */
 export type PowerFlexTopology =
   | 'powerflex_medium_2way' // Medium granularity, 2-way mirror (1MB chunk)
@@ -163,6 +176,7 @@ export type TopologyType =
   | 'powervault' // Dell PowerVault ME5 (mid-range block storage)
   | 'longhorn'
   | 'beegfs' // BeeGFS parallel filesystem (HPC/AI)
+  | 'lustre' // Lustre parallel filesystem (HPC/AI)
 
 /** Union of all topology configurations */
 export type Topology =
@@ -181,6 +195,7 @@ export type Topology =
   | { type: 'powervault'; level: PowerVaultTopology }
   | { type: 'longhorn'; level: LonghornTopology }
   | { type: 'beegfs'; level: BeeGfsTopology }
+  | { type: 'lustre'; level: LustreTopology }
 
 /** ZFS-specific configuration options */
 export interface ZfsOptions {
@@ -232,6 +247,8 @@ export interface S2DOptions {
   storageTiers: boolean
   /** Tiering configuration (when storageTiers is true) */
   tieringConfig?: TieringConfig
+  /** Mirror share of a MAP / nested MAP volume, in percent */
+  mapMirrorPercent: 10 | 20 | 30
 }
 
 /** HBA types for direct disk passthrough (required for ZFS, vSAN, S2D, etc.) */
@@ -312,6 +329,14 @@ const BEEGFS_CONTROLLER_REQUIREMENT: Record<BeeGfsTopology, ControllerRequiremen
   beegfs_single: 'either',
 }
 
+/** Same level-driven rule as BeeGFS: the OST's local layout decides the controller class. */
+const LUSTRE_CONTROLLER_REQUIREMENT: Record<LustreTopology, ControllerRequirement> = {
+  lustre_raid6: 'raid',
+  lustre_raid10: 'raid',
+  lustre_raidz2: 'hba',
+  lustre_single: 'either',
+}
+
 /**
  * Resolve which controller class a topology may use.
  *
@@ -326,6 +351,9 @@ export function getControllerRequirement(
   if (topologyType === 'beegfs') {
     // No level supplied: fall back to the default level's class (beegfs_raid6 -> raid).
     return BEEGFS_CONTROLLER_REQUIREMENT[level as BeeGfsTopology] ?? 'raid'
+  }
+  if (topologyType === 'lustre') {
+    return LUSTRE_CONTROLLER_REQUIREMENT[level as LustreTopology] ?? 'raid'
   }
   return HBA_REQUIRED_TOPOLOGIES.includes(topologyType) ? 'hba' : 'raid'
 }
@@ -659,6 +687,26 @@ export interface BeeGfsOptions {
   tiering?: TieringConfig
 }
 
+/** Lustre configuration options */
+export interface LustreOptions {
+  /** Drives per OST (the local layout width). */
+  drivesPerOst: number
+  /** FLR mirror copies of each file: 1 = none, 2 = one extra copy (divides usable capacity). */
+  flrMirrors: 1 | 2
+  /** Expected file count, sizing the MDT advisory floor. */
+  expectedFiles: number
+  /** Number of MDTs the floor is divided across. */
+  mdtCount: number
+  /** Data-on-MDT payload per file in KiB (0 = off). */
+  domKiB: number
+  /** Extra informational reserve in percent beyond the modelled ldiskfs 5% / ZFS slop. */
+  fsOverheadPercent: number
+  /** Opt-in for configuring MDTs through tiering (fastTier = MDT, capacityTier = OST), as BeeGFS. */
+  metadataTargets: boolean
+  /** MDT configuration (fastTier = MDT, capacityTier = OST) */
+  tiering?: TieringConfig
+}
+
 /** PowerFlex configuration options */
 export interface PowerFlexOptions {
   /** Granularity level */
@@ -715,6 +763,7 @@ export const DEFAULT_S2D_OPTIONS: S2DOptions = {
   // Microsoft sizes rebuild reserve as one capacity drive per server (capped at 4).
   reserveStrategy: 'drive_failure',
   storageTiers: false,
+  mapMirrorPercent: 20,
 }
 
 /** Default RAID controller options */
@@ -808,6 +857,17 @@ export const DEFAULT_BEEGFS_OPTIONS: BeeGfsOptions = {
   storageBuddyMirror: false,
   metadataBuddyMirror: true,
   fsOverheadPercent: 2,
+  metadataTargets: false,
+}
+
+/** Lustre defaults: RAID6 8+2 OSTs, no FLR, 100 M files, a single MDT, DoM off. */
+export const DEFAULT_LUSTRE_OPTIONS: LustreOptions = {
+  drivesPerOst: 10,
+  flrMirrors: 1,
+  expectedFiles: 100_000_000,
+  mdtCount: 1,
+  domKiB: 0,
+  fsOverheadPercent: 0,
   metadataTargets: false,
 }
 

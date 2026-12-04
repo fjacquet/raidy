@@ -8,6 +8,7 @@ import type {
   BeeGfsOptions,
   CephOptions,
   LonghornOptions,
+  LustreOptions,
   NetAppOptions,
   NutanixOptions,
   ObjectScaleOptions,
@@ -113,6 +114,8 @@ export interface TopologyState {
   longhornOptions: LonghornOptions
   /** BeeGFS-specific options */
   beeGfsOptions: BeeGfsOptions
+  /** Lustre-specific options */
+  lustreOptions: LustreOptions
   /** PowerFlex-specific options */
   powerFlexOptions: PowerFlexOptions
   /** NetApp-specific options */

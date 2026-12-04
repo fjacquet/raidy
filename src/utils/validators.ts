@@ -3,13 +3,15 @@
  * Implements spec requirements for hardware/software validation.
  */
 
+import { MIN_DRIVES_PER_OST } from '@/engines/volumetry/strategies/lustre'
 import i18n from '@/i18n'
 import type { Drive } from '@/types/drive'
-import type { BeeGfsCapacityDetails } from '@/types/results'
+import type { BeeGfsCapacityDetails, LustreCapacityDetails } from '@/types/results'
 import type {
   BeeGfsOptions,
   CephOptions,
   ControllerType,
+  LustreOptions,
   NetAppOptions,
   PowerFlexOptions,
   S2DOptions,
@@ -55,6 +57,9 @@ export interface ValidationInput {
   beeGfsOptions?: BeeGfsOptions
   /** Engine-computed MDT advisory (volumetry.beeGfsDetails) — read-only for the validator. */
   beeGfsDetails?: BeeGfsCapacityDetails
+  lustreOptions?: LustreOptions
+  /** Engine-computed MDT advisory and OST count (volumetry.lustreDetails) — read-only. */
+  lustreDetails?: LustreCapacityDetails
 }
 
 /**
@@ -132,6 +137,15 @@ function validateControllerCompatibility(
       code: 'BEEGFS_RAID_TARGET_NEEDS_RAID_CONTROLLER',
       message: tv('beegfs.raidTargetNeedsRaidController', { level: topology.level }),
       recommendation: tv('beegfs.raidTargetNeedsRaidControllerRecommendation'),
+    }
+  }
+
+  if (requirement === 'raid' && isHba && topology.type === 'lustre') {
+    return {
+      severity: 'error',
+      code: 'LUSTRE_CONTROLLER_CLASS',
+      message: tv('lustre.raidTargetNeedsRaidController', { level: topology.level }),
+      recommendation: tv('lustre.raidTargetNeedsRaidControllerRecommendation'),
     }
   }
 
@@ -258,8 +272,14 @@ function validateCacheRatio(s2dOptions: S2DOptions): ValidationAlert | null {
  * - single parity: 3 nodes (supported but not recommended for clustered S2D)
  * - dual parity: 4 nodes
  * - mirror-accelerated parity: 4 nodes
+ * - nested mirror / nested MAP: exactly 2 nodes and at least 4 capacity drives per server
+ * - two-way MAP is flagged (one-failure tolerance); nested levels skip the 2-node nested hint
  */
-function validateS2DResiliency(topology: Topology, s2dOptions: S2DOptions): ValidationAlert[] {
+function validateS2DResiliency(
+  topology: Topology,
+  s2dOptions: S2DOptions,
+  driveCount: number,
+): ValidationAlert[] {
   if (topology.type !== 's2d') return []
 
   const alerts: ValidationAlert[] = []
@@ -300,6 +320,39 @@ function validateS2DResiliency(topology: Topology, s2dOptions: S2DOptions): Vali
     })
   }
 
+  // Nested resiliency is defined only for exactly two servers.
+  if ((level === 'nested_mirror' || level === 'nested_map') && faultDomains !== 2) {
+    alerts.push({
+      severity: 'error',
+      code: 'S2D_NESTED_EXACT_NODES',
+      message: tv('s2d.nestedExactNodes', { faultDomains }),
+      recommendation: tv('s2d.nestedExactNodesRecommendation'),
+    })
+  }
+  // Nested resiliency needs 4+ capacity drives per server (Microsoft Learn, nested resiliency).
+  // shortcut: counts all drives incl. hot spares and cache tier, so it can under-fire; refine when the validator input exposes the capacity-tier count
+  if (
+    (level === 'nested_mirror' || level === 'nested_map') &&
+    faultDomains > 0 &&
+    driveCount / faultDomains < 4
+  ) {
+    alerts.push({
+      severity: 'warning',
+      code: 'S2D_NESTED_MIN_DRIVES',
+      message: tv('s2d.nestedMinDrives'),
+      recommendation: tv('s2d.nestedMinDrivesRecommendation'),
+    })
+  }
+  // Two-way MAP mirror part tolerates only one failure.
+  if (level === 'map' && mirrorCopies === 2 && faultDomains >= 4) {
+    alerts.push({
+      severity: 'warning',
+      code: 'S2D_MAP_TWO_WAY',
+      message: tv('s2d.mapTwoWay'),
+      recommendation: tv('s2d.mapTwoWayRecommendation'),
+    })
+  }
+
   // Single parity is supported but discouraged for clustered S2D (tolerates only one failure).
   if (level === 'parity') {
     alerts.push({
@@ -311,7 +364,12 @@ function validateS2DResiliency(topology: Topology, s2dOptions: S2DOptions): Vali
   }
 
   // 2-node clusters should use nested resiliency to survive a drive failure during a node outage.
-  if (faultDomains === 2 && level !== 'simple') {
+  if (
+    faultDomains === 2 &&
+    level !== 'simple' &&
+    level !== 'nested_mirror' &&
+    level !== 'nested_map'
+  ) {
     alerts.push({
       severity: 'warning',
       code: 'S2D_2NODE_NESTED_RECOMMENDED',
@@ -549,6 +607,102 @@ function validateVsan(
 }
 
 /**
+ * Validate Lustre-specific configuration. A width below 4 on RAID6 / RAIDz2 is an `error`, so
+ * it blocks the calculation (hasBlockingErrors); the other alerts are advisory. The engine
+ * floors the width at the level minimum and stays finite on its own.
+ */
+function validateLustre(
+  topology: Topology,
+  lustreOptions?: LustreOptions,
+  lustreDetails?: LustreCapacityDetails,
+): ValidationAlert[] {
+  if (topology.type !== 'lustre' || !lustreOptions) return []
+
+  const alerts: ValidationAlert[] = []
+  const { drivesPerOst, flrMirrors } = lustreOptions
+
+  // RAID6 / RAIDz2 OSTs need at least 4 drives for a sensible geometry; wide OSTs rebuild slowly.
+  if (topology.level === 'lustre_raid6' || topology.level === 'lustre_raidz2') {
+    if (drivesPerOst < 4) {
+      alerts.push({
+        severity: 'error',
+        code: 'LUSTRE_OST_WIDTH',
+        message: tv('lustre.ostWidthTooNarrow', { drivesPerOst }),
+        recommendation: tv('lustre.ostWidthTooNarrowRecommendation'),
+      })
+    } else if (drivesPerOst > 24) {
+      alerts.push({
+        severity: 'warning',
+        code: 'LUSTRE_OST_WIDTH',
+        message: tv('lustre.ostWidthTooWide', { drivesPerOst }),
+        recommendation: tv('lustre.ostWidthTooWideRecommendation'),
+      })
+    }
+  }
+
+  // The real width is min(drivesPerOst, usable drives): a pool smaller than one OST cannot form
+  // the level, whatever drivesPerOst says. The engine reports zero usable in that case.
+  const minWidth = MIN_DRIVES_PER_OST[topology.level] ?? 1
+  const realWidth = lustreDetails?.realWidth
+  if (
+    realWidth !== undefined &&
+    realWidth > 0 &&
+    realWidth < minWidth &&
+    !alerts.some((a) => a.code === 'LUSTRE_OST_WIDTH')
+  ) {
+    alerts.push({
+      severity: 'error',
+      code: 'LUSTRE_OST_WIDTH',
+      message: tv('lustre.poolSmallerThanOst', { realWidth, minWidth }),
+      recommendation: tv('lustre.poolSmallerThanOstRecommendation'),
+    })
+  }
+
+  // Drives that do not fill a whole OST hold no data (capacity is computed on whole OSTs).
+  if (lustreDetails && lustreDetails.strandedDrives > 0) {
+    alerts.push({
+      severity: 'warning',
+      code: 'LUSTRE_STRANDED_DRIVES',
+      message: tv('lustre.strandedDrives', {
+        stranded: lustreDetails.strandedDrives,
+        drivesPerOst,
+      }),
+    })
+  }
+
+  // FLR mirrors place copies on different OSTs: one OST cannot hold both. The OST count comes
+  // from the engine (getLustreOstLayout); without a result there is nothing to check.
+  if (flrMirrors === 2 && lustreDetails && lustreDetails.ostCount < 2) {
+    alerts.push({
+      severity: 'warning',
+      code: 'LUSTRE_FLR_MIN_OSTS',
+      message: tv('lustre.flrMinOsts', { ostCount: lustreDetails.ostCount }),
+      recommendation: tv('lustre.flrMinOstsRecommendation'),
+    })
+  }
+
+  if (lustreDetails?.status === 'unconfigured') {
+    alerts.push({
+      severity: 'info',
+      code: 'LUSTRE_NO_MDT',
+      message: tv('lustre.noMdt'),
+      recommendation: tv('lustre.noMdtRecommendation'),
+    })
+  } else if (lustreDetails?.status === 'under') {
+    alerts.push({
+      severity: 'warning',
+      code: 'LUSTRE_MDT_UNDER',
+      message: tv('lustre.mdtUnder', {
+        floor: formatBytes(lustreDetails.mdtFloorBytes, 'decimal'),
+      }),
+      recommendation: tv('lustre.mdtUnderRecommendation'),
+    })
+  }
+
+  return alerts
+}
+
+/**
  * Validate BeeGFS-specific configuration.
  *
  * These are the *advisory* layer on top of the engine's zero-state handling
@@ -662,7 +816,7 @@ export function validateConfiguration(input: ValidationInput): ValidationAlert[]
     const cacheRatioAlert = validateCacheRatio(input.s2dOptions)
     if (cacheRatioAlert) alerts.push(cacheRatioAlert)
 
-    alerts.push(...validateS2DResiliency(input.topology, input.s2dOptions))
+    alerts.push(...validateS2DResiliency(input.topology, input.s2dOptions, input.driveCount))
   }
 
   // Ceph-specific
@@ -720,6 +874,11 @@ export function validateConfiguration(input: ValidationInput): ValidationAlert[]
       input.beeGfsDetails,
     )
     alerts.push(...beeGfsAlerts)
+  }
+
+  // Lustre-specific (OST width, FLR placement, MDT floor)
+  if (input.topology.type === 'lustre') {
+    alerts.push(...validateLustre(input.topology, input.lustreOptions, input.lustreDetails))
   }
 
   // Sort by severity: error > warning > info
