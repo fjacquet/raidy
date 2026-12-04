@@ -34,10 +34,10 @@ export const s2dPerformanceStrategy: PerformanceStrategy = {
       case 'map':
         return mirrorCopies + 0.5 // Mirror-Accelerated Parity (mostly mirror-tier writes)
 
-      // shortcut: nested write penalty not sourced from Microsoft, revisit if a vendor figure appears
       case 'nested_mirror':
         return 4.0 // Four copies, independent of mirrorCopies
 
+      // shortcut: the 0.5 parity surcharge is our modelling choice (4.0 is Microsoft-sourced), revisit if a vendor figure appears
       case 'nested_map':
         return 4.5 // Four-copy mirror tier + 0.5 parity surcharge (same convention as map)
 

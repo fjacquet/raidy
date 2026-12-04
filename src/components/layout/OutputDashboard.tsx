@@ -57,7 +57,7 @@ export function OutputDashboard() {
   // Determine mirror copies for mirror-based topologies
   const mirrorCopies = (() => {
     const level = topology.level.toLowerCase()
-    if (topology.type === 's2d' && level === 'nested_mirror') return 4
+    // Nested S2D levels are not modelled as N-way mirror groups; tolerance comes from getParityDrives.
     // S2D mirror/MAP: use explicit mirrorCopies setting
     if (topology.type === 's2d' && (level === 'mirror' || level === 'map')) {
       return s2dOptions.mirrorCopies
