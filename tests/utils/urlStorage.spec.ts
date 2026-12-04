@@ -409,6 +409,7 @@ describe('URL Storage - Platform Options Persistence (Task 9)', () => {
         rebuildReserve: false,
         reserveStrategy: 'drive_failure',
         storageTiers: true,
+        mapMirrorPercent: 20,
         tieringConfig: {
           enabled: true,
           fastTier: { driveId: 'nvme-x', driveCount: 2 },

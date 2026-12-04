@@ -37,6 +37,8 @@ export type S2DTopology =
   | 'parity' // Single parity
   | 'dual_parity' // Dual parity (erasure coding)
   | 'map' // Mirror-Accelerated Parity
+  | 'nested_mirror' // Nested two-way mirror (exactly 2 servers)
+  | 'nested_map' // Nested mirror-accelerated parity (exactly 2 servers)
 
 /** Proprietary RAID implementations */
 export type ProprietaryRaid =
@@ -232,6 +234,8 @@ export interface S2DOptions {
   storageTiers: boolean
   /** Tiering configuration (when storageTiers is true) */
   tieringConfig?: TieringConfig
+  /** Mirror share of a MAP / nested MAP volume, in percent */
+  mapMirrorPercent: 10 | 20 | 30
 }
 
 /** HBA types for direct disk passthrough (required for ZFS, vSAN, S2D, etc.) */
@@ -715,6 +719,7 @@ export const DEFAULT_S2D_OPTIONS: S2DOptions = {
   // Microsoft sizes rebuild reserve as one capacity drive per server (capped at 4).
   reserveStrategy: 'drive_failure',
   storageTiers: false,
+  mapMirrorPercent: 20,
 }
 
 /** Default RAID controller options */

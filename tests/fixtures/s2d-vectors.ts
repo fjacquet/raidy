@@ -103,4 +103,36 @@ export const s2dVectors: PlatformVector[] = [
     url: 'https://learn.microsoft.com/en-us/windows-server/storage/refs/mirror-accelerated-parity',
     overrides: { s2dOptions: { ...DEFAULT_S2D_OPTIONS, faultDomains: 7 } },
   },
+  {
+    // Microsoft nested two-way mirror (2 servers): 25% efficiency (four copies).
+    // Reserve pipeline: 8 raw drives - 2-drive rebuild reserve (min(faultDomains=2, 4)) = 6 TB
+    // pool; × 0.25 = 1.5 TB after parity; - 277 GB infra reserve; × 0.98 for ReFS.
+    name: 'S2D nested mirror, 8 drives, 2 servers',
+    topology: s2d('nested_mirror'),
+    drives: 8,
+    serverCount: 2,
+    driveSize: TB,
+    expectedUsable: 1_198_540_000_000,
+    tolerance: 0.01,
+    source: 'Microsoft Learn — Nested resiliency for Azure Local (nested two-way mirror = 25%)',
+    url: 'https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency',
+    overrides: { s2dOptions: { ...DEFAULT_S2D_OPTIONS, faultDomains: 2 } },
+  },
+  {
+    // Microsoft nested MAP table: 7+ drives per server, 20% mirror = 37.5% efficiency
+    // (8 per server is capped to the 7+ row).
+    // Reserve pipeline: 16 raw drives - 2-drive rebuild reserve = 14 TB pool; × 0.375 = 5.25 TB
+    // after parity; - 277 GB infra reserve; × 0.98 for ReFS.
+    name: 'S2D nested MAP, 16 drives (8 per server), 2 servers, 20% mirror',
+    topology: s2d('nested_map'),
+    drives: 16,
+    serverCount: 2,
+    driveSize: TB,
+    expectedUsable: 4_873_540_000_000,
+    tolerance: 0.01,
+    source:
+      'Microsoft Learn — Nested resiliency for Azure Local (nested mirror-accelerated parity, 7+ drives, 20% mirror = 37.5%)',
+    url: 'https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency',
+    overrides: { s2dOptions: { ...DEFAULT_S2D_OPTIONS, faultDomains: 2 } },
+  },
 ]

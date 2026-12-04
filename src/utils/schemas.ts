@@ -47,7 +47,15 @@ const TopologySchema = z.discriminatedUnion('type', [
   }),
   z.object({
     type: z.literal('s2d'),
-    level: z.enum(['simple', 'mirror', 'parity', 'dual_parity', 'map']),
+    level: z.enum([
+      'simple',
+      'mirror',
+      'parity',
+      'dual_parity',
+      'map',
+      'nested_mirror',
+      'nested_map',
+    ]),
   }),
   z.object({
     type: z.literal('proprietary'),
@@ -172,6 +180,8 @@ const S2DOptionsSchema = z.object({
   reserveStrategy: z.enum(['drive_failure', 'node_failure']),
   storageTiers: z.boolean(),
   tieringConfig: TieringConfigSchema.optional(),
+  // Default keeps URLs saved before this field existed parsing (nested z.object requires keys).
+  mapMirrorPercent: z.union([z.literal(10), z.literal(20), z.literal(30)]).default(20),
 })
 
 /**
