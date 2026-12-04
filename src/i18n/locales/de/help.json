@@ -55,7 +55,8 @@
   },
   "s2d": {
     "reserve": "S2D reserviert pro Knoten eine Laufwerksäquivalent-Kapazität für automatischen Rebuild. Diese Reserve wird vor der Berechnung der nutzbaren Kapazität abgezogen.",
-    "map": "Mirror-Accelerated Parity (MAP) kombiniert eine schnelle Spiegel-Schicht (ca. 20 %) mit einer kapazitätseffizienten Paritäts-Schicht (ca. 80 %) und bietet ein ausgewogenes Verhältnis von Leistung und Effizienz."
+    "map": "Mirror-Accelerated Parity (MAP) kombiniert eine schnelle Spiegel-Schicht mit einer kapazitätseffizienten Paritäts-Schicht und bietet ein ausgewogenes Verhältnis von Leistung und Effizienz. Der Spiegelanteil ist konfigurierbar (10, 20 oder 30 %, Standard 20 %).",
+    "mapMirrorPercent": "Anteil des Volumes auf der Spiegel-Schicht. Microsoft empfiehlt etwa 20 % für allgemeine Workloads; ein größerer Anteil ist schneller, aber weniger effizient."
   },
   "nutanix": {
     "ec": "Erasure Coding (EC-X): RF2 mit EC(4/1) erreicht ca. 80 % Effizienz. RF3 mit EC(4/2) erreicht ca. 67 % Effizienz. EC gilt nur für kalte Daten; heiße Daten bleiben repliziert.",

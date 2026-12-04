@@ -178,6 +178,16 @@ export const TOPOLOGY_LEVELS: { [T in TopologyType]: LevelOption<T>[] } = {
       labelKey: 's2d.map.label',
       descriptionKey: 's2d.map.description',
     },
+    {
+      value: 'nested_mirror',
+      labelKey: 's2d.nested_mirror.label',
+      descriptionKey: 's2d.nested_mirror.description',
+    },
+    {
+      value: 'nested_map',
+      labelKey: 's2d.nested_map.label',
+      descriptionKey: 's2d.nested_map.description',
+    },
   ],
   vsan_osa: [
     {

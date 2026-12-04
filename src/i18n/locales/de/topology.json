@@ -3,7 +3,7 @@
     "label": "Speichertyp",
     "standard": "RAID",
     "zfs": "ZFS",
-    "s2d": "S2D",
+    "s2d": "Azure Local / S2D",
     "vsan_esa": "vSAN ESA",
     "vsan_osa": "vSAN OSA",
     "ceph": "Ceph",
@@ -157,12 +157,21 @@
       "label": "MAP",
       "description": "Spiegel-beschleunigte Parität"
     },
+    "nested_mirror": {
+      "label": "Verschachtelter Zwei-Wege-Spiegel",
+      "description": "Vier Kopien, 25 %, genau 2 Knoten"
+    },
+    "nested_map": {
+      "label": "Verschachteltes MAP",
+      "description": "Verschachtelte spiegelbeschleunigte Parität, genau 2 Knoten"
+    },
     "faultDomains": "Fehlerdomänen (Knoten)",
     "mirrorCopies": "Spiegelkopien",
     "2way": "2-Wege",
     "3way": "3-Wege",
     "rebuildReserve": "Rebuild-Reserve (1 Laufwerk/Knoten, max. 4)",
-    "storageTiers": "Speicherebenen aktiviert"
+    "storageTiers": "Speicherebenen aktiviert",
+    "mapMirrorPercent": "MAP-Spiegelanteil"
   },
   "vsanOsa": {
     "title": "vSAN OSA-Optionen",

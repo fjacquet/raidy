@@ -9,7 +9,7 @@
  * rather than `undefined`.
  */
 
-import { compressToEncodedURIComponent } from 'lz-string'
+import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useConfigStore } from '@/store'
 import { DEFAULT_BEEGFS_OPTIONS } from '@/types'
@@ -364,5 +364,48 @@ describe('Config store URL persistence — hostile links are rejected at the pro
     expect(useConfigStore.getState().cephOptions.safeCapacityThreshold).toBe(before)
     expect(consoleErrorSpy).toHaveBeenCalled()
     consoleErrorSpy.mockRestore()
+  })
+
+  describe('S2D mapMirrorPercent', () => {
+    const persistedState = () => {
+      const raw = new URLSearchParams(window.location.hash.slice(1)).get('raidy') ?? ''
+      return JSON.parse(decompressFromEncodedURIComponent(raw) ?? '{}').state ?? {}
+    }
+
+    it('default config does not persist s2dOptions (so the default 20 is never in the hash)', () => {
+      useConfigStore.setState({ topology: { type: 's2d', level: 'nested_map' } })
+      useConfigStore.getState().setS2DOptions({ faultDomains: 2 })
+      useConfigStore.getState().setS2DOptions({ faultDomains: 4 }) // back to the default object
+      expect(persistedState().topology).toEqual({ type: 's2d', level: 'nested_map' }) // not vacuous
+      expect(persistedState().s2dOptions).toBeUndefined()
+    })
+
+    it('a non-default share (30) round-trips', async () => {
+      useConfigStore.getState().setS2DOptions({ faultDomains: 2, mapMirrorPercent: 30 })
+      expect(persistedState().s2dOptions.mapMirrorPercent).toBe(30)
+      const shared = window.location.hash
+      useConfigStore.getState().resetToDefaults()
+      window.location.hash = shared
+      await useConfigStore.persist.rehydrate()
+      expect(useConfigStore.getState().s2dOptions.mapMirrorPercent).toBe(30)
+    })
+
+    it('an old URL saved without the field loads with 20', async () => {
+      const old = {
+        s2dOptions: {
+          faultDomains: 2,
+          mirrorCopies: 2,
+          rebuildReserve: true,
+          reserveStrategy: 'node_failure',
+          storageTiers: false,
+        },
+      }
+      window.location.hash = `#raidy=${compressToEncodedURIComponent(
+        JSON.stringify({ state: old, version: 1 }),
+      )}`
+      await useConfigStore.persist.rehydrate()
+      expect(useConfigStore.getState().s2dOptions.faultDomains).toBe(2)
+      expect(useConfigStore.getState().s2dOptions.mapMirrorPercent).toBe(20)
+    })
   })
 })

@@ -3,7 +3,7 @@
     "label": "Tipo di storage",
     "standard": "RAID",
     "zfs": "ZFS",
-    "s2d": "S2D",
+    "s2d": "Azure Local / S2D",
     "vsan_esa": "vSAN ESA",
     "vsan_osa": "vSAN OSA",
     "ceph": "Ceph",
@@ -157,12 +157,21 @@
       "label": "MAP",
       "description": "Parità accelerata da mirror"
     },
+    "nested_mirror": {
+      "label": "Mirror a due vie annidato",
+      "description": "Quattro copie, 25%, esattamente 2 nodi"
+    },
+    "nested_map": {
+      "label": "MAP annidato",
+      "description": "Parità accelerata da mirror annidata, esattamente 2 nodi"
+    },
     "faultDomains": "Domini di errore (Nodi)",
     "mirrorCopies": "Copie mirror",
     "2way": "2 vie",
     "3way": "3 vie",
     "rebuildReserve": "Riserva ricostruzione (1 disco/nodo, max 4)",
-    "storageTiers": "Livelli storage abilitati"
+    "storageTiers": "Livelli storage abilitati",
+    "mapMirrorPercent": "Quota mirror del MAP"
   },
   "vsanOsa": {
     "title": "Opzioni vSAN OSA",

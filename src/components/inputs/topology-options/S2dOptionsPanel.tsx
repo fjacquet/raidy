@@ -69,6 +69,21 @@ export function S2dOptionsPanel({ topology }: S2dOptionsPanelProps) {
         </div>
       )}
 
+      {(topology.level === 'map' || topology.level === 'nested_map') && (
+        <div className="space-y-2">
+          <Label tooltip={th('s2d.mapMirrorPercent')}>{t('s2d.mapMirrorPercent')}</Label>
+          <SegmentedControl
+            value={String(s2dOptions.mapMirrorPercent)}
+            options={[
+              { value: '10', label: '10%' },
+              { value: '20', label: '20%' },
+              { value: '30', label: '30%' },
+            ]}
+            onChange={(v) => setS2DOptions({ mapMirrorPercent: Number(v) as 10 | 20 | 30 })}
+          />
+        </div>
+      )}
+
       <Toggle
         id="s2d-reserve"
         label={t('s2d.rebuildReserve')}
