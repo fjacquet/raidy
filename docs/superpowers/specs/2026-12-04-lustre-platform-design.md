@@ -40,6 +40,11 @@ metadata (MDT, sized from object count) from data (OST), and each OST sits on a 
 - Non-goal: PowerScale (not Lustre), HSM, LNet performance modelling, vendor distributions' specifics.
 - Anti-goal: presenting the MDT rule "1 to 2% of OST" as a formula (the research calls it a sanity check).
 
+## Revisions made while planning
+
+- No `backend` option: the level encodes it (`lustre_raidz2` is ZFS, the others ldiskfs).
+- `flrMirrors` is 1 or 2 (the resilience worker pairs copies; three-way pairing is unsupported).
+
 ## Left to the builder
 
 Follow the BeeGFS design (`docs/superpowers/specs/2026-08-03-beegfs-sizing-design.md`) for the
