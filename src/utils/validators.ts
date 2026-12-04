@@ -606,11 +606,11 @@ function validateVsan(
 }
 
 /**
- * Validate Lustre-specific configuration. Advisory only: the engine floors the OST width and
- * stays finite on its own, and alerts are not rendered in the UI today.
+ * Validate Lustre-specific configuration. A width below 4 on RAID6 / RAIDz2 is an `error`, so
+ * it blocks the calculation (hasBlockingErrors); the other alerts are advisory. The engine
+ * floors the width at the level minimum and stays finite on its own.
  */
 function validateLustre(
-  driveCount: number,
   topology: Topology,
   lustreOptions?: LustreOptions,
   lustreDetails?: LustreCapacityDetails,
@@ -639,20 +639,25 @@ function validateLustre(
     }
   }
 
-  // FLR mirrors place copies on different OSTs: one OST cannot hold both.
-  const ostCount =
-    lustreDetails?.ostCount ??
-    (drivesPerOst > 0 ? Math.floor(driveCount / Math.min(drivesPerOst, driveCount || 1)) : 0)
-  if (flrMirrors === 2 && ostCount < 2) {
+  // FLR mirrors place copies on different OSTs: one OST cannot hold both. The OST count comes
+  // from the engine (getLustreOstLayout); without a result there is nothing to check.
+  if (flrMirrors === 2 && lustreDetails && lustreDetails.ostCount < 2) {
     alerts.push({
       severity: 'warning',
       code: 'LUSTRE_FLR_MIN_OSTS',
-      message: tv('lustre.flrMinOsts', { ostCount }),
+      message: tv('lustre.flrMinOsts', { ostCount: lustreDetails.ostCount }),
       recommendation: tv('lustre.flrMinOstsRecommendation'),
     })
   }
 
-  if (lustreDetails?.status === 'under' || lustreDetails?.status === 'unconfigured') {
+  if (lustreDetails?.status === 'unconfigured') {
+    alerts.push({
+      severity: 'info',
+      code: 'LUSTRE_NO_MDT',
+      message: tv('lustre.noMdt'),
+      recommendation: tv('lustre.noMdtRecommendation'),
+    })
+  } else if (lustreDetails?.status === 'under') {
     alerts.push({
       severity: 'warning',
       code: 'LUSTRE_MDT_UNDER',
@@ -842,9 +847,7 @@ export function validateConfiguration(input: ValidationInput): ValidationAlert[]
 
   // Lustre-specific (OST width, FLR placement, MDT floor)
   if (input.topology.type === 'lustre') {
-    alerts.push(
-      ...validateLustre(input.driveCount, input.topology, input.lustreOptions, input.lustreDetails),
-    )
+    alerts.push(...validateLustre(input.topology, input.lustreOptions, input.lustreDetails))
   }
 
   // Sort by severity: error > warning > info

@@ -36,14 +36,16 @@
   "lustre": {
     "raidTargetNeedsRaidController": "Lustre {{level}}: HBA detected. A local hardware RAID OST must sit behind a RAID controller, not an IT-mode HBA.",
     "raidTargetNeedsRaidControllerRecommendation": "Select a RAID controller (PERC, LSI) or switch the level to lustre_raidz2, which does require an IT-mode HBA.",
-    "ostWidthTooNarrow": "Lustre OST width of {{drivesPerOst}} drive(s) is too narrow for RAID6 / RAIDz2 (minimum 4); the engine floors the width.",
+    "ostWidthTooNarrow": "Lustre OST width of {{drivesPerOst}} drive(s) is below the RAID6 / RAIDz2 minimum of 4; the engine computes capacity at 4 drives.",
     "ostWidthTooNarrowRecommendation": "Set drives per OST to at least 4 (typically 8+2 for RAID6, 10 for RAIDz2).",
     "ostWidthTooWide": "Lustre OST width of {{drivesPerOst}} drives is above 24: rebuilds are long and the exposure window grows.",
     "ostWidthTooWideRecommendation": "Use narrower OSTs (8 to 12 drives) and more OSTs.",
     "flrMinOsts": "FLR mirroring needs at least 2 OSTs to hold two copies ({{ostCount}} configured).",
     "flrMinOstsRecommendation": "Add drives to form a second OST or disable FLR mirroring.",
-    "mdtUnder": "Metadata target capacity is below the estimated MDT floor of {{floor}}, or no MDT is configured.",
-    "mdtUnderRecommendation": "Enable metadata targets and size the fast tier above the MDT floor."
+    "mdtUnder": "Metadata target capacity is below the estimated MDT floor of {{floor}}.",
+    "mdtUnderRecommendation": "Enable metadata targets and size the fast tier above the MDT floor.",
+    "noMdt": "Metadata targets are not configured: enable metadata targets to size the MDT.",
+    "noMdtRecommendation": "Enable metadata targets and size the fast tier above the MDT floor."
   },
   "ceph": {
     "ramLow": "Ceph: Insufficient RAM per OSD ({{ramPerOsd}} GB). Minimum recommended: 2 GB/OSD.",

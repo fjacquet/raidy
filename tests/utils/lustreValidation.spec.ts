@@ -56,37 +56,38 @@ describe('LUSTRE_OST_WIDTH', () => {
 })
 
 describe('LUSTRE_FLR_MIN_OSTS', () => {
+  const flr = (ostCount: number, flrMirrors: 1 | 2 = 2) =>
+    find(
+      run('lustre_raid6', { flrMirrors }, { lustreDetails: details({ ostCount }) }),
+      'LUSTRE_FLR_MIN_OSTS',
+    )
   it('warns when FLR x2 has fewer than 2 OSTs', () => {
-    const a = run('lustre_raid6', { flrMirrors: 2, drivesPerOst: 10 }, { driveCount: 10 })
-    expect(find(a, 'LUSTRE_FLR_MIN_OSTS')?.severity).toBe('warning')
+    expect(flr(1)?.severity).toBe('warning')
   })
-  it('uses the engine ostCount when present', () => {
-    const a = run('lustre_raid6', { flrMirrors: 2 }, { lustreDetails: details({ ostCount: 1 }) })
-    expect(find(a, 'LUSTRE_FLR_MIN_OSTS')).toBeDefined()
-  })
-  it('is silent with 2 OSTs or without FLR', () => {
-    expect(
-      find(
-        run('lustre_raid6', { flrMirrors: 2, drivesPerOst: 10 }, { driveCount: 20 }),
-        'LUSTRE_FLR_MIN_OSTS',
-      ),
-    ).toBeUndefined()
-    expect(
-      find(run('lustre_raid6', { flrMirrors: 1 }, { driveCount: 10 }), 'LUSTRE_FLR_MIN_OSTS'),
-    ).toBeUndefined()
+  it('is silent with 2 OSTs, without FLR, or without an engine result', () => {
+    expect(flr(2)).toBeUndefined()
+    expect(flr(1, 1)).toBeUndefined()
+    expect(find(run('lustre_raid6', { flrMirrors: 2 }), 'LUSTRE_FLR_MIN_OSTS')).toBeUndefined()
   })
 })
 
-describe('LUSTRE_MDT_UNDER', () => {
-  it('warns on under and unconfigured, not on ok or absent details', () => {
-    for (const status of ['under', 'unconfigured'] as const) {
-      const a = run('lustre_raid6', {}, { lustreDetails: details({ status }) })
-      expect(find(a, 'LUSTRE_MDT_UNDER')?.severity).toBe('warning')
+describe('LUSTRE_MDT_UNDER / LUSTRE_NO_MDT', () => {
+  const at = (status: LustreCapacityDetails['status']) =>
+    run('lustre_raid6', {}, { lustreDetails: details({ status }) })
+  it('under is a warning', () => {
+    expect(find(at('under'), 'LUSTRE_MDT_UNDER')?.severity).toBe('warning')
+  })
+  it('unconfigured (the default) is info only, never a warning', () => {
+    const a = at('unconfigured')
+    expect(find(a, 'LUSTRE_NO_MDT')?.severity).toBe('info')
+    expect(find(a, 'LUSTRE_MDT_UNDER')).toBeUndefined()
+    expect(a.some((x) => x.severity === 'warning' && x.code.includes('MDT'))).toBe(false)
+  })
+  it('ok or absent details raise nothing', () => {
+    for (const a of [at('ok'), run('lustre_raid6', {})]) {
+      expect(find(a, 'LUSTRE_MDT_UNDER')).toBeUndefined()
+      expect(find(a, 'LUSTRE_NO_MDT')).toBeUndefined()
     }
-    expect(
-      find(run('lustre_raid6', {}, { lustreDetails: details({}) }), 'LUSTRE_MDT_UNDER'),
-    ).toBeUndefined()
-    expect(find(run('lustre_raid6', {}), 'LUSTRE_MDT_UNDER')).toBeUndefined()
   })
 })
 

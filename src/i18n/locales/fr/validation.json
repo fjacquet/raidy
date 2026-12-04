@@ -36,14 +36,16 @@
   "lustre": {
     "raidTargetNeedsRaidController": "Lustre {{level}} : HBA détecté. Un OST RAID matériel local doit se trouver derrière un contrôleur RAID, pas un HBA en mode IT.",
     "raidTargetNeedsRaidControllerRecommendation": "Sélectionnez un contrôleur RAID (PERC, LSI) ou passez au niveau lustre_raidz2, qui exige un HBA en mode IT.",
-    "ostWidthTooNarrow": "Une largeur d'OST Lustre de {{drivesPerOst}} disque(s) est trop étroite pour RAID6 / RAIDz2 (minimum 4) ; le moteur relève la largeur.",
+    "ostWidthTooNarrow": "Une largeur d'OST Lustre de {{drivesPerOst}} disque(s) est inférieure au minimum RAID6 / RAIDz2 de 4 ; le moteur calcule la capacité à 4 disques.",
     "ostWidthTooNarrowRecommendation": "Définissez au moins 4 disques par OST (typiquement 8+2 en RAID6, 10 en RAIDz2).",
     "ostWidthTooWide": "Une largeur d'OST Lustre de {{drivesPerOst}} disques dépasse 24 : les reconstructions sont longues et la fenêtre d'exposition s'allonge.",
     "ostWidthTooWideRecommendation": "Utilisez des OST plus étroits (8 à 12 disques) et davantage d'OST.",
     "flrMinOsts": "Le miroir FLR exige au moins 2 OST pour porter deux copies ({{ostCount}} configuré(s)).",
     "flrMinOstsRecommendation": "Ajoutez des disques pour former un second OST ou désactivez le miroir FLR.",
-    "mdtUnder": "La capacité des cibles de métadonnées est inférieure au plancher MDT estimé de {{floor}}, ou aucun MDT n'est configuré.",
-    "mdtUnderRecommendation": "Activez les cibles de métadonnées et dimensionnez le tier rapide au-dessus du plancher MDT."
+    "mdtUnder": "La capacité des cibles de métadonnées est inférieure au plancher MDT estimé de {{floor}}.",
+    "mdtUnderRecommendation": "Activez les cibles de métadonnées et dimensionnez le tier rapide au-dessus du plancher MDT.",
+    "noMdt": "Aucune cible de métadonnées configurée : activez les cibles de métadonnées pour dimensionner le MDT.",
+    "noMdtRecommendation": "Activez les cibles de métadonnées et dimensionnez le tier rapide au-dessus du plancher MDT."
   },
   "ceph": {
     "ramLow": "Ceph: RAM insuffisante par OSD ({{ramPerOsd}} Go). Minimum recommandé: 2 Go/OSD.",
