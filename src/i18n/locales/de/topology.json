@@ -158,7 +158,7 @@
       "description": "Spiegel-beschleunigte Parität"
     },
     "nested_mirror": {
-      "label": "Verschachtelter Zwei-Wege-Spiegel",
+      "label": "Verschachtelter 2-Wege-Spiegel",
       "description": "Vier Kopien, 25 %, genau 2 Knoten"
     },
     "nested_map": {

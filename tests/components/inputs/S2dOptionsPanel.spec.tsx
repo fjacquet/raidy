@@ -31,13 +31,15 @@ const mockStore = useConfigStore as unknown as Mock
 
 function setup(level: 'mirror' | 'map' | 'nested_map' | 'nested_mirror') {
   const setS2DOptions = vi.fn()
+  const setTopology = vi.fn()
   mockStore.mockReturnValue({
     s2dOptions: { ...DEFAULT_S2D_OPTIONS, faultDomains: 2 },
     serverCount: 2,
     setS2DOptions,
+    setTopology,
   })
   render(<S2dOptionsPanel topology={{ type: 's2d', level }} />)
-  return setS2DOptions
+  return Object.assign(setS2DOptions, { setTopology })
 }
 
 describe('S2dOptionsPanel mirror share', () => {
@@ -52,5 +54,26 @@ describe('S2dOptionsPanel mirror share', () => {
   it.each(['mirror', 'nested_mirror'] as const)('is absent for %s', (level) => {
     setup(level)
     expect(screen.queryByText('s2d.mapMirrorPercent')).not.toBeInTheDocument()
+  })
+})
+
+describe('S2dOptionsPanel nested snap', () => {
+  const setNodes = (v: string) =>
+    fireEvent.change(screen.getByRole('spinbutton'), { target: { value: v } })
+
+  it.each([
+    ['nested_mirror', 'mirror'],
+    ['nested_map', 'map'],
+  ] as const)('%s snaps to %s when nodes leave 2', (level, snapped) => {
+    const set = setup(level)
+    setNodes('4')
+    expect(set).toHaveBeenCalledWith({ faultDomains: 4 })
+    expect(set.setTopology).toHaveBeenCalledWith({ type: 's2d', level: snapped })
+  })
+
+  it('does not snap when staying at 2 or on a non-nested level', () => {
+    const nested = setup('nested_map')
+    setNodes('2')
+    expect(nested.setTopology).not.toHaveBeenCalled()
   })
 })

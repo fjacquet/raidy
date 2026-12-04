@@ -34,7 +34,7 @@ const S2D_DEFAULT_TIERING = {
 export function S2dOptionsPanel({ topology }: S2dOptionsPanelProps) {
   const { t } = useTranslation('topology')
   const { t: th } = useTranslation('help')
-  const { s2dOptions, serverCount, setS2DOptions } = useConfigStore()
+  const { s2dOptions, serverCount, setS2DOptions, setTopology } = useConfigStore()
 
   return (
     <div className="space-y-4 pt-3 border-t border-slate-200 dark:border-surface-700">
@@ -51,7 +51,14 @@ export function S2dOptionsPanel({ topology }: S2dOptionsPanelProps) {
           value={s2dOptions.faultDomains}
           min={2}
           max={16}
-          onChange={(v) => setS2DOptions({ faultDomains: v })}
+          onChange={(v) => {
+            setS2DOptions({ faultDomains: v })
+            // Nested levels exist only at 2 nodes; snap back so results never silently stay nested.
+            if (v !== 2 && topology.level === 'nested_mirror')
+              setTopology({ type: 's2d', level: 'mirror' })
+            if (v !== 2 && topology.level === 'nested_map')
+              setTopology({ type: 's2d', level: 'map' })
+          }}
         />
       </div>
 
