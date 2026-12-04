@@ -979,6 +979,34 @@ describe('Validators - S2D Resiliency', () => {
     expect(alert?.severity).toBe('error')
   })
 
+  it.each(['nested_mirror', 'nested_map'] as const)(
+    'requires exactly 2 nodes for %s (S2D_NESTED_EXACT_NODES)',
+    (level) => {
+      for (const faultDomains of [3, 4]) {
+        const alert = validateConfiguration(createS2DInput(level, { faultDomains })).find(
+          (a) => a.code === 'S2D_NESTED_EXACT_NODES',
+        )
+        expect(alert?.severity).toBe('error')
+      }
+      const ok = validateConfiguration(createS2DInput(level, { faultDomains: 2 }))
+      expect(ok.find((a) => a.code === 'S2D_NESTED_EXACT_NODES')).toBeUndefined()
+    },
+  )
+
+  it('warns on nested_map with fewer than 4 drives per server (S2D_NESTED_MIN_DRIVES)', () => {
+    const low = validateConfiguration(createS2DInput('nested_map', { faultDomains: 2 }, 6))
+    expect(low.find((a) => a.code === 'S2D_NESTED_MIN_DRIVES')?.severity).toBe('warning')
+    const ok = validateConfiguration(createS2DInput('nested_map', { faultDomains: 2 }, 8))
+    expect(ok.find((a) => a.code === 'S2D_NESTED_MIN_DRIVES')).toBeUndefined()
+  })
+
+  it('warns on two-way MAP, not three-way (S2D_MAP_TWO_WAY)', () => {
+    const two = validateConfiguration(createS2DInput('map', { mirrorCopies: 2, faultDomains: 4 }))
+    expect(two.find((a) => a.code === 'S2D_MAP_TWO_WAY')?.severity).toBe('warning')
+    const three = validateConfiguration(createS2DInput('map', { mirrorCopies: 3, faultDomains: 4 }))
+    expect(three.find((a) => a.code === 'S2D_MAP_TWO_WAY')).toBeUndefined()
+  })
+
   it('discourages single parity for clustered S2D (S2D_SINGLE_PARITY_DISCOURAGED)', () => {
     const alerts = validateConfiguration(createS2DInput('parity', { faultDomains: 4 }))
     const alert = alerts.find((a) => a.code === 'S2D_SINGLE_PARITY_DISCOURAGED')

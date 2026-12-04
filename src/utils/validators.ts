@@ -259,7 +259,11 @@ function validateCacheRatio(s2dOptions: S2DOptions): ValidationAlert | null {
  * - dual parity: 4 nodes
  * - mirror-accelerated parity: 4 nodes
  */
-function validateS2DResiliency(topology: Topology, s2dOptions: S2DOptions): ValidationAlert[] {
+function validateS2DResiliency(
+  topology: Topology,
+  s2dOptions: S2DOptions,
+  driveCount: number,
+): ValidationAlert[] {
   if (topology.type !== 's2d') return []
 
   const alerts: ValidationAlert[] = []
@@ -297,6 +301,34 @@ function validateS2DResiliency(topology: Topology, s2dOptions: S2DOptions): Vali
       code: 'S2D_MAP_MIN_NODES',
       message: tv('s2d.mapMinNodes', { faultDomains }),
       recommendation: tv('s2d.mapMinNodesRecommendation'),
+    })
+  }
+
+  // Nested resiliency is defined only for exactly two servers.
+  if ((level === 'nested_mirror' || level === 'nested_map') && faultDomains !== 2) {
+    alerts.push({
+      severity: 'error',
+      code: 'S2D_NESTED_EXACT_NODES',
+      message: tv('s2d.nestedExactNodes', { faultDomains }),
+      recommendation: tv('s2d.nestedExactNodesRecommendation'),
+    })
+  }
+  // Nested MAP needs 4+ capacity drives per server (Microsoft Learn, nested resiliency).
+  if (level === 'nested_map' && faultDomains > 0 && driveCount / faultDomains < 4) {
+    alerts.push({
+      severity: 'warning',
+      code: 'S2D_NESTED_MIN_DRIVES',
+      message: tv('s2d.nestedMinDrives'),
+      recommendation: tv('s2d.nestedMinDrivesRecommendation'),
+    })
+  }
+  // Two-way MAP mirror part tolerates only one failure.
+  if (level === 'map' && mirrorCopies === 2 && faultDomains >= 4) {
+    alerts.push({
+      severity: 'warning',
+      code: 'S2D_MAP_TWO_WAY',
+      message: tv('s2d.mapTwoWay'),
+      recommendation: tv('s2d.mapTwoWayRecommendation'),
     })
   }
 
@@ -662,7 +694,7 @@ export function validateConfiguration(input: ValidationInput): ValidationAlert[]
     const cacheRatioAlert = validateCacheRatio(input.s2dOptions)
     if (cacheRatioAlert) alerts.push(cacheRatioAlert)
 
-    alerts.push(...validateS2DResiliency(input.topology, input.s2dOptions))
+    alerts.push(...validateS2DResiliency(input.topology, input.s2dOptions, input.driveCount))
   }
 
   // Ceph-specific
