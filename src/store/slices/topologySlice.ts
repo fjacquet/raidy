@@ -7,6 +7,7 @@ import type {
   BeeGfsOptions,
   CephOptions,
   LonghornOptions,
+  LustreOptions,
   NetAppOptions,
   NutanixOptions,
   ObjectScaleOptions,
@@ -27,6 +28,7 @@ import {
   DEFAULT_CONTROLLER_BY_TOPOLOGY,
   DEFAULT_CONTROLLER_OPTIONS,
   DEFAULT_LONGHORN_OPTIONS,
+  DEFAULT_LUSTRE_OPTIONS,
   DEFAULT_NETAPP_OPTIONS,
   DEFAULT_NUTANIX_OPTIONS,
   DEFAULT_OBJECTSCALE_OPTIONS,
@@ -57,6 +59,7 @@ export interface TopologySlice extends TopologyState {
   setCephOptions: (options: Partial<CephOptions>) => void
   setLonghornOptions: (options: Partial<LonghornOptions>) => void
   setBeeGfsOptions: (options: Partial<BeeGfsOptions>) => void
+  setLustreOptions: (options: Partial<LustreOptions>) => void
   setPowerFlexOptions: (options: Partial<PowerFlexOptions>) => void
   setNetAppOptions: (options: Partial<NetAppOptions>) => void
   setSynologyOptions: (options: Partial<SynologyOptions>) => void
@@ -80,6 +83,7 @@ export const createTopologySlice: StateCreator<TopologySlice> = (set) => ({
   cephOptions: { ...DEFAULT_CEPH_OPTIONS },
   longhornOptions: { ...DEFAULT_LONGHORN_OPTIONS },
   beeGfsOptions: { ...DEFAULT_BEEGFS_OPTIONS },
+  lustreOptions: { ...DEFAULT_LUSTRE_OPTIONS },
   powerFlexOptions: { ...DEFAULT_POWERFLEX_OPTIONS },
   netAppOptions: { ...DEFAULT_NETAPP_OPTIONS },
   synologyOptions: { ...DEFAULT_SYNOLOGY_OPTIONS },
@@ -166,6 +170,8 @@ export const createTopologySlice: StateCreator<TopologySlice> = (set) => ({
     set((state) => ({ longhornOptions: { ...state.longhornOptions, ...options } })),
   setBeeGfsOptions: (options) =>
     set((state) => ({ beeGfsOptions: { ...state.beeGfsOptions, ...options } })),
+  setLustreOptions: (options) =>
+    set((state) => ({ lustreOptions: { ...state.lustreOptions, ...options } })),
   setPowerFlexOptions: (options) =>
     set((state) => ({ powerFlexOptions: { ...state.powerFlexOptions, ...options } })),
   setNetAppOptions: (options) =>

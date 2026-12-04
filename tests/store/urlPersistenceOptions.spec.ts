@@ -12,7 +12,7 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useConfigStore } from '@/store'
-import { DEFAULT_BEEGFS_OPTIONS } from '@/types'
+import { DEFAULT_BEEGFS_OPTIONS, DEFAULT_LUSTRE_OPTIONS } from '@/types'
 
 describe('Config store URL persistence — platform options backward compatibility', () => {
   beforeEach(() => {
@@ -406,6 +406,53 @@ describe('Config store URL persistence — hostile links are rejected at the pro
       await useConfigStore.persist.rehydrate()
       expect(useConfigStore.getState().s2dOptions.faultDomains).toBe(2)
       expect(useConfigStore.getState().s2dOptions.mapMirrorPercent).toBe(20)
+    })
+  })
+
+  describe('Lustre', () => {
+    const custom = {
+      drivesPerOst: 12,
+      flrMirrors: 2 as const,
+      expectedFiles: 250_000_000,
+      mdtCount: 2,
+      domKiB: 64,
+      fsOverheadPercent: 1,
+      metadataTargets: false,
+    }
+
+    it('round-trips a lustre topology with non-default options through the URL', async () => {
+      useConfigStore.setState({
+        topology: { type: 'lustre', level: 'lustre_raid6' },
+        lustreOptions: custom,
+      })
+      const persistedHash = window.location.hash
+      expect(persistedHash).toContain('raidy=')
+
+      useConfigStore.getState().resetToDefaults()
+      expect(useConfigStore.getState().lustreOptions).toEqual(DEFAULT_LUSTRE_OPTIONS)
+      window.location.hash = persistedHash
+      await useConfigStore.persist.rehydrate()
+
+      const state = useConfigStore.getState()
+      expect(state.topology).toEqual({ type: 'lustre', level: 'lustre_raid6' })
+      expect(state.lustreOptions).toEqual(custom)
+    })
+
+    it('omits default lustre options from the hash', () => {
+      useConfigStore.setState({ topology: { type: 'lustre', level: 'lustre_raid6' } })
+      const raw = window.location.hash.replace('#raidy=', '')
+      const json = decompressFromEncodedURIComponent(raw) ?? ''
+      expect(json).not.toContain('lustreOptions')
+    })
+
+    it('keeps full lustre defaults when an older link carries a lustre topology but no options', async () => {
+      const payload = { topology: { type: 'lustre', level: 'lustre_raidz2' }, driveCount: 12 }
+      window.location.hash = `#raidy=${compressToEncodedURIComponent(JSON.stringify({ state: payload, version: 1 }))}`
+      await useConfigStore.persist.rehydrate()
+
+      const state = useConfigStore.getState()
+      expect(state.topology).toEqual({ type: 'lustre', level: 'lustre_raidz2' })
+      expect(state.lustreOptions).toEqual(DEFAULT_LUSTRE_OPTIONS)
     })
   })
 })

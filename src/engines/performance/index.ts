@@ -112,6 +112,9 @@ function getStrategy(topologyType: TopologyType): PerformanceStrategy {
       return longhornPerformanceStrategy
     case 'beegfs':
       return beeGfsPerformanceStrategy
+    case 'lustre':
+      // Pending T3: dedicated Lustre performance strategy; generic RAID model until then
+      return raidPerformanceStrategy
     case 'nutanix':
       return nutanixPerformanceStrategy
     case 'powerflex':

@@ -18,6 +18,7 @@ import type { Drive } from '@/types/drive'
 import type {
   BeeGfsOptions,
   CephOptions,
+  LustreOptions,
   NetAppOptions,
   NutanixOptions,
   ObjectScaleOptions,
@@ -29,6 +30,7 @@ import type {
   ZfsOptions,
 } from '@/types/topology'
 import { getZfsOverhead } from '../helpers/calculationHelpers'
+import { getLustreZfsSlopBytes } from '../strategies/lustre'
 import { getFilesystemOverheadPercent } from './filesystem-overhead'
 import { getObjectScaleGeoOverhead } from './objectscale-geo'
 
@@ -79,6 +81,7 @@ export interface OverheadInput {
   powerstoreOptions: PowerStoreOptions
   cephOptions: CephOptions
   beeGfsOptions: BeeGfsOptions
+  lustreOptions?: LustreOptions
   fsType: FsType
 }
 
@@ -104,6 +107,7 @@ export function calculateOverheads(input: OverheadInput): OverheadResult {
     powerstoreOptions,
     cephOptions,
     beeGfsOptions,
+    lustreOptions,
     fsType,
   } = input
 
@@ -128,6 +132,16 @@ export function calculateOverheads(input: OverheadInput): OverheadResult {
     const zfsOverhead = getZfsOverhead(capacityAfterParity, zfsOptions, drive.sector_size)
     slopOverhead = zfsOverhead.slop
     zfsAshiftOverhead = zfsOverhead.ashift
+  }
+
+  // Lustre ZFS OSD slop: per OST pool, clamped, before the FLR division (see strategies/lustre.ts)
+  if (topology.type === 'lustre' && lustreOptions) {
+    slopOverhead = getLustreZfsSlopBytes(
+      topology.level,
+      drive.capacity_raw,
+      usableDrives,
+      lustreOptions,
+    )
   }
 
   // PowerFlex Fine Granularity metadata overhead (12-15%)
@@ -185,6 +199,7 @@ export function calculateOverheads(input: OverheadInput): OverheadResult {
     synologyOptions,
     netAppOptions,
     beeGfsOptions,
+    lustreOptions,
   )
   const capacityForFs = Math.max(
     0,

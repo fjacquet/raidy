@@ -18,6 +18,7 @@ import type {
   BeeGfsOptions,
   CephOptions,
   LonghornOptions,
+  LustreOptions,
   NetAppOptions,
   NutanixOptions,
   ObjectScaleOptions,
@@ -30,6 +31,7 @@ import type {
   VsanOptions,
   ZfsOptions,
 } from '@/types/topology'
+import { DEFAULT_LUSTRE_OPTIONS } from '@/types/topology'
 // Breakdown builder
 import { buildBreakdown } from './breakdown/buildBreakdown'
 // Helper functions
@@ -70,6 +72,8 @@ export interface VolumetryInput {
   cephOptions: CephOptions
   longhornOptions: LonghornOptions
   beeGfsOptions: BeeGfsOptions
+  /** Optional so existing callers need no change; falls back to DEFAULT_LUSTRE_OPTIONS. */
+  lustreOptions?: LustreOptions
   powerFlexOptions: PowerFlexOptions
   netAppOptions: NetAppOptions
   synologyOptions: SynologyOptions
@@ -104,6 +108,7 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     cephOptions,
     longhornOptions,
     beeGfsOptions,
+    lustreOptions = DEFAULT_LUSTRE_OPTIONS,
     powerFlexOptions,
     netAppOptions,
     synologyOptions,
@@ -230,6 +235,7 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     beeGfsOptions,
     serverCount,
     isAllFlash,
+    lustreOptions,
   )
 
   // Synology system partition overhead must be calculated before parity
@@ -276,6 +282,7 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     powerstoreOptions,
     cephOptions,
     beeGfsOptions,
+    lustreOptions,
     fsType,
   })
 

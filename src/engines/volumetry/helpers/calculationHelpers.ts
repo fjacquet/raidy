@@ -10,6 +10,7 @@
 import type {
   BeeGfsOptions,
   CephOptions,
+  LustreOptions,
   NutanixOptions,
   S2DOptions,
   Topology,
@@ -21,6 +22,7 @@ import { beeGfsStrategy } from '../strategies/beegfs'
 import { cephStrategy } from '../strategies/ceph'
 import { dellStrategy } from '../strategies/dell'
 import { longhornStrategy } from '../strategies/longhorn'
+import { lustreStrategy } from '../strategies/lustre'
 import { nutanixStrategy } from '../strategies/nutanix'
 import { proprietaryStrategy } from '../strategies/proprietary'
 import { raidStrategy } from '../strategies/raid'
@@ -49,6 +51,7 @@ const VALID_TOPOLOGY_TYPES: readonly TopologyType[] = [
   'nutanix',
   'powervault',
   'beegfs',
+  'lustre',
 ] as const
 
 /**
@@ -74,6 +77,8 @@ function getStrategy(topologyType: TopologyType): VolumetryStrategy {
       return longhornStrategy
     case 'beegfs':
       return beeGfsStrategy
+    case 'lustre':
+      return lustreStrategy
     case 'nutanix':
       return nutanixStrategy
     case 'vsan_esa':
@@ -109,6 +114,7 @@ function getStrategy(topologyType: TopologyType): VolumetryStrategy {
  * @param beeGfsOptions - BeeGFS-specific options
  * @param serverCount - Number of servers/nodes
  * @param isAllFlash - Whether the resiliency media is all-flash (S2D dual-parity table select)
+ * @param lustreOptions - Lustre-specific options
  * @returns Data fraction (0-1)
  */
 export function getDataFraction(
@@ -120,6 +126,7 @@ export function getDataFraction(
   beeGfsOptions: BeeGfsOptions,
   serverCount: number,
   isAllFlash = true,
+  lustreOptions?: LustreOptions,
 ): number {
   // Runtime type guard: handle invalid topology types from URL params/user input
   // TypeScript can't catch these at compile time when data comes from external sources
@@ -146,6 +153,9 @@ export function getDataFraction(
       break
     case 'beegfs':
       options = beeGfsOptions
+      break
+    case 'lustre':
+      options = lustreOptions
       break
     case 'vsan_esa':
     case 'vsan_osa':

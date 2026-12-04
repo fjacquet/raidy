@@ -156,6 +156,7 @@ export const TOPOLOGY_PROFILE_CLASSES: Record<TopologyType, readonly ProfileClas
   powervault: ['general'],
   longhorn: ['general'],
   beegfs: ['hpc'],
+  lustre: ['hpc'],
 }
 
 /** The profiles to offer for a topology, in catalogue order. */

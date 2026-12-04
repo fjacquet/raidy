@@ -404,6 +404,29 @@ export const TOPOLOGY_LEVELS: { [T in TopologyType]: LevelOption<T>[] } = {
       descriptionKey: 'beegfs.single.description',
     },
   ],
+  // Pending T6: label/description keys are added to the locales with the options panel
+  lustre: [
+    {
+      value: 'lustre_raid6',
+      labelKey: 'lustre.raid6.label',
+      descriptionKey: 'lustre.raid6.description',
+    },
+    {
+      value: 'lustre_raid10',
+      labelKey: 'lustre.raid10.label',
+      descriptionKey: 'lustre.raid10.description',
+    },
+    {
+      value: 'lustre_raidz2',
+      labelKey: 'lustre.raidz2.label',
+      descriptionKey: 'lustre.raidz2.description',
+    },
+    {
+      value: 'lustre_single',
+      labelKey: 'lustre.single.label',
+      descriptionKey: 'lustre.single.description',
+    },
+  ],
   powervault: [
     {
       value: 'powervault_raid1',

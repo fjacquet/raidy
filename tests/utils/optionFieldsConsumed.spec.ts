@@ -44,6 +44,7 @@ import {
   DEFAULT_CEPH_OPTIONS,
   DEFAULT_CONTROLLER_OPTIONS,
   DEFAULT_LONGHORN_OPTIONS,
+  DEFAULT_LUSTRE_OPTIONS,
   DEFAULT_NETAPP_OPTIONS,
   DEFAULT_NUTANIX_OPTIONS,
   DEFAULT_OBJECTSCALE_OPTIONS,
@@ -61,6 +62,13 @@ const ALLOWLIST: Record<string, string[]> = {
   DEFAULT_CONTROLLER_OPTIONS: [
     'readPolicy', // informational by decision — see RaidControllerOptions.writePolicy doc comment
     'writePolicy', // informational by decision — sustained-IOPS reasoning documented on the field
+  ],
+  // TEMPORARY (Task 1 of the Lustre plan): these three are read by the MDT advisory that
+  // Task 2 adds to the volumetry engine (`lustreDetails`). Task 7 removes this entry.
+  DEFAULT_LUSTRE_OPTIONS: [
+    'expectedFiles', // pending T2: MDT advisory floor
+    'mdtCount', // pending T2: MDT advisory per-MDT split
+    'domKiB', // pending T2: MDT advisory DoM payload
   ],
   DEFAULT_POWERSTORE_OPTIONS: [
     'model', // wired indirectly: UI preset writes systemOverheadPercent, which IS engine-read
@@ -193,6 +201,7 @@ const OPTION_SETS: Array<{ name: string; options: Record<string, unknown> }> = [
   opt('DEFAULT_CEPH_OPTIONS', DEFAULT_CEPH_OPTIONS),
   opt('DEFAULT_LONGHORN_OPTIONS', DEFAULT_LONGHORN_OPTIONS),
   opt('DEFAULT_BEEGFS_OPTIONS', DEFAULT_BEEGFS_OPTIONS),
+  opt('DEFAULT_LUSTRE_OPTIONS', DEFAULT_LUSTRE_OPTIONS),
   opt('DEFAULT_POWERFLEX_OPTIONS', DEFAULT_POWERFLEX_OPTIONS),
   opt('DEFAULT_NUTANIX_OPTIONS', DEFAULT_NUTANIX_OPTIONS),
   opt('DEFAULT_SYNOLOGY_OPTIONS', DEFAULT_SYNOLOGY_OPTIONS),
