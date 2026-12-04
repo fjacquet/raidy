@@ -201,6 +201,7 @@ export function OutputDashboard() {
           isRunning={resilienceRunning}
           runSimulation={runSimulation}
           isMobile={isMobile}
+          topologyType={topology.type}
         />
       </div>
 

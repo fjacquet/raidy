@@ -20,6 +20,7 @@ export type SectionId =
   | 'zfsDetails'
   | 'longhornDetails'
   | 'beegfsDetails'
+  | 'lustreDetails'
   | 'backup'
   | 'flashEndurance'
 
@@ -136,6 +137,8 @@ export function shouldShowSection(section: SectionId, ctx: SectionContext): bool
       return ctx.topology?.type === 'longhorn' && ctx.volumetry?.longhornDetails != null
     case 'beegfsDetails':
       return ctx.topology?.type === 'beegfs' && ctx.volumetry?.beeGfsDetails != null
+    case 'lustreDetails':
+      return ctx.topology?.type === 'lustre' && ctx.volumetry?.lustreDetails != null
     case 'backup':
       // Opt-in on the topology: a caller that omits it gets no card, rather than one that
       // silently escapes the `backupApplies` guard because `undefined !== 'powerscale'`.

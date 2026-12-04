@@ -5,6 +5,7 @@
 import { useTranslation } from 'react-i18next'
 import { InfoTooltip } from '@/components/common'
 import { formatNumber } from '@/hooks'
+import type { TopologyType } from '@/types'
 import type { ResilienceResult, SimulationProgress } from '@/types/results'
 
 export interface ResilienceActProps {
@@ -13,6 +14,8 @@ export interface ResilienceActProps {
   isRunning: boolean
   runSimulation: () => void
   isMobile: boolean
+  /** Picks the platform-worded odd-count note (BeeGFS buddy pairs vs Lustre FLR mirrors) */
+  topologyType?: TopologyType
 }
 
 export function ResilienceAct({
@@ -21,6 +24,7 @@ export function ResilienceAct({
   isRunning,
   runSimulation,
   isMobile,
+  topologyType,
 }: ResilienceActProps) {
   const { t } = useTranslation('output')
   const { t: th } = useTranslation('help')
@@ -116,12 +120,16 @@ export function ResilienceAct({
             </div>
           </div>
 
-          {/* Odd BeeGFS storage-target count: buddy credit withheld (issue #68) */}
+          {/* Odd storage-target / OST count: pairing credit withheld (BeeGFS issue #68, Lustre FLR) */}
           {result.oddTargetCountNoBuddyCredit && (
             <div className="pt-3 border-t border-slate-200 dark:border-surface-700">
               <p className="text-xs text-amber-600 dark:text-amber-400 flex items-start gap-2">
                 <span aria-hidden="true">⚠</span>
-                <span>{t('resilience.oddTargetNote')}</span>
+                <span>
+                  {topologyType === 'lustre'
+                    ? t('resilience.oddOstNote')
+                    : t('resilience.oddTargetNote')}
+                </span>
               </p>
             </div>
           )}

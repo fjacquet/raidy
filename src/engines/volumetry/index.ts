@@ -513,6 +513,7 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
       ostCount: lustreOsts?.ostCount ?? 0,
       strandedDrives: lustreOsts?.strandedDrives ?? 0,
       mdtCount,
+      flrMirrors: lustreOptions.flrMirrors,
     }
   }
 

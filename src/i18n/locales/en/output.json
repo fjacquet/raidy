@@ -72,6 +72,29 @@
       "metadataBuddyMirror": "Metadata Buddy Mirroring",
       "on": "On",
       "off": "Off"
+    },
+    "lustreBreakdown": "Lustre Capacity Sizing",
+    "lustre": {
+      "mdtFloor": "MDT Floor (total)",
+      "mdtFloorDesc": "Estimated metadata space for the expected files, with growth. Advisory, not deducted from usable.",
+      "mdtFloorPerMdt": "MDT Floor (per MDT)",
+      "mdtFloorPerMdtDesc": "The floor divided across the configured MDTs",
+      "domPayload": "Data-on-MDT Payload",
+      "domPayloadDesc": "Small-file data stored on the MDT, included in the floor",
+      "mdtUsable": "MDT Usable Capacity",
+      "mdtUsableDesc": "Configured MDT media after 2-way mirroring (0 when not configured)",
+      "configTitle": "Configuration Summary",
+      "status": "MDT Sizing Status",
+      "statusOk": "OK",
+      "statusUnder": "Below MDT Floor",
+      "statusUnconfigured": "Not Configured",
+      "mdtCount": "MDTs",
+      "ostCount": "OSTs",
+      "strandedDrives": "Stranded Drives",
+      "reserveLdiskfs": "ldiskfs reserved blocks: 5% of each OST deducted from usable capacity",
+      "reserveZfs": "ZFS slop: 1/32 of each OST pool (128 MiB to 128 GiB) deducted from usable capacity",
+      "flrOn": "FLR: 2 mirror copies, usable capacity divided by 2",
+      "flrOff": "FLR: no mirroring (1 copy)"
     }
   },
   "performance": {
@@ -116,7 +139,8 @@
     "clickToRun": "Click \"Run Simulation\" to calculate",
     "iterations": "Monte Carlo iterations",
     "includesCorrelated": "Includes correlated failures & rebuild stress",
-    "oddTargetNote": "This cluster has an odd number of storage targets, so one target is left unpaired and gets no buddy-mirroring credit. Use an even storage-target count for full buddy protection."
+    "oddTargetNote": "This cluster has an odd number of storage targets, so one target is left unpaired and gets no buddy-mirroring credit. Use an even storage-target count for full buddy protection.",
+    "oddOstNote": "This cluster has an odd number of OSTs, so one OST is left unpaired and gets no FLR mirror credit. Use an even OST count for full FLR protection."
   },
   "power": {
     "title": "Power & Sustainability",

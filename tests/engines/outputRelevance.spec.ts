@@ -109,6 +109,22 @@ describe('shouldShowSection', () => {
     }
     expect(shouldShowSection('beegfsDetails', wrongTopology)).toBe(false)
   })
+  it('hides lustreDetails unless lustre topology AND lustreDetails present', () => {
+    const lustre: Topology = { type: 'lustre', level: 'lustre_raid6' }
+    expect(
+      shouldShowSection('lustreDetails', {
+        topology: lustre,
+        volumetry: vol({ lustreDetails: {} as never }),
+      }),
+    ).toBe(true)
+    expect(shouldShowSection('lustreDetails', { topology: lustre, volumetry: vol() })).toBe(false)
+    expect(
+      shouldShowSection('lustreDetails', {
+        topology: { type: 'standard', level: 'RAID5' },
+        volumetry: vol({ lustreDetails: {} as never }),
+      }),
+    ).toBe(false)
+  })
   it('shows backup only when hasBackup', () => {
     const raid: Topology = { type: 'standard', level: 'RAID5' }
     expect(shouldShowSection('backup', { topology: raid, hasBackup: true })).toBe(true)

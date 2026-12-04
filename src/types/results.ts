@@ -96,6 +96,8 @@ export interface LustreCapacityDetails {
   /** Drives left over because they do not fill a whole OST */
   strandedDrives: number
   mdtCount: number
+  /** FLR mirror copies applied to the OST capacity (1 = none) */
+  flrMirrors: 1 | 2
 }
 
 /** ZFS-specific capacity breakdown for detailed display */

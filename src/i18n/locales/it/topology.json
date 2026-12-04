@@ -16,7 +16,8 @@
     "objectscale": "ObjectScale",
     "powervault": "PowerVault ME5",
     "proprietary": "Altro",
-    "beegfs": "BeeGFS"
+    "beegfs": "BeeGFS",
+    "lustre": "Lustre"
   },
   "configuration": {
     "label": "Configurazione"
@@ -601,6 +602,57 @@
       "capacityTier": "Target di storage",
       "fastTierHint": "NVMe/SSD per lo storage rapido dei metadati (MDT)",
       "capacityTierHint": "Storage di massa per i dati dei file"
+    },
+    "lustre": {
+      "fastTier": "Target di metadati (NVMe/SSD)",
+      "capacityTier": "Target di storage a oggetti",
+      "fastTierHint": "NVMe/SSD per lo storage rapido dei metadati (MDT)",
+      "capacityTierHint": "Storage di massa per i dati dei file"
+    }
+  },
+  "lustre": {
+    "title": "Opzioni Lustre",
+    "drivesPerOst": "Dischi per OST",
+    "drivesPerOstDerived": "{{osts}} OST, {{stranded}} disco/i inutilizzato/i",
+    "drivesPerOstHint": "Dischi nel layout locale di ciascun target di storage a oggetti (OST). 10 dischi corrispondono al riferimento RAID6 8+2.",
+    "flrMirrors": "Copie mirror FLR",
+    "flrNone": "1 (nessuna)",
+    "flrTwo": "2 copie",
+    "flrMirrorsHint": "File Level Redundancy replica ogni file su un secondo OST. 2 copie dimezzano la capacità utilizzabile.",
+    "expectedFiles": "File previsti",
+    "expectedFilesHint": "Numero di file (inode) che la MDT deve contenere. Dimensiona il minimo MDT, indicativo e mai sottratto dalla capacità utilizzabile.",
+    "mdtCount": "Numero di MDT",
+    "mdtCountHint": "Il minimo MDT è ripartito su questo numero di target di metadati.",
+    "domKiB": "Dimensione Data-on-MDT",
+    "domKiBHint": "Dati dei file piccoli memorizzati sulla MDT per file (0 = disattivato). Si somma al minimo MDT.",
+    "fsOverhead": "Riserva aggiuntiva del filesystem",
+    "fsOverheadHint": "Riserva aggiuntiva oltre al 5% di blocchi riservati ldiskfs o allo slop ZFS modellati.",
+    "metadataTargetsToggle": "Configura target di metadati",
+    "metadataTargetsToggleHint": "Se attivato, la configurazione dei dischi degli OST passa dal pannello Hardware ai selettori MDT sottostanti.",
+    "metadataTargets": "Target di metadati (MDT)",
+    "metadataTargetsHint": "I supporti MDT sono dimensionati rispetto al minimo di circa 4 KiB per file (inode da 2 KiB con crescita) più l'eventuale payload Data-on-MDT.",
+    "assumptionsTitle": "Ipotesi di modellazione",
+    "assumptions": {
+      "ldiskfs": "Gli OST ldiskfs riservano il 5% dei blocchi (impostazione predefinita di mke2fs), sottratto dalla capacità utilizzabile.",
+      "zfsSlop": "Gli OST ZFS trattengono uno spazio slop pari a 1/32 del pool, limitato tra 128 MiB e 128 GiB.",
+      "noErasureCoding": "L'erasure coding a livello di file non è modellato: non è rilasciato nella versione stabile attuale, Lustre 2.17.0.",
+      "flrResilience": "L'accoppiamento FLR nella simulazione di resilienza è un'approssimazione dei mirror per file, non un modello esatto."
+    },
+    "raid6": {
+      "label": "RAID 6",
+      "description": "OST = ldiskfs su RAID6 locale (predefinito), 10 dischi (8+2) tipici"
+    },
+    "raid10": {
+      "label": "RAID 10",
+      "description": "OST = ldiskfs su RAID10 locale, stripe in mirror"
+    },
+    "raidz2": {
+      "label": "RAID-Z2",
+      "description": "OST = pool ZFS RAIDz2, doppia parità"
+    },
+    "single": {
+      "label": "Disco singolo",
+      "description": "Un disco = un OST, senza RAID locale"
     }
   }
 }

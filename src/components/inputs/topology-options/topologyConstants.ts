@@ -9,6 +9,7 @@ import type { Topology, TopologyType } from '@/types'
 export const TOPOLOGY_TYPES: { value: TopologyType; labelKey: string }[] = [
   { value: 'standard', labelKey: 'type.standard' },
   { value: 'beegfs', labelKey: 'type.beegfs' },
+  { value: 'lustre', labelKey: 'type.lustre' },
   { value: 'ceph', labelKey: 'type.ceph' },
   { value: 'longhorn', labelKey: 'type.longhorn' },
   { value: 'nutanix', labelKey: 'type.nutanix' },
@@ -404,7 +405,6 @@ export const TOPOLOGY_LEVELS: { [T in TopologyType]: LevelOption<T>[] } = {
       descriptionKey: 'beegfs.single.description',
     },
   ],
-  // Pending T6: label/description keys are added to the locales with the options panel
   lustre: [
     {
       value: 'lustre_raid6',

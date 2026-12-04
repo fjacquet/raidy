@@ -39,6 +39,7 @@ const DYNAMIC_PREFIXES: Record<string, string> = {
   'tiering.vsan.': 'TieringPanel.tsx — t(`tiering.<platform>.*`)',
   'tiering.ceph.': 'TieringPanel.tsx — t(`tiering.<platform>.*`)',
   'tiering.beegfs.': 'TieringPanel.tsx — t(`tiering.<platform>.*`)',
+  'tiering.lustre.': 'TieringPanel.tsx — t(`tiering.<platform>.*`)',
   'carbon.regions.': 'Header.tsx — t(`carbon.regions.<region>`)',
   'theme.': 'ThemeToggle.tsx — t(`theme.<pref>`)',
   'resilience.process.': 'ResilienceGuide.tsx — t(`resilience.process.<step>`)',

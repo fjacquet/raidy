@@ -23,7 +23,7 @@ export interface TieringPanelProps {
   /** Number of servers/nodes (for per-server display) */
   serverCount: number
   /** Platform name for contextual labels */
-  platform: 's2d' | 'vsan' | 'ceph' | 'beegfs'
+  platform: 's2d' | 'vsan' | 'ceph' | 'beegfs' | 'lustre'
   /** Whether to show working set slider */
   showWorkingSet?: boolean
   /** vSAN mode: hybrid (HDD capacity) or all-flash (SSD capacity) */

@@ -8,6 +8,7 @@ import { Label, Select, Slider } from '@/components/common/FormControls'
 import { BeeGfsOptionsPanel } from '@/components/inputs/topology-options/BeeGfsOptionsPanel'
 import { CephOptionsPanel } from '@/components/inputs/topology-options/CephOptionsPanel'
 import { LonghornOptionsPanel } from '@/components/inputs/topology-options/LonghornOptionsPanel'
+import { LustreOptionsPanel } from '@/components/inputs/topology-options/LustreOptionsPanel'
 import { NetAppOptionsPanel } from '@/components/inputs/topology-options/NetAppOptionsPanel'
 import { NutanixOptionsPanel } from '@/components/inputs/topology-options/NutanixOptionsPanel'
 import { ObjectScaleOptionsPanel } from '@/components/inputs/topology-options/ObjectScaleOptionsPanel'
@@ -162,6 +163,9 @@ export function TopologyPanel() {
 
       {/* BeeGFS Options */}
       {topology.type === 'beegfs' && <BeeGfsOptionsPanel />}
+
+      {/* Lustre Options */}
+      {topology.type === 'lustre' && <LustreOptionsPanel />}
 
       {/* NetApp Options (proprietary type with netapp_ prefix) */}
       {topology.type === 'proprietary' && topology.level.startsWith('netapp_') && (
