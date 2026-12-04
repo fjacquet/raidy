@@ -149,7 +149,8 @@ function getRaidWritePenalty(
 ): number {
   const strategy = getStrategy(topology.type)
   // Each strategy interprets `options` differently: standard RAID needs the RAID-group
-  // count for RAID 50/60, S2D needs its mirrorCopies, BeeGFS needs storageBuddyMirror, Lustre needs flrMirrors,
+  // count for RAID 50/60, S2D needs its mirrorCopies, BeeGFS needs storageBuddyMirror, Lustre
+  // needs flrMirrors,
   // PowerScale needs the FIRST tier's protection (performance models the first node pool
   // only — see the scope-split comment in usePerformanceCalc.ts), others read from the
   // topology.

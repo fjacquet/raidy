@@ -404,10 +404,10 @@ subtraction to the capacity tier inside `tieredPlatformScope` — though as of t
 relevance sweep all four are in `DISTRIBUTED_SPARE_TOPOLOGIES`, so the subtraction resolves to
 zero for every one of them, and BeeGFS is the platform that now exercises that tiered path with
 a non-zero spare count. Ten platforms rebuild from distributed reserve capacity and zero the
-subtraction via `usesDistributedSpares`; the five that keep dedicated spares are standard RAID,
+subtraction via `usesDistributedSpares`; the six that keep dedicated spares are standard RAID,
 ZFS, PowerVault, Synology/NetApp (`proprietary`), BeeGFS and Lustre. That list is the single source of
 truth for hot-spare relevance (#130): there is deliberately no `PLATFORM_CAPABILITIES` flag for
-it, because the engines really do subtract for all fifteen types and the zeroing happens in the
+it, because the engines really do subtract for all sixteen types and the zeroing happens in the
 hooks before the engine is called — a capability flag would be refuted by the probe, which drives
 `calculateVolumetry` directly. The capability map answers "does the engine read this input";
 `DISTRIBUTED_SPARE_TOPOLOGIES` answers the different question "does this platform have a spare
