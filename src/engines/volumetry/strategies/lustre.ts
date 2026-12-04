@@ -35,6 +35,18 @@ const GIB = 1024 ** 3
 /** ldiskfs reserved-block default (mke2fs -m 5, applied to the OST filesystem). */
 export const LDISKFS_RESERVED_FRACTION = 0.05
 
+/**
+ * Whole-OST layout of a (spare-adjusted) drive count: OSTs are whole, so leftover drives are
+ * stranded. When fewer drives exist than `drivesPerOst`, the real count is the width.
+ */
+export function getLustreOstLayout(usableDrives: number, drivesPerOst: number) {
+  const configured = Math.max(1, Math.floor(drivesPerOst))
+  const drives = Math.max(0, usableDrives)
+  const width = drives > 0 && drives < configured ? drives : configured
+  const ostCount = Math.floor(drives / width)
+  return { width, ostCount, strandedDrives: drives - ostCount * width }
+}
+
 /** Data fraction of a single OST's local volume (before FLR). */
 function getLocalFraction(level: string, drivesPerOst: number): number {
   const width = Math.max(MIN_DRIVES_PER_OST[level] ?? 4, Math.floor(drivesPerOst))
@@ -68,17 +80,17 @@ export function getLustreZfsSlopBytes(
   options: LustreOptions,
 ): number {
   if (level !== 'lustre_raidz2' || usableDrives <= 0) return 0
-  const width = Math.max(MIN_DRIVES_PER_OST.lustre_raidz2 ?? 4, Math.floor(options.drivesPerOst))
-  const ostCount = usableDrives / width
+  const { width, ostCount } = getLustreOstLayout(usableDrives, options.drivesPerOst)
   const poolBytes = driveCapacityRaw * width * getLocalFraction(level, width)
   return (ostCount * getZfsSlopBytes(poolBytes)) / options.flrMirrors
 }
 
 export const lustreStrategy: VolumetryStrategy = {
-  calculateDataFraction(level: string, _driveCount: number, options?: unknown): number {
+  calculateDataFraction(level: string, driveCount: number, options?: unknown): number {
     const opts = options as LustreOptions | undefined
-    const drivesPerOst = opts?.drivesPerOst ?? 10
     const flrMirrors = opts?.flrMirrors ?? 1
-    return getLocalFraction(level, drivesPerOst) / flrMirrors
+    // driveCount is the whole-OST drive count; below one full OST it is the real width
+    const { width } = getLustreOstLayout(driveCount, opts?.drivesPerOst ?? 10)
+    return getLocalFraction(level, width) / flrMirrors
   },
 }

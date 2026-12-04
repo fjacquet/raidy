@@ -34,6 +34,8 @@ export interface VolumetryResult {
   longhornDetails?: LonghornCapacityDetails
   /** BeeGFS-specific metadata-target advisory (only present when topology is BeeGFS) */
   beeGfsDetails?: BeeGfsCapacityDetails
+  /** Lustre-specific metadata-target advisory (only present when topology is Lustre) */
+  lustreDetails?: LustreCapacityDetails
   /** PowerScale-specific per-tier capacity breakdown (only present when topology is PowerScale) */
   powerScaleDetails?: PowerScaleCapacityDetails
 }
@@ -68,6 +70,32 @@ export interface BeeGfsCapacityDetails {
   /** Buddy mirroring state, echoed for display */
   storageBuddyMirror: boolean
   metadataBuddyMirror: boolean
+}
+
+/**
+ * Lustre metadata-target (MDT) sizing advisory. Never part of usable capacity.
+ *
+ * Floor = expectedFiles x (2 KiB ldiskfs | 4 KiB ZFS) x growth 2, plus the Data-on-MDT payload
+ * expectedFiles x domKiB x 1024.
+ *
+ * @see https://doc.lustre.org/lustre_manual.xhtml (Determining MDT Space Requirements)
+ */
+export interface LustreCapacityDetails {
+  /** Total MDT floor across all MDTs (inodes with growth, plus DoM payload), in bytes */
+  mdtFloorBytes: number
+  /** The floor divided by mdtCount, in bytes */
+  mdtFloorPerMdtBytes: number
+  /** Data-on-MDT payload part of the floor, in bytes */
+  domPayloadBytes: number
+  /** Configured MDT capacity after the 2-way mirror, all MDTs, in bytes (0 when unconfigured) */
+  mdtUsableBytes: number
+  /** under: MDT usable below the floor; unconfigured: no MDT drives (metadataTargets off) */
+  status: 'ok' | 'under' | 'unconfigured'
+  /** Whole OSTs formed by the data drives */
+  ostCount: number
+  /** Drives left over because they do not fill a whole OST */
+  strandedDrives: number
+  mdtCount: number
 }
 
 /** ZFS-specific capacity breakdown for detailed display */

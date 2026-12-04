@@ -11,6 +11,7 @@ import type { Drive } from '@/types/drive'
 import type {
   BeeGfsCapacityDetails,
   LonghornCapacityDetails,
+  LustreCapacityDetails,
   VolumetryResult,
   ZfsCapacityDetails,
 } from '@/types/results'
@@ -44,6 +45,7 @@ import { applyCompressionDedup, buildZfsDetails } from './postProcessing/capacit
 import { calculatePowerScaleVolumetry } from './powerscale'
 // BeeGFS storage-target derivation (shared with the UI panel)
 import { calculateStorageTargets } from './strategies/beegfs'
+import { getLustreOstLayout } from './strategies/lustre'
 // Validation module
 import {
   validateBeeGfsRequirements,
@@ -144,6 +146,7 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     cephOptions,
     nutanixOptions,
     beeGfsOptions,
+    lustreOptions,
   })
 
   // BeeGFS: Buddy Mirroring needs >= 2 nodes, and drive count must form >= 1 storage target.
@@ -212,15 +215,27 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
       ? calculateStorageTargets(spareAdjustedDrives, beeGfsOptions.drivesPerTarget)
       : null
 
-  // Data-bearing drives. Identical to `spareAdjustedDrives` for every platform except BeeGFS,
-  // where the stranded remainder is excluded — no other platform's capacity can move.
+  // Lustre: whole OSTs only, same rule as BeeGFS (drives below one full OST use the real width).
+  const lustreOsts =
+    topology.type === 'lustre'
+      ? getLustreOstLayout(spareAdjustedDrives, lustreOptions.drivesPerOst)
+      : null
+
+  // Data-bearing drives. Identical to `spareAdjustedDrives` for every platform except BeeGFS
+  // and Lustre, where the stranded remainder is excluded.
   const usableDrives = beeGfsTargets
     ? beeGfsTargets.storageTargetCount * (beeGfsOptions?.drivesPerTarget ?? 0)
-    : spareAdjustedDrives
+    : lustreOsts
+      ? lustreOsts.ostCount * lustreOsts.width
+      : spareAdjustedDrives
 
   // Raw capacity of the stranded BeeGFS drives: counted in raw, never in usable or parity.
   const beeGfsStrandedCapacity = beeGfsTargets
     ? effectiveDrive.capacity_raw * beeGfsTargets.strandedDrives
+    : 0
+
+  const lustreStrandedCapacity = lustreOsts
+    ? effectiveDrive.capacity_raw * lustreOsts.strandedDrives
     : 0
 
   const rawUsableCapacity = effectiveDrive.capacity_raw * usableDrives
@@ -263,6 +278,12 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
   const capacityAfterReserve = capacityAfterSysPartition - s2dReserve
   const capacityAfterParity = capacityAfterReserve * dataFraction
   const parityOverhead = capacityAfterReserve - capacityAfterParity
+  // FLR copies are shown apart from local RAID parity: dataFraction = local / flr, so the
+  // copies cost local x (1 - 1/flr) = dataFraction x (flr - 1) of the pool.
+  const lustreFlrOverhead =
+    topology.type === 'lustre'
+      ? capacityAfterReserve * dataFraction * (lustreOptions.flrMirrors - 1)
+      : 0
 
   // Calculate all overhead factors (effectiveDrive = capacity-tier drive when tiered)
   const overheads = calculateOverheads({
@@ -380,6 +401,8 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     hotSpareOverhead,
     cacheTierCapacity,
     beeGfsStrandedCapacity,
+    lustreStrandedCapacity,
+    lustreFlrOverhead,
     slopOverhead,
     s2dReserve,
     s2dInfraReserve,
@@ -466,6 +489,33 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     }
   }
 
+  // Lustre MDT floor (advisory, never in usable): inodes x growth 2 plus the DoM payload, shown
+  // in total and per MDT. 2 KiB per object on ldiskfs, 4 KiB on the ZFS OSD (before mirroring).
+  let lustreDetails: LustreCapacityDetails | undefined
+  if (topology.type === 'lustre') {
+    const files = Number.isFinite(lustreOptions.expectedFiles)
+      ? Math.max(0, lustreOptions.expectedFiles)
+      : 0
+    const mdtCount = Math.max(1, Math.floor(lustreOptions.mdtCount))
+    const perObjectKiB = topology.level === 'lustre_raidz2' ? 4 : 2
+    const LUSTRE_MDT_GROWTH = 2
+    const domPayloadBytes = files * Math.max(0, lustreOptions.domKiB) * 1024
+    const mdtFloorBytes = files * perObjectKiB * 1024 * LUSTRE_MDT_GROWTH + domPayloadBytes
+    // MDT media are mirrored (RAID1/10), as in the BeeGFS advisory
+    const mdtUsableBytes = cacheTierCapacity * 0.5
+    lustreDetails = {
+      mdtFloorBytes,
+      mdtFloorPerMdtBytes: mdtFloorBytes / mdtCount,
+      domPayloadBytes,
+      mdtUsableBytes,
+      status:
+        cacheTierCapacity === 0 ? 'unconfigured' : mdtUsableBytes < mdtFloorBytes ? 'under' : 'ok',
+      ostCount: lustreOsts?.ostCount ?? 0,
+      strandedDrives: lustreOsts?.strandedDrives ?? 0,
+      mdtCount,
+    }
+  }
+
   return {
     rawCapacity,
     parityOverhead,
@@ -479,5 +529,6 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
     zfsDetails,
     longhornDetails,
     beeGfsDetails,
+    lustreDetails,
   }
 }

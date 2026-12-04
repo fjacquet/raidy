@@ -63,13 +63,6 @@ const ALLOWLIST: Record<string, string[]> = {
     'readPolicy', // informational by decision — see RaidControllerOptions.writePolicy doc comment
     'writePolicy', // informational by decision — sustained-IOPS reasoning documented on the field
   ],
-  // TEMPORARY (Task 1 of the Lustre plan): these three are read by the MDT advisory that
-  // Task 2 adds to the volumetry engine (`lustreDetails`). Task 7 removes this entry.
-  DEFAULT_LUSTRE_OPTIONS: [
-    'expectedFiles', // pending T2: MDT advisory floor
-    'mdtCount', // pending T2: MDT advisory per-MDT split
-    'domKiB', // pending T2: MDT advisory DoM payload
-  ],
   DEFAULT_POWERSTORE_OPTIONS: [
     'model', // wired indirectly: UI preset writes systemOverheadPercent, which IS engine-read
   ],

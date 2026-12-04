@@ -96,7 +96,7 @@ describe('Lustre engine reserves', () => {
 
   it('falls back to defaults when lustreOptions is absent', () => {
     const r = calculateVolumetry(createVolumetryInput(10, lustre('lustre_raid6')))
-    expect(Number.isFinite(r.usableCapacity)).toBe(true)
+    expect(r.usableCapacity).toBeCloseTo(7.6e12, 0)
   })
 })
 
