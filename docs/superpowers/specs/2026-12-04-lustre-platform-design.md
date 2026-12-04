@@ -1,6 +1,6 @@
 # Lustre platform (design)
 
-Status: **proposed**, awaiting owner approval. Evidence:
+Status: **approved by the owner on 2026-12-04**. Evidence:
 [`../research/2026-12-04-lustre-capacity.md`](../research/2026-12-04-lustre-capacity.md) (secondary
 sources only: re-read the Lustre manual and OpenZFS pages named there before writing any test vector).
 Size of work: a project (new platform).

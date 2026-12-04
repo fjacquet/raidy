@@ -1,6 +1,6 @@
 # Azure Local: nested resiliency and MAP mirror share (design)
 
-Status: **proposed**, awaiting owner approval. Target release: 4.1.0 (not part of 4.0.0).
+Status: **approved by the owner (2026-12-04), implemented on feat/azure-local-nested**. Target release: 4.1.0 (not part of 4.0.0).
 Evidence: [`../research/2026-12-04-azure-local-capacity.md`](../research/2026-12-04-azure-local-capacity.md)
 (every figure re-read from Microsoft Learn on 2026-12-04 and compared with the engine).
 

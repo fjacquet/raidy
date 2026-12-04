@@ -1,6 +1,6 @@
 # New drive sizes (design)
 
-Status: **proposed**, awaiting owner approval. Evidence:
+Status: **approved by the owner on 2026-12-04**. Evidence:
 [`../research/2026-12-04-new-drive-sizes.md`](../research/2026-12-04-new-drive-sizes.md) (vendor pages
 fetched 2026-12-04; every figure below tagged [M] there). Size of work: small change.
 
