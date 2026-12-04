@@ -91,10 +91,11 @@
       "mdtCount": "MDT",
       "ostCount": "OST",
       "strandedDrives": "Disques perdus",
-      "reserveLdiskfs": "Blocs réservés ldiskfs : 5% de chaque OST déduits de la capacité utilisable",
+      "reserveLdiskfs": "Blocs réservés ldiskfs et réserve supplémentaire : {{percent}}% de chaque OST déduits de la capacité utilisable",
       "reserveZfs": "Slop ZFS : 1/32 du pool de chaque OST (128 Mio à 128 Gio) déduit de la capacité utilisable",
       "flrOn": "FLR : 2 copies miroir, capacité utilisable divisée par 2",
-      "flrOff": "FLR : aucune mise en miroir (1 copie)"
+      "flrOff": "FLR : aucune mise en miroir (1 copie)",
+      "reserveExtra": "Réserve supplémentaire : {{percent}}% déduits de la capacité utilisable en plus du slop ZFS"
     }
   },
   "performance": {

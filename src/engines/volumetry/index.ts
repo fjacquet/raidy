@@ -514,6 +514,7 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
       strandedDrives: lustreOsts?.strandedDrives ?? 0,
       mdtCount,
       flrMirrors: lustreOptions.flrMirrors,
+      extraReservePercent: lustreOptions.fsOverheadPercent,
     }
   }
 

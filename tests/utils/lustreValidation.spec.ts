@@ -32,6 +32,7 @@ const details = (over: Partial<LustreCapacityDetails>): LustreCapacityDetails =>
   domPayloadBytes: 0,
   mdtUsableBytes: 2,
   flrMirrors: 1,
+  extraReservePercent: 0,
   status: 'ok',
   ostCount: 4,
   strandedDrives: 0,

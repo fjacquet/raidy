@@ -32,6 +32,7 @@ export function LustreCapacityDetails({ details, level }: LustreCapacityDetailsP
     strandedDrives,
     mdtCount,
     flrMirrors,
+    extraReservePercent,
   } = details
 
   const statusLabel =
@@ -105,8 +106,11 @@ export function LustreCapacityDetails({ details, level }: LustreCapacityDetailsP
           <li>
             {level === 'lustre_raidz2'
               ? t('capacity.lustre.reserveZfs')
-              : t('capacity.lustre.reserveLdiskfs')}
+              : t('capacity.lustre.reserveLdiskfs', { percent: 5 + extraReservePercent })}
           </li>
+          {level === 'lustre_raidz2' && extraReservePercent > 0 && (
+            <li>{t('capacity.lustre.reserveExtra', { percent: extraReservePercent })}</li>
+          )}
           <li>{flrMirrors === 2 ? t('capacity.lustre.flrOn') : t('capacity.lustre.flrOff')}</li>
         </ul>
       </div>

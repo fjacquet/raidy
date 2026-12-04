@@ -98,6 +98,8 @@ export interface LustreCapacityDetails {
   mdtCount: number
   /** FLR mirror copies applied to the OST capacity (1 = none) */
   flrMirrors: 1 | 2
+  /** The user's extra reserve in percent, on top of the modelled ldiskfs 5% / ZFS slop */
+  extraReservePercent: number
 }
 
 /** ZFS-specific capacity breakdown for detailed display */
