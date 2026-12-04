@@ -33,6 +33,18 @@
     "raidTargetNeedsRaidController": "BeeGFS {{level}}: HBA rilevato. Un target RAID hardware locale deve trovarsi dietro un controller RAID, non un HBA in modalità IT.",
     "raidTargetNeedsRaidControllerRecommendation": "Seleziona un controller RAID (PERC, LSI) o passa al livello beegfs_raidz2, che richiede effettivamente un HBA in modalità IT."
   },
+  "lustre": {
+    "raidTargetNeedsRaidController": "Lustre {{level}}: HBA rilevato. Un OST RAID hardware locale deve stare dietro un controller RAID, non un HBA in modalità IT.",
+    "raidTargetNeedsRaidControllerRecommendation": "Selezionare un controller RAID (PERC, LSI) o passare al livello lustre_raidz2, che richiede un HBA in modalità IT.",
+    "ostWidthTooNarrow": "Una larghezza OST Lustre di {{drivesPerOst}} dischi è troppo stretta per RAID6 / RAIDz2 (minimo 4); il motore alza la larghezza.",
+    "ostWidthTooNarrowRecommendation": "Impostare almeno 4 dischi per OST (tipicamente 8+2 in RAID6, 10 in RAIDz2).",
+    "ostWidthTooWide": "Una larghezza OST Lustre di {{drivesPerOst}} dischi supera 24: le ricostruzioni sono lunghe e la finestra di esposizione cresce.",
+    "ostWidthTooWideRecommendation": "Usare OST più stretti (da 8 a 12 dischi) e più OST.",
+    "flrMinOsts": "Il mirroring FLR richiede almeno 2 OST per due copie ({{ostCount}} configurati).",
+    "flrMinOstsRecommendation": "Aggiungere dischi per formare un secondo OST o disattivare il mirroring FLR.",
+    "mdtUnder": "La capacità dei target di metadati è inferiore al minimo MDT stimato di {{floor}}, oppure nessun MDT è configurato.",
+    "mdtUnderRecommendation": "Abilitare i target di metadati e dimensionare il tier veloce sopra il minimo MDT."
+  },
   "ceph": {
     "ramLow": "Ceph: RAM insufficiente per OSD ({{ramPerOsd}} GB). Minimo raccomandato: 2 GB/OSD.",
     "ramLowRecommendation": "Aggiungi più RAM o riduci il numero di OSD. Attuale: {{osdsPerNode}} OSD con {{ramPerNodeGb}} GB di RAM.",

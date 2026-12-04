@@ -38,6 +38,7 @@ export function useCalculations(): CalculationResults {
     netAppOptions,
     synologyOptions,
     beeGfsOptions,
+    lustreOptions,
     controllerOptions,
   } = useConfigStore()
 
@@ -95,6 +96,8 @@ export function useCalculations(): CalculationResults {
     vsanOptions,
     beeGfsOptions,
     beeGfsDetails: volumetry.beeGfsDetails,
+    lustreOptions,
+    lustreDetails: volumetry.lustreDetails,
   })
 
   // If blocking errors found, return error state

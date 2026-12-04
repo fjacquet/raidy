@@ -5,11 +5,12 @@
 
 import i18n from '@/i18n'
 import type { Drive } from '@/types/drive'
-import type { BeeGfsCapacityDetails } from '@/types/results'
+import type { BeeGfsCapacityDetails, LustreCapacityDetails } from '@/types/results'
 import type {
   BeeGfsOptions,
   CephOptions,
   ControllerType,
+  LustreOptions,
   NetAppOptions,
   PowerFlexOptions,
   S2DOptions,
@@ -55,6 +56,9 @@ export interface ValidationInput {
   beeGfsOptions?: BeeGfsOptions
   /** Engine-computed MDT advisory (volumetry.beeGfsDetails) — read-only for the validator. */
   beeGfsDetails?: BeeGfsCapacityDetails
+  lustreOptions?: LustreOptions
+  /** Engine-computed MDT advisory and OST count (volumetry.lustreDetails) — read-only. */
+  lustreDetails?: LustreCapacityDetails
 }
 
 /**
@@ -132,6 +136,15 @@ function validateControllerCompatibility(
       code: 'BEEGFS_RAID_TARGET_NEEDS_RAID_CONTROLLER',
       message: tv('beegfs.raidTargetNeedsRaidController', { level: topology.level }),
       recommendation: tv('beegfs.raidTargetNeedsRaidControllerRecommendation'),
+    }
+  }
+
+  if (requirement === 'raid' && isHba && topology.type === 'lustre') {
+    return {
+      severity: 'error',
+      code: 'LUSTRE_CONTROLLER_CLASS',
+      message: tv('lustre.raidTargetNeedsRaidController', { level: topology.level }),
+      recommendation: tv('lustre.raidTargetNeedsRaidControllerRecommendation'),
     }
   }
 
@@ -593,6 +606,67 @@ function validateVsan(
 }
 
 /**
+ * Validate Lustre-specific configuration. Advisory only: the engine floors the OST width and
+ * stays finite on its own, and alerts are not rendered in the UI today.
+ */
+function validateLustre(
+  driveCount: number,
+  topology: Topology,
+  lustreOptions?: LustreOptions,
+  lustreDetails?: LustreCapacityDetails,
+): ValidationAlert[] {
+  if (topology.type !== 'lustre' || !lustreOptions) return []
+
+  const alerts: ValidationAlert[] = []
+  const { drivesPerOst, flrMirrors } = lustreOptions
+
+  // RAID6 / RAIDz2 OSTs need at least 4 drives for a sensible geometry; wide OSTs rebuild slowly.
+  if (topology.level === 'lustre_raid6' || topology.level === 'lustre_raidz2') {
+    if (drivesPerOst < 4) {
+      alerts.push({
+        severity: 'error',
+        code: 'LUSTRE_OST_WIDTH',
+        message: tv('lustre.ostWidthTooNarrow', { drivesPerOst }),
+        recommendation: tv('lustre.ostWidthTooNarrowRecommendation'),
+      })
+    } else if (drivesPerOst > 24) {
+      alerts.push({
+        severity: 'warning',
+        code: 'LUSTRE_OST_WIDTH',
+        message: tv('lustre.ostWidthTooWide', { drivesPerOst }),
+        recommendation: tv('lustre.ostWidthTooWideRecommendation'),
+      })
+    }
+  }
+
+  // FLR mirrors place copies on different OSTs: one OST cannot hold both.
+  const ostCount =
+    lustreDetails?.ostCount ??
+    (drivesPerOst > 0 ? Math.floor(driveCount / Math.min(drivesPerOst, driveCount || 1)) : 0)
+  if (flrMirrors === 2 && ostCount < 2) {
+    alerts.push({
+      severity: 'warning',
+      code: 'LUSTRE_FLR_MIN_OSTS',
+      message: tv('lustre.flrMinOsts', { ostCount }),
+      recommendation: tv('lustre.flrMinOstsRecommendation'),
+    })
+  }
+
+  if (lustreDetails?.status === 'under' || lustreDetails?.status === 'unconfigured') {
+    alerts.push({
+      severity: 'warning',
+      code: 'LUSTRE_MDT_UNDER',
+      message: tv('lustre.mdtUnder', {
+        floor: formatBytes(lustreDetails.mdtFloorBytes, 'decimal'),
+      }),
+      recommendation: tv('lustre.mdtUnderRecommendation'),
+    })
+  }
+
+  return alerts
+}
+
+/**
  * Validate BeeGFS-specific configuration.
  *
  * These are the *advisory* layer on top of the engine's zero-state handling
@@ -764,6 +838,13 @@ export function validateConfiguration(input: ValidationInput): ValidationAlert[]
       input.beeGfsDetails,
     )
     alerts.push(...beeGfsAlerts)
+  }
+
+  // Lustre-specific (OST width, FLR placement, MDT floor)
+  if (input.topology.type === 'lustre') {
+    alerts.push(
+      ...validateLustre(input.driveCount, input.topology, input.lustreOptions, input.lustreDetails),
+    )
   }
 
   // Sort by severity: error > warning > info
