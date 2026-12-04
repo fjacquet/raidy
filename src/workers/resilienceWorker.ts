@@ -104,7 +104,7 @@ export interface GroupPairState {
 
 /**
  * Build the flattened per-pair state for mirrored group layouts (unmerged
- * beegfs_raid10, issue #66): each group of width W is floor(W / 2) real mirror
+ * beegfs_raid10 and lustre_raid10, issue #66): each group of width W is floor(W / 2) real mirror
  * pairs (capacity 2) plus one unpaired/unprotected drive (capacity 1) if W is
  * odd. Flattened rather than an array-of-arrays so this — run once per Monte
  * Carlo iteration, up to 100K times — stays a handful of O(driveCount)
@@ -112,8 +112,8 @@ export interface GroupPairState {
  *
  * Node identity (issue #113): `groupNodeIndex[g]` is the physical node the
  * whole group lives on (defaults to `g`, i.e. "one group == one node", which
- * holds for every caller today — the only caller is unmerged beegfs_raid10,
- * whose groups are individual, unbuddied storage targets). Both copies of a
+ * holds for every caller today — the callers are unmerged beegfs_raid10 and
+ * lustre_raid10, whose groups are individual, unbuddied storage targets). Both copies of a
  * mirror pair built here get the SAME node, deliberately: a BeeGFS storage
  * target's internal RAID10 mirroring is a LOCAL disk-level RAID array on one
  * server, not cross-server replication — buddy mirroring (a different layer,

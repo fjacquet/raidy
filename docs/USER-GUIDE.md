@@ -43,7 +43,7 @@ as a URL.
    are estimates and that Dell's own sizer remains the reference for a firm quote.
 3. **Workload** — read/write mix, random/sequential mix, block size, daily writes. The profile
    buttons underneath set the first three in one click, and which profiles you see depends on the
-   platform: BeeGFS offers HPC and AI profiles (training data, checkpointing, scratch, genomics,
+   platform: BeeGFS and Lustre offer HPC and AI profiles (training data, checkpointing, scratch, genomics,
    EDA/CAE, inference), everything else offers the general-purpose four (database, file server,
    video streaming, backup). Performance and endurance both depend on this; capacity does not.
 4. **Advanced** — network, PCIe, compression assumptions, energy price and carbon region.
@@ -88,7 +88,7 @@ land in the fast tier first. Burst is what that absorbs before it saturates; sus
 capacity tier can take once every byte has to drain there. A workload that fits in cache sees
 burst. A backup window does not.
 
-Where they are equal — untiered configurations, Ceph, BeeGFS — they are computed to be _exactly_
+Where they are equal — untiered configurations, Ceph, BeeGFS, Lustre — they are computed to be _exactly_
 equal, not approximately.
 
 **The bottleneck chain names the binding layer**: media, controller, PCIe, network. It is the most
@@ -129,7 +129,8 @@ two options look identical, they may genuinely be, at the precision this tool re
 **Some conservatism is visible and can look like a bug.** A BeeGFS cluster with an odd number of
 storage targets reports _worse_ survival than one with an even number, because the unpaired target
 has no buddy and gets no credit for one. The panel says so when it happens. It is a real property
-of the configuration, not an artefact.
+of the configuration, not an artefact. The same applies to a Lustre file system with an odd number
+of OSTs and FLR mirroring.
 
 ---
 

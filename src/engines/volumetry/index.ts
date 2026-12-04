@@ -55,6 +55,9 @@ import {
   validateTopology,
 } from './validation/inputValidation'
 
+/** Lustre MDT sizing growth factor: plan twice the expected inode count (Lustre manual 5.2.2). */
+const LUSTRE_MDT_GROWTH = 2
+
 // Type assertion for the imported JSON - preserved for potential future drive lookup
 // drivesData imported but variable intentionally unused with underscore prefix
 void drivesData
@@ -498,7 +501,6 @@ export function calculateVolumetry(input: VolumetryInput): VolumetryResult {
       : 0
     const mdtCount = Math.max(1, Math.floor(lustreOptions.mdtCount))
     const perObjectKiB = topology.level === 'lustre_raidz2' ? 4 : 2
-    const LUSTRE_MDT_GROWTH = 2
     const domPayloadBytes = files * Math.max(0, lustreOptions.domKiB) * 1024
     const mdtFloorBytes = files * perObjectKiB * 1024 * LUSTRE_MDT_GROWTH + domPayloadBytes
     // MDT media are mirrored (RAID1/10), as in the BeeGFS advisory

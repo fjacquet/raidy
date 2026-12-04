@@ -60,6 +60,10 @@ describe('lustreDetails MDT floor', () => {
     )
   })
 
+  it('passes fsOverheadPercent through as extraReservePercent', () => {
+    expect(run(raid6, { fsOverheadPercent: 2 }).lustreDetails?.extraReservePercent).toBe(2)
+  })
+
   it('is absent for other platforms', () => {
     const r = calculateVolumetry(createVolumetryInput(10, { type: 'standard', level: 'RAID6' }))
     expect(r.lustreDetails).toBeUndefined()
