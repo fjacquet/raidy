@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.0] - 2026-12-04
+
+### Added
+
+- **Azure Local nested resiliency:** `nested_mirror` (25%) and `nested_map` (32.6 to 40% by capacity
+  drives per server, capped at 7, and mirror share), valid with exactly 2 nodes. Nested tolerance is
+  2 failures; write penalty 4.0 / 4.5 is a modelling choice. Source: Microsoft Learn, nested
+  resiliency (rev. 2025-08-22).
+- MAP mirror share input (`mapMirrorPercent`: 10/20/30%, default 20, results unchanged).
+- Validators `S2D_NESTED_EXACT_NODES`, `S2D_NESTED_MIN_DRIVES`, `S2D_MAP_TWO_WAY`.
+
+### Changed
+
+- S2D is labelled Azure Local in the UI and docs.
+
 ## [4.0.0] - 2026-12-03
 
 ### Removed

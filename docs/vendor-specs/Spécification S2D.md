@@ -1,5 +1,7 @@
 # Spécification Logicielle : S2D Sizer & PerfCalc
 
+> Résiliance imbriquée (Azure Local, 2 nœuds) et part miroir MAP : voir `docs/superpowers/research/2026-12-04-azure-local-capacity.md` (preuves Microsoft Learn).
+
 ## 1. Vue d'Ensemble
 
 Le logiciel doit permettre à l'architecte système de modéliser un cluster Azure Stack HCI ou Windows Server S2D (2 à 16 nœuds) pour obtenir :

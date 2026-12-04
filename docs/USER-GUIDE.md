@@ -14,9 +14,15 @@ as a URL.
 
 ## The five-minute path
 
-1. **Topology** — pick the platform (ZFS, vSAN, Ceph, S2D, …) and the protection level. This
+1. **Topology** — pick the platform (ZFS, vSAN, Ceph, S2D / Azure Local, …) and the protection level. This
    choice drives everything else; controls that mean nothing for your platform disappear rather
    than sitting there inert.
+   _S2D / Azure Local_ adds two levels for two-node clusters: **Nested two-way mirror** (25%
+   efficient, four copies) and **Nested MAP** (32.6 to 40%, depending on capacity drives per server,
+   capped at 7, and the mirror share). Both need exactly 2 nodes and 4+ capacity drives per server.
+   The **mirror share** (10/20/30%, default 20) also applies to the regular MAP level. Displayed
+   efficiency is below the raw fraction because the infrastructure reserve and ReFS overhead apply.
+   Source: [Microsoft Learn, nested resiliency](https://learn.microsoft.com/en-us/azure/azure-local/concepts/nested-resiliency).
 2. **Hardware** — drive model, drives per server, servers. The drive database carries real
    published specs: capacity, IOPS, throughput, power, endurance, AFR and URE rate.
    _PowerScale is the exception_: its cluster is built as node pools in the Topology panel (node
