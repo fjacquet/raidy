@@ -18,7 +18,9 @@
  * @see https://doc.lustre.org/lustre_manual.xhtml
  */
 
-import type { LustreOptions } from '@/types/topology'
+import { resolveTiering } from '@/engines/shared/tiering'
+import type { LustreOptions, Topology } from '@/types/topology'
+import { usesDistributedSpares } from '@/types/topology'
 import type { VolumetryStrategy } from './VolumetryStrategy'
 
 /** Minimum drives per OST for each local layout (below this the level is degenerate). */
@@ -45,6 +47,25 @@ export function getLustreOstLayout(usableDrives: number, drivesPerOst: number) {
   const width = drives > 0 && drives < configured ? drives : configured
   const ostCount = Math.floor(drives / width)
   return { width, ostCount, strandedDrives: drives - ostCount * width }
+}
+
+/** Selects `resolveTiering`'s Lustre branch only; the level is not inspected there. */
+const LUSTRE_TOPOLOGY: Topology = { type: 'lustre', level: 'lustre_raid6' }
+
+/**
+ * Spare-adjusted drive count the OST layout is built from (capacity tier when MDT tiering is
+ * on), the same quantity `calculateVolumetry` derives inline. Shared with the resilience hook.
+ */
+export function resolveLustreUsableDrives(
+  driveCount: number,
+  serverCount: number,
+  hotSpares: number,
+  lustreOptions: LustreOptions,
+): number {
+  const tiered = resolveTiering(LUSTRE_TOPOLOGY, serverCount, { lustreOptions })
+  const effective = tiered ? tiered.capacityTierDriveCount : driveCount * serverCount
+  const spares = usesDistributedSpares(LUSTRE_TOPOLOGY.type) ? 0 : hotSpares * serverCount
+  return Math.max(0, effective - spares)
 }
 
 /** Data fraction of a single OST's local volume (before FLR). */

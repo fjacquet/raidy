@@ -231,7 +231,12 @@ function isGroupTopology(raidLevel: string): boolean {
     // superset proof.
     level === 'beegfs_raid6' ||
     level === 'beegfs_raidz2' ||
-    level === 'beegfs_raid10'
+    level === 'beegfs_raid10' ||
+    // Lustre OSTs are independent local-volume fault groups, exactly like BeeGFS targets;
+    // FLR mirroring (mirrorCopies 2) pairs them through the same buddy-pair handling.
+    level === 'lustre_raid6' ||
+    level === 'lustre_raidz2' ||
+    level === 'lustre_raid10'
   )
 }
 
@@ -247,6 +252,12 @@ export function getParityDrives(raidLevel: string): number {
   if (level === 'beegfs_raidz2') return 2
   if (level === 'beegfs_raid10') return 1
   if (level === 'beegfs_single') return 0
+
+  // Lustre levels (OST-local redundancy; FLR mirroring is a separate layer via mirrorCopies)
+  if (level === 'lustre_raid6') return 2
+  if (level === 'lustre_raidz2') return 2
+  if (level === 'lustre_raid10') return 1
+  if (level === 'lustre_single') return 0
 
   // RAID levels
   if (level === 'raid0' || level === 'stripe') return 0
@@ -561,7 +572,8 @@ export function computeTopologyModel(input: SimulationInput): TopologyModel {
   // `(drivesPerGroup - 1) x capacity` unconditionally, overstating
   // beegfs_raid10's rebuild-read volume and therefore its URE exposure
   // (safe-direction bug: it could only overstate risk, never understate it).
-  const isMirroredGroupLayout = isGroup && raidLevel.toLowerCase() === 'beegfs_raid10'
+  const isMirroredGroupLayout =
+    isGroup && ['beegfs_raid10', 'lustre_raid10'].includes(raidLevel.toLowerCase())
 
   // Per-pair mirror modelling for unmerged beegfs_raid10 groups (#66): a RAID10
   // storage target of width W is floor(W / 2) independent mirror pairs (plus one
