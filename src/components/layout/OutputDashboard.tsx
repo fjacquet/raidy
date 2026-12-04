@@ -57,6 +57,7 @@ export function OutputDashboard() {
   // Determine mirror copies for mirror-based topologies
   const mirrorCopies = (() => {
     const level = topology.level.toLowerCase()
+    if (topology.type === 's2d' && level === 'nested_mirror') return 4
     // S2D mirror/MAP: use explicit mirrorCopies setting
     if (topology.type === 's2d' && (level === 'mirror' || level === 'map')) {
       return s2dOptions.mirrorCopies

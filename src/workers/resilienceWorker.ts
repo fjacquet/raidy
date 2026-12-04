@@ -263,6 +263,8 @@ export function getParityDrives(raidLevel: string): number {
   if (level === 'parity' || level === 'single') return 1
   if (level === 'dual_parity' || level === 'dual') return 2
   if (level === 'map') return 2 // Mirror-accelerated parity
+  // Nested: two drives, or a server plus a drive on the remaining server
+  if (level === 'nested_mirror' || level === 'nested_map') return 2
 
   // Proprietary
   if (level === 'synology_shr') return 1

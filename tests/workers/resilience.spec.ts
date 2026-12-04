@@ -437,6 +437,13 @@ describe('Resilience Worker - RAID Level Coverage', () => {
   it('should handle parity', () => testRaidLevel('parity', 0.5))
   it('should handle dual_parity', () => testRaidLevel('dual_parity', 0.7))
   it('should handle map', () => testRaidLevel('map', 0.7))
+  it('getParityDrives tolerates 2 failures for nested levels', async () => {
+    const { getParityDrives } = await import('@/workers/resilienceWorker')
+    expect(getParityDrives('nested_mirror')).toBe(2)
+    expect(getParityDrives('nested_map')).toBe(2)
+  })
+  it('should handle nested_mirror', () => testRaidLevel('nested_mirror', 0.7))
+  it('should handle nested_map', () => testRaidLevel('nested_map', 0.7))
 
   // Proprietary levels
   it('should handle mirror', () => testRaidLevel('mirror', 0.5))

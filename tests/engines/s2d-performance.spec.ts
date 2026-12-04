@@ -41,6 +41,14 @@ describe('S2D Performance Strategy - getWritePenalty', () => {
   it('MAP with a three-way mirror tier has a 3.5x write penalty (mirrorCopies + 0.5)', () => {
     expect(s2dPerformanceStrategy.getWritePenalty('map', { mirrorCopies: 3 })).toBe(3.5)
   })
+
+  it('nested mirror has a 4.0x write penalty regardless of mirrorCopies (four copies)', () => {
+    expect(s2dPerformanceStrategy.getWritePenalty('nested_mirror', { mirrorCopies: 2 })).toBe(4.0)
+  })
+
+  it('nested MAP has a 4.5x write penalty (four-copy mirror + 0.5)', () => {
+    expect(s2dPerformanceStrategy.getWritePenalty('nested_map', { mirrorCopies: 2 })).toBe(4.5)
+  })
 })
 
 // ─── S2D Tiered Performance (Hybrid Cache) ────────────────────────────────────
