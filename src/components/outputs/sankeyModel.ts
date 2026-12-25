@@ -6,13 +6,7 @@
 import type { VolumetryResult } from '@/types/results'
 
 export type SankeyRole =
-  | 'raw'
-  | 'parity'
-  | 'hotSpares'
-  | 'zfsSlop'
-  | 'fsOverhead'
-  | 'usable'
-  | 'effective'
+  'raw' | 'parity' | 'hotSpares' | 'zfsSlop' | 'fsOverhead' | 'usable' | 'effective'
 
 export interface FlowNode {
   role: SankeyRole

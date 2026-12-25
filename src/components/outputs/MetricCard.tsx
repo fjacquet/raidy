@@ -1,13 +1,7 @@
 import type React from 'react'
 
 export type MetricTint =
-  | 'primary'
-  | 'capacity'
-  | 'limit'
-  | 'safe'
-  | 'overhead'
-  | 'parity'
-  | 'neutral'
+  'primary' | 'capacity' | 'limit' | 'safe' | 'overhead' | 'parity' | 'neutral'
 
 const TINT_VAR: Record<MetricTint, string> = {
   primary: 'var(--color-primary-500)',

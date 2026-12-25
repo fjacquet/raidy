@@ -21,14 +21,7 @@ export type StandardRaidLevel =
 
 /** ZFS RAID topologies */
 export type ZfsTopology =
-  | 'stripe'
-  | 'mirror'
-  | 'raidz1'
-  | 'raidz2'
-  | 'raidz3'
-  | 'draid1'
-  | 'draid2'
-  | 'draid3'
+  'stripe' | 'mirror' | 'raidz1' | 'raidz2' | 'raidz3' | 'draid1' | 'draid2' | 'draid3'
 
 /** Storage Spaces Direct (S2D) configurations */
 export type S2DTopology =
@@ -87,15 +80,7 @@ export type PowerScaleTopology = 'powerscale_onefs'
  * `+3d:1n1d` tolerates 3 drives, or 1 node plus 1 drive.
  */
 export type PowerScaleProtection =
-  | '+1n'
-  | '+2n'
-  | '+3n'
-  | '+4n'
-  | '+2d:1n'
-  | '+3d:1n'
-  | '+3d:1n1d'
-  | '+4d:1n'
-  | '+4d:2n'
+  '+1n' | '+2n' | '+3n' | '+4n' | '+2d:1n' | '+3d:1n' | '+3d:1n1d' | '+4d:1n' | '+4d:2n'
 
 /** Ceph storage topologies */
 export type CephTopology =
