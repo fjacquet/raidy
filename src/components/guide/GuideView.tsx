@@ -16,12 +16,7 @@ import {
 } from './sections'
 
 type SectionKey =
-  | 'capacity'
-  | 'raid'
-  | 'performance'
-  | 'resilience'
-  | 'sustainability'
-  | 'platforms'
+  'capacity' | 'raid' | 'performance' | 'resilience' | 'sustainability' | 'platforms'
 
 const SECTIONS: { key: SectionKey; component: React.FC }[] = [
   { key: 'capacity', component: CapacityGuide },
